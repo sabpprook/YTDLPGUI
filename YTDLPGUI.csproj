@@ -5,14 +5,13 @@
     <TargetFramework>net10.0-windows8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>
     <ImplicitUsings>enable</ImplicitUsings>
     <SupportedOSPlatformVersion>8.0</SupportedOSPlatformVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>Resources\main.ico</ApplicationIcon>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="MaterialSkin.NET5" Version="1.0.2" />
-  </ItemGroup>
 
   <ItemGroup>
     <Compile Update="Properties\Resources.Designer.cs">
@@ -40,5 +39,19 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
   </ItemGroup>
+
+  <Target Name="GenerateExeSha256AfterBuild" AfterTargets="Build" Condition="Exists('$(TargetDir)$(AssemblyName).exe')">
+    <GetFileHash Files="$(TargetDir)$(AssemblyName).exe" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="ExeSha256Hash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(TargetDir)$(AssemblyName).exe.sha256" Lines="$(ExeSha256Hash.ToLowerInvariant())  $(AssemblyName).exe" Overwrite="true" Encoding="UTF-8" />
+  </Target>
+
+  <Target Name="GenerateExeSha256AfterPublish" AfterTargets="Publish" Condition="Exists('$(PublishDir)$(AssemblyName).exe')">
+    <GetFileHash Files="$(PublishDir)$(AssemblyName).exe" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="PublishExeSha256Hash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(PublishDir)$(AssemblyName).exe.sha256" Lines="$(PublishExeSha256Hash.ToLowerInvariant())  $(AssemblyName).exe" Overwrite="true" Encoding="UTF-8" />
+  </Target>
 
 </Project>

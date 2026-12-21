@@ -1,262 +1,514 @@
 ﻿using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-namespace YTDLPGUI.Utils
+namespace YTDLPGUI.Utils;
+
+/// <summary>由主畫面 UI 傳入的單次下載格式與後處理選項。</summary>
+internal sealed record DownloadOptions(
+    string DownloadPath,
+    int TabIndex,
+    bool VideoDefault,
+    bool VideoCustom,
+    string VideoMaxRes,
+    string VideoCodec,
+    string AudioCodec,
+    bool UseMkv,
+    string ConvertFormat,
+    string ConvertBitrate,
+    bool SplitChapters = false,
+    bool NormalizeLoudness = false);
+
+/// <summary>即時回報至主畫面的下載進度快照。</summary>
+internal sealed record DownloadProgress(
+    string Progress = "",
+    string Size = "",
+    string Speed = "",
+    string Eta = "");
+
+[JsonSerializable(typeof(YTDLP.Info))]
+internal sealed partial class YtdlpJsonContext : JsonSerializerContext;
+
+/// <summary>封裝 yt-dlp 行程啟動、參數組裝、單次中繼資料擷取與一般／直播進度解析。</summary>
+internal static partial class YTDLP
 {
-    internal class YTDLP
+    /// <summary>由 pre_process:ITEM| JSON 反序列化的單筆影片／曲目資訊。</summary>
+    public sealed class Info
     {
-        public class Option
+        [JsonPropertyName("id")]
+        public string Id { get; set; } = string.Empty;
+
+        [JsonPropertyName("title")]
+        public string Title { get; set; } = string.Empty;
+
+        [JsonPropertyName("webpage_url")]
+        public string? WebpageUrl { get; set; }
+
+        [JsonPropertyName("original_url")]
+        public string? OriginalUrl { get; set; }
+
+        [JsonPropertyName("url")]
+        public string? FlatUrl { get; set; }
+
+        [JsonPropertyName("thumbnail")]
+        public string? Thumbnail { get; set; }
+
+        [JsonPropertyName("playlist_index")]
+        public int? PlaylistIndex { get; set; }
+
+        [JsonPropertyName("playlist_count")]
+        public int? PlaylistCount { get; set; }
+
+        [JsonIgnore]
+        public string EffectiveUrl =>
+            !string.IsNullOrWhiteSpace(WebpageUrl) ? WebpageUrl :
+            !string.IsNullOrWhiteSpace(OriginalUrl) ? OriginalUrl :
+            !string.IsNullOrWhiteSpace(FlatUrl) ? FlatUrl :
+            Id;
+
+        [JsonIgnore]
+        public string DisplayTitle =>
+            PlaylistIndex is > 0
+                ? (PlaylistCount is > 0 ? $"[{PlaylistIndex}/{PlaylistCount}] {Title}" : $"[{PlaylistIndex}] {Title}")
+                : Title;
+    }
+
+    [GeneratedRegex(@"(\d+(?:\.\d+)?%)\s+of\s+~?\s*(\d+(?:\.\d+)?\s*(?:KiB|MiB|GiB|B))\s+at\s+(\d+(?:\.\d+)?\s*(?:KiB|MiB|GiB|B)/s)\s+ETA\s+([\d:]+)", RegexOptions.IgnoreCase)]
+    private static partial Regex StandardProgressRegex();
+
+    [GeneratedRegex(@"(\d+):\s*\[download\]\s+(\d+(?:\.\d+)?\s*(?:KiB|MiB|GiB|B))\s+at\s+(\d+(?:\.\d+)?\s*(?:KiB|MiB|GiB|B)/s).*\(frag\s*(\d+)\)", RegexOptions.IgnoreCase)]
+    private static partial Regex LiveProgressRegex();
+
+    [GeneratedRegex(@"^\s*(\d+):\s*$")]
+    private static partial Regex StreamPrefixRegex();
+
+    [GeneratedRegex(@"size=\s*(\d+(?:\.\d+)?\s*(?:KiB|MiB|GiB|kB|MB|GB|B))\s+time=(\d{2}:\d{2}:\d{2})(?:\.\d+)?\s+bitrate=\s*([^\s]+)(?:.*?speed=\s*([^\s]+))?", RegexOptions.IgnoreCase)]
+    private static partial Regex FfmpegProgressRegex();
+
+    private static readonly ConcurrentDictionary<int, Process> ActiveProcesses = new();
+
+    private static string YtDlpPath => Path.Combine(fmBinary.BinDirectory, "yt-dlp.exe");
+
+    /// <summary>強制中止所有執行中的 yt-dlp 行程樹（含子行程 ffmpeg）。</summary>
+    public static void AbortAll()
+    {
+        foreach (var (_, process) in ActiveProcesses)
+            TryKillProcess(process);
+    }
+
+    /// <summary>從 YTDLPConfig 取得基礎參數，僅附加 UI 的 VIDEO / AUDIO 格式與後處理選項。</summary>
+    public static IReadOnlyList<string> BuildDownloadArguments(string url, DownloadOptions options, out string? tempDirectory)
+    {
+        var args = YTDLPConfig.BuildBaseDownloadArguments(url, options.DownloadPath, out tempDirectory);
+
+        if (options.TabIndex == 0)
         {
-            // 一般設定
-            public static string? DownloadPath { get; set; }
-            public static bool UseCookies { get; set; }
-            public static bool PlayList { get; set; }
-            public static bool LiveFromStart { get; set; }
-            public static bool Subtitle { get; set; }
+            args.Add("-f");
+            args.Add("bv*+ba/b");
 
+            if (options.VideoCustom)
+            {
+                List<string> sortTerms = [];
+                if (!string.IsNullOrWhiteSpace(options.VideoMaxRes))
+                    sortTerms.Add($"res:{options.VideoMaxRes}");
 
-            // 選擇下載 影片=0 音樂=1
-            public static int TabIndex { get; set; }
+                string? vcodecSort = options.VideoCodec switch
+                {
+                    "avc" => "vcodec:h264",
+                    "vp9" => "vcodec:vp9",
+                    "av1" => "vcodec:av01",
+                    _ => null
+                };
+                if (vcodecSort is not null)
+                    sortTerms.Add(vcodecSort);
 
-            // 影片下載設定
-            public static bool VideoDefault { get; set; }
-            public static bool VideoCustom { get; set; }
-            public static string VideoMaxRes { get; set; } = "1080";
-            public static string VideoCodec { get; set; } = "avc1";
-            public static string AudioCodec { get; set; } = "mp4a";
+                string? acodecSort = options.AudioCodec switch
+                {
+                    "mp4a" => "acodec:m4a",
+                    "opus" => "acodec:opus",
+                    _ => null
+                };
+                if (acodecSort is not null)
+                    sortTerms.Add(acodecSort);
 
-            // 音樂下載設定
-            public static string ConvertFormat { get; set; } = "best";
-            public static string ConvertBitrate { get; set; } = "192K";
-        }
+                if (sortTerms.Count > 0)
+                {
+                    args.Add("-S");
+                    args.Add(string.Join(",", sortTerms));
+                }
 
-        public class Info
-        {
-            [JsonPropertyName("id")]
-            public required string Id { get; set; }
-            [JsonPropertyName("title")]
-            public required string Title { get; set; }
-            [JsonPropertyName("original_url")]
-            public required string Url { get; set; }
-        }
-
-        private static fmGUI? _gui;
-        public static List<Process> Pool = new List<Process>();
-        public static ConcurrentQueue<Info> infoQueue = new ConcurrentQueue<Info>();
-        private static (string frag, long size) liveAudio;
-        private static (string frag, long size) liveVideo;
-
-        public static void Initialize(fmGUI gui)
-        {
-            _gui = gui;
-        }
-
-        public static string GetArguments(string url)
-        {
-            var sb = new StringBuilder();
-
-            sb.Append($"\"{url}\" ");
-
-            // General Options
-            sb.Append("--ignore-config ");
-            if (Option.LiveFromStart)
-                sb.Append("--live-from-start ");
-
-            // Video Selection
-            if (Option.PlayList)
-                sb.Append("--yes-playlist ");
+                args.Add("--merge-output-format");
+                args.Add(options.UseMkv ? "mkv" : "mp4");
+            }
             else
-                sb.Append("--no-playlist ");
-
-            // Download Options
-            sb.Append("--concurrent-fragments 3 ");
-            sb.Append("--retry-sleep 5 ");
-
-            // Filesystem Options
-            sb.Append($"-P \"{Option.DownloadPath}\" ");
-            sb.Append("-o \"%(title)s.%(ext)s\" ");
-            sb.Append("--windows-filenames ");
-            if (Option.UseCookies)
-                sb.Append("--cookies cookies.txt ");
-
-            // Verbosity and Simulation Options
-            sb.Append("--newline ");
-            //sb.Append("--progress-delta 0.05 ");
-
-            // Workarounds
-            sb.Append("--encoding UTF-8 ");
-
-            // Subtitle Options
-            if (Option.Subtitle)
             {
-                sb.Append("--write-subs ");
-                sb.Append("--sub-langs \"en,zh-Hant,-live_chat\" ");
-                sb.Append("--embed-subs ");
-                sb.Append("--convert-subs vtt ");
+                args.Add("--merge-output-format");
+                args.Add("mp4");
+            }
+        }
+        else if (options.TabIndex == 1)
+        {
+            bool normalize = options.NormalizeLoudness && options.ConvertFormat != "best";
+
+            args.Add("-f");
+            args.Add("ba/b");
+
+            // 免重編碼策略：以 -S 排序偏好優先抓對應原生音軌（非硬性過濾，無原生軌時仍會自動退回轉檔）
+            // 開啟響度正規化（loudnorm 須重新編碼）時，M4A 不強挑原生 m4a，讓 yt-dlp 抓最高品質音軌（如 48kHz Opus）再濾波轉碼
+            string? acodecSort = options.ConvertFormat switch
+            {
+                "m4a" when !normalize => "acodec:m4a",
+                "opus" => "acodec:opus",
+                _ => null
+            };
+            if (acodecSort is not null)
+            {
+                args.Add("-S");
+                args.Add(acodecSort);
             }
 
-            // Post-Processing Options
-            //sb.Append("--limit-rate 1M ");
-            sb.Append("--embed-thumbnail ");
-            sb.Append("--embed-metadata ");
-            sb.Append("--embed-chapters ");
-            sb.Append("--convert-thumbnails jpg ");
-            sb.Append("--ppa \"ThumbnailsConvertor:-q:v 1\" ");
-            sb.Append("--parse-metadata \":(?P<meta_synopsis>)\" ");
-            sb.Append("--parse-metadata \":(?P<meta_purl>)\" ");
+            args.Add("--extract-audio");
+            args.Add("--audio-format");
+            args.Add(options.ConvertFormat);
 
-            // Extractor Options
-            sb.Append("--extractor-args \"youtube:lang=zh-TW;player_client=web_music,default;player_skip=configs\" ");
-            //sb.Append("--extractor-args \"youtubepot-bgutilhttp:base_url=http://138.2.49.28:4321\" ");
-
-            if (Option.TabIndex == 0)
+            if (options.ConvertFormat is "mp3" or "m4a")
             {
-                if (Option.VideoDefault)
-                {
-                    sb.Append($"-f ba+bv ");
-                }
-                else if (Option.VideoCustom)
-                {
-                    sb.Append($"-f ba[acodec^={Option.AudioCodec}]+");
-                    sb.Append($"bv[height<={Option.VideoMaxRes}]");
-                    sb.Append($"[vcodec^={Option.VideoCodec}]/ba+bv ");
-                }
-            }
-            else if (Option.TabIndex == 1)
-            {
-                sb.Append("-f ba ");
-                sb.Append("--extract-audio ");
-                sb.Append($"--audio-format {Option.ConvertFormat} ");
-                switch (Option.ConvertFormat)
-                {
-                    case "mp3":
-                    case "aac":
-                        sb.Append($"--audio-quality {Option.ConvertBitrate} ");
-                        break;
-                    case "flac":
-                    case "best":
-                        break;
-                }
+                args.Add("--audio-quality");
+                args.Add(options.ConvertBitrate);
             }
 
-            var args = sb.ToString();
-            Debug.WriteLine(args);
+            if (normalize)
+            {
+                // EBU R128 響度正規化（-14 LUFS / -1.5 dBTP / LRA 11）
+                // OPUS 來源為 .webm 時 ExtractAudio 預設用 -acodec copy，須明確指定 -c:a libopus 覆寫才不會與濾鏡衝突
+                string loudnormArgs = options.ConvertFormat == "opus"
+                    ? $"ExtractAudio+ffmpeg:-c:a libopus -b:a {options.ConvertBitrate} -af loudnorm=I=-14:TP=-1.5:LRA=11"
+                    : "ExtractAudio+ffmpeg:-af loudnorm=I=-14:TP=-1.5:LRA=11";
+                args.Add("--postprocessor-args");
+                args.Add(loudnormArgs);
+            }
 
-            return args;
+            if (options.SplitChapters)
+            {
+                args.Add("--split-chapters");
+                args.Add("-o");
+                args.Add("chapter:%(title)s/%(section_number)02d - %(section_title)s.%(ext)s");
+            }
         }
 
-        public static async Task GetInfo(string url)
+        Debug.WriteLine(string.Join(" ", args));
+        return args;
+    }
+
+    /// <summary>以單次 yt-dlp 行程執行下載，同時串流回報曲目資訊與即時下載進度。</summary>
+    public static async Task DownloadAsync(
+        string url,
+        DownloadOptions options,
+        IProgress<DownloadProgress>? progress = null,
+        Action<Info>? onItemStarted = null,
+        CancellationToken cancellationToken = default)
+    {
+        var args = BuildDownloadArguments(url, options, out string? tempDirectory);
+        (string frag, long size) liveAudio = ("0", 0);
+        (string frag, long size) liveVideo = ("0", 0);
+
+        await RunProcessAsync(
+            args,
+            onOutputLine: line =>
+            {
+                if (TryParseItem(line, out var item))
+                {
+                    liveAudio = ("0", 0);
+                    liveVideo = ("0", 0);
+                    onItemStarted?.Invoke(item);
+                    return;
+                }
+
+                if (TryParseProgress(line, ref liveAudio, ref liveVideo, out var parsed))
+                    progress?.Report(parsed);
+            },
+            onErrorLine: line =>
+            {
+                if (TryParseProgress(line, ref liveAudio, ref liveVideo, out var parsed))
+                    progress?.Report(parsed);
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        // 直播從頭下載成功完成後自動清理暫存分片目錄（失敗或中止時保留以利續傳）
+        if (!string.IsNullOrEmpty(tempDirectory))
+            Helper.TryDeleteDirectory(tempDirectory);
+    }
+
+    private static bool TryParseItem(string text, out Info info)
+    {
+        int idx = text.IndexOf(YTDLPConfig.ItemPrefix, StringComparison.Ordinal);
+        if (idx >= 0)
         {
-            var sb = new StringBuilder();
-            sb.Append($"\"{url}\" ");
-            sb.Append("--ignore-config ");
-            sb.Append("--cookies cookies.txt ");
-            sb.Append("--dump-json ");
-            sb.Append("--encoding UTF-8 ");
-            sb.Append("--extractor-args \"youtube:player_client=web;player_skip=configs\" ");
-            var args = sb.ToString();
-
-            var p = new Process
+            try
             {
-                StartInfo = new ProcessStartInfo
+                ReadOnlySpan<char> json = text.AsSpan(idx + YTDLPConfig.ItemPrefix.Length);
+                var parsed = JsonSerializer.Deserialize(json, YtdlpJsonContext.Default.Info);
+                if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.Title))
                 {
-                    FileName = "yt-dlp.exe",
-                    Arguments = args,
-                    CreateNoWindow = true,
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    StandardOutputEncoding = Encoding.UTF8,
+                    info = parsed;
+                    return true;
                 }
-            };
-
-            p.OutputDataReceived += (sender, e) =>
+            }
+            catch
             {
-                var line = e.Data;
-                Debug.WriteLine(line);
-                if (string.IsNullOrEmpty(line)) return;
-                try
-                {
-                    var info = JsonSerializer.Deserialize<Info>(line);
-                    if (info == null) return;
-                    infoQueue.Enqueue(info);
-                }
-                catch { }
-            };
-
-            p.Start();
-            p.BeginOutputReadLine();
-
-            Pool.Add(p);
-            await p.WaitForExitAsync().ConfigureAwait(false);
-            Pool.Remove(p);
+                // 略過非完整 JSON 的項目行
+            }
         }
 
-        public static async Task Download(string url)
+        info = default!;
+        return false;
+    }
+
+    private static async Task RunProcessAsync(
+        IReadOnlyList<string> arguments,
+        Action<string> onOutputLine,
+        Action<string>? onErrorLine,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var startInfo = new ProcessStartInfo
         {
-            var p = new Process
+            FileName = YtDlpPath,
+            WorkingDirectory = fmBinary.BinDirectory,
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+
+        foreach (string arg in arguments)
+            startInfo.ArgumentList.Add(arg);
+
+        var errorLines = new ConcurrentQueue<string>();
+        using var process = new Process { StartInfo = startInfo };
+
+        process.OutputDataReceived += (_, e) =>
+        {
+            if (string.IsNullOrEmpty(e.Data)) return;
+            Debug.WriteLine(e.Data);
+            onOutputLine(e.Data);
+        };
+
+        process.ErrorDataReceived += (_, e) =>
+        {
+            if (string.IsNullOrEmpty(e.Data)) return;
+            Debug.WriteLine($"[stderr] {e.Data}");
+            onErrorLine?.Invoke(e.Data);
+            errorLines.Enqueue(e.Data);
+            while (errorLines.Count > 20)
+                errorLines.TryDequeue(out string? _);
+        };
+
+        process.Start();
+        int pid = process.Id;
+        ActiveProcesses[pid] = process;
+
+        using var reg = cancellationToken.Register(() => TryKillProcess(process));
+
+        try
+        {
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+
+            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+            process.WaitForExit();
+
+            if (process.ExitCode != 0)
             {
-                StartInfo = new ProcessStartInfo
+                string stderr = string.Join(Environment.NewLine, errorLines);
+                throw new InvalidOperationException(
+                    string.IsNullOrWhiteSpace(stderr)
+                        ? $"yt-dlp 執行失敗 (ExitCode: {process.ExitCode})。"
+                        : stderr);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            TryKillProcess(process);
+            throw;
+        }
+        finally
+        {
+            ActiveProcesses.TryRemove(pid, out _);
+        }
+    }
+
+    private static bool TryParseProgress(
+        string text,
+        ref (string frag, long size) liveAudio,
+        ref (string frag, long size) liveVideo,
+        out DownloadProgress progress)
+    {
+        int prefixIdx = text.IndexOf(YTDLPConfig.ProgressPrefix, StringComparison.Ordinal);
+        if (prefixIdx >= 0)
+        {
+            ReadOnlySpan<char> payload = text.AsSpan(prefixIdx);
+            Span<Range> ranges = stackalloc Range[10];
+            int count = payload.Split(ranges, '|');
+            if (count >= 5)
+            {
+                ReadOnlySpan<char> pctSpan = CleanFieldSpan(payload[ranges[1]]);
+                ReadOnlySpan<char> sizeSpan;
+                ReadOnlySpan<char> speedSpan;
+                ReadOnlySpan<char> etaSpan;
+                ReadOnlySpan<char> fragIdxSpan = default;
+                ReadOnlySpan<char> fragCountSpan = default;
+                ReadOnlySpan<char> downloadedSpan;
+
+                if (count >= 9)
                 {
-                    FileName = "yt-dlp.exe",
-                    Arguments = GetArguments(url),
-                    CreateNoWindow = true,
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    StandardOutputEncoding = Encoding.UTF8,
+                    ReadOnlySpan<char> total = CleanFieldSpan(payload[ranges[2]]);
+                    ReadOnlySpan<char> totalEst = CleanFieldSpan(payload[ranges[3]]);
+                    downloadedSpan = CleanFieldSpan(payload[ranges[4]]);
+                    sizeSpan = !total.IsEmpty ? total : (!totalEst.IsEmpty ? totalEst : downloadedSpan);
+                    speedSpan = CleanFieldSpan(payload[ranges[5]]);
+                    etaSpan = CleanFieldSpan(payload[ranges[6]]);
+                    fragIdxSpan = CleanFieldSpan(payload[ranges[7]]);
+                    fragCountSpan = CleanFieldSpan(payload[ranges[8]]);
                 }
-            };
+                else
+                {
+                    sizeSpan = CleanFieldSpan(payload[ranges[2]]);
+                    downloadedSpan = sizeSpan;
+                    speedSpan = CleanFieldSpan(payload[ranges[3]]);
+                    etaSpan = CleanFieldSpan(payload[ranges[4]]);
+                }
 
-            p.OutputDataReceived += (sender, e) =>
-            {
-                var line = e.Data;
-                Debug.WriteLine(line);
-                if (string.IsNullOrEmpty(line)) return;
-                UpdateProgress(line);
-            };
+                // 直播 --live-from-start 雙串流格式（例如 "1: PROG|..." / "2: PROG|..."）
+                if (prefixIdx > 0)
+                {
+                    var streamMatch = StreamPrefixRegex().Match(text, 0, prefixIdx);
+                    if (streamMatch.Success)
+                    {
+                        ReadOnlySpan<char> streamId = streamMatch.Groups[1].ValueSpan;
+                        long streamBytes = Helper.GetSize(!downloadedSpan.IsEmpty ? downloadedSpan : sizeSpan);
+                        string fragText = !fragIdxSpan.IsEmpty ? fragIdxSpan.ToString() : "0";
 
-            p.Start();
-            p.BeginOutputReadLine();
+                        if (streamId.SequenceEqual("1"))
+                            liveAudio = (fragText, streamBytes);
+                        else if (streamId.SequenceEqual("2"))
+                            liveVideo = (fragText, streamBytes);
 
-            Pool.Add(p);
-            await p.WaitForExitAsync().ConfigureAwait(false);
-            Pool.Remove(p);
+                        long combinedBytes = liveVideo.size + liveAudio.size;
+                        progress = new DownloadProgress(
+                            $"frag: {liveVideo.frag}, {liveAudio.frag}",
+                            combinedBytes > 0 ? Helper.FormatSize(combinedBytes) : FormatField(sizeSpan),
+                            FormatField(speedSpan),
+                            etaSpan.IsEmpty ? "LIVE" : FormatField(etaSpan));
+                        return true;
+                    }
+                }
+
+                string pct = !pctSpan.IsEmpty
+                    ? FormatField(pctSpan)
+                    : (!fragIdxSpan.IsEmpty, !fragCountSpan.IsEmpty) switch
+                    {
+                        (true, true) => $"frag {fragIdxSpan}/{fragCountSpan}",
+                        (true, false) => $"frag {fragIdxSpan}",
+                        _ when !downloadedSpan.IsEmpty => "LIVE",
+                        _ => string.Empty
+                    };
+
+                progress = new DownloadProgress(pct, FormatField(sizeSpan), FormatField(speedSpan), FormatField(etaSpan));
+                return true;
+            }
         }
 
-        public static void UpdateProgress(string text)
+        var liveMatch = LiveProgressRegex().Match(text);
+        if (liveMatch.Success)
         {
-            // 一般下載 [download]  10.3% of   97.47MiB at 1011.35KiB/s ETA 01:28
-            var m = Regex.Match(text, @"(\d+.?\d%)\D+(\d+.?\d+\wiB)\D+(\d+.?\d+\wiB\/s)\D+(\d+:\d+)");
-            if (m.Success)
-            {
-                _gui?.UpdateProgress(m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value, m.Groups[4].Value);
-                return;
-            }
+            ReadOnlySpan<char> idx = liveMatch.Groups[1].ValueSpan;
+            long size = Helper.GetSize(liveMatch.Groups[2].ValueSpan);
+            string speed = liveMatch.Groups[3].Value.Trim();
+            string frag = liveMatch.Groups[4].Value;
 
-            // 直播下載 2: [download]    4.07MiB at  599.10KiB/s (00:00:08) (frag 9)
-            m = Regex.Match(text, @"(\d)\D+(\d+.?\d+\wiB)\D+(\d+.?\d+\wiB\/s).+(frag ?\d+)");
-            if (m.Success)
-            {
-                var idx = m.Groups[1].Value;
-                var size = Helper.GetSize(m.Groups[2].Value);
-                var speed = m.Groups[3].Value;
-                var frag = m.Groups[4].Value.Replace("frag ", "");
+            if (idx.SequenceEqual("1"))
+                liveAudio = (frag, size);
+            else if (idx.SequenceEqual("2"))
+                liveVideo = (frag, size);
 
-                if (idx.Equals("1")) // audio fragment
-                {
-                    liveAudio = (frag, size);
-                }
-                if (idx.Equals("2")) // video fragment
-                {
-                    liveVideo = (frag, size);
-                }
+            progress = new DownloadProgress(
+                $"frag: {liveVideo.frag}, {liveAudio.frag}",
+                Helper.FormatSize(liveVideo.size + liveAudio.size),
+                speed,
+                "LIVE");
+            return true;
+        }
 
-                _gui?.UpdateProgress($"frag: {liveVideo.frag}, {liveAudio.frag}", Helper.FormatSize(liveVideo.size + liveAudio.size), speed);
-            }
+        // 一般直播（未開 --live-from-start）由 ffmpeg 寫入 stderr 的即時進度
+        var ffMatch = FfmpegProgressRegex().Match(text);
+        if (ffMatch.Success)
+        {
+            long bytes = Helper.GetSize(ffMatch.Groups[1].ValueSpan);
+            string time = ffMatch.Groups[2].Value;
+            ReadOnlySpan<char> bitrate = CleanFieldSpan(ffMatch.Groups[3].ValueSpan);
+            ReadOnlySpan<char> ffSpeed = ffMatch.Groups[4].Success ? CleanFieldSpan(ffMatch.Groups[4].ValueSpan) : default;
+
+            progress = new DownloadProgress(
+                $"LIVE {time}",
+                bytes > 0 ? Helper.FormatSize(bytes) : ffMatch.Groups[1].Value.Trim(),
+                !bitrate.IsEmpty ? FormatField(bitrate) : FormatField(ffSpeed),
+                "LIVE");
+            return true;
+        }
+
+        var stdMatch = StandardProgressRegex().Match(text);
+        if (stdMatch.Success)
+        {
+            progress = new DownloadProgress(
+                stdMatch.Groups[1].Value.Trim(),
+                stdMatch.Groups[2].Value.Trim(),
+                stdMatch.Groups[3].Value.Trim(),
+                stdMatch.Groups[4].Value.Trim());
+            return true;
+        }
+
+        progress = default!;
+        return false;
+    }
+
+    private static ReadOnlySpan<char> CleanFieldSpan(ReadOnlySpan<char> value)
+    {
+        ReadOnlySpan<char> trimmed = value.Trim();
+        if (trimmed.IsEmpty ||
+            trimmed is "NA" or "N/A" or "None" or "-" or "---" ||
+            trimmed.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase))
+        {
+            return default;
+        }
+        return trimmed;
+    }
+
+    private static string FormatField(ReadOnlySpan<char> value)
+    {
+        if (value.IsEmpty)
+            return string.Empty;
+        return value.StartsWith("~ ")
+            ? string.Concat("~", value[1..].TrimStart())
+            : value.ToString();
+    }
+
+    private static void TryKillProcess(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+                process.Kill(entireProcessTree: true);
+        }
+        catch
+        {
+            // 行程可能已自然結束或已釋放
         }
     }
 }

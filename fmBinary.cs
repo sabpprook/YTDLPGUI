@@ -1,111 +1,202 @@
 ﻿using System.IO.Compression;
+using YTDLPGUI.Controls;
+using YTDLPGUI.Utils;
 
-namespace YTDLPGUI
+namespace YTDLPGUI;
+
+/// <summary>核心執行檔初始化視窗：並行下載並原子性解壓縮 yt-dlp、FFmpeg 與 Deno。</summary>
+public partial class fmBinary : Form
 {
-    public partial class fmBinary : Form
-    {
-        private string YTDLP = "https://github.com/yt-dlp/yt-dlp-master-builds/releases/latest/download/yt-dlp.exe";
-        private string FFMPEG = "https://github.com/BtbN/FFmpeg-Builds/releases/latest/download/ffmpeg-n8.1-latest-win64-gpl-8.1.zip";
-        private string DENO = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip";
+    private sealed record BinaryItem(string Name, string Url, string[] TargetFiles, bool IsZip, M3LinearProgressBar ProgressBar, Label PercentLabel);
 
-        public fmBinary()
+    private const string YTDLP_URL = "https://github.com/yt-dlp/yt-dlp-master-builds/releases/latest/download/yt-dlp.exe";
+    private const string FFMPEG_URL = "https://github.com/sabpprook/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-win64-nonfree-9.1.zip";
+    private const string DENO_URL = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip";
+
+    internal static readonly string[] RequiredFiles = ["yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe"];
+
+    public static string BinDirectory => AppContext.BaseDirectory;
+
+    private CancellationTokenSource? _cts;
+
+    public fmBinary()
+    {
+        InitializeComponent();
+        M3Style.EnableWindowDrag(this, panelTitle, titleLayout, label4);
+    }
+
+    /// <summary>檢查所有必要核心執行檔是否皆已存在於程式目錄。</summary>
+    public static bool IsAllBinariesPresent() =>
+        RequiredFiles.All(file => File.Exists(Path.Combine(BinDirectory, file)));
+
+    // ─── 生命週期與事件 ──────────────────────────────────────
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        M3Style.ApplyRoundedWindow(this);
+    }
+
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        M3Style.FitToWorkingArea(this);
+        Invalidate(true);
+    }
+
+    private void panelTitle_Paint(object? sender, PaintEventArgs e) =>
+        M3Style.DrawBottomDivider(e.Graphics, panelTitle);
+
+    private void btnClose_Click(object? sender, EventArgs e) => _cts?.Cancel();
+
+    private void fmBinary_FormClosing(object sender, FormClosingEventArgs e)
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = null;
+    }
+
+    private async void fmBinary_Load(object sender, EventArgs e)
+    {
+        M3Style.FitToWorkingArea(this, recenter: true);
+
+        if (IsAllBinariesPresent())
         {
-            InitializeComponent();
+            DialogResult = DialogResult.OK;
+            return;
         }
 
-        private async void fmBinary_Load(object sender, EventArgs e)
+        BinaryItem[] items =
+        [
+            new("yt-dlp", YTDLP_URL, ["yt-dlp.exe"], IsZip: false, progressBar1, lblPct1),
+            new("FFmpeg", FFMPEG_URL, ["ffmpeg.exe", "ffprobe.exe"], IsZip: true, progressBar2, lblPct2),
+            new("Deno", DENO_URL, ["deno.exe"], IsZip: true, progressBar3, lblPct3),
+        ];
+
+        while (!IsDisposed)
         {
-            var showWindows = () => WindowState = FormWindowState.Normal;
-            var task = new List<Task>();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+            var ct = _cts.Token;
 
-            if (!File.Exists("yt-dlp.exe"))
+            try
             {
-                showWindows();
-                var progress = new Progress<int>(value =>
-                {
-                    progressBar1.Value = value;
-                    progressBar1.Update();
-                });
-                var dl = new Utils.FastDL(YTDLP);
-                await dl.DownloadFileAsync("tmp_1", progress: progress);
-                File.Move("tmp_1", "yt-dlp.exe");
-            }
+                await Task.WhenAll(items.Select(item => EnsureBinaryAsync(item, ct)));
 
-            if (!File.Exists("ffmpeg.exe") || !File.Exists("ffprobe.exe"))
-            {
-                showWindows();
-                var progress = new Progress<int>(value =>
+                if (IsAllBinariesPresent())
                 {
-                    progressBar2.Value = value;
-                    progressBar2.Update();
-                });
-                var dl = new Utils.FastDL(FFMPEG);
-                await dl.DownloadFileAsync("tmp_2", progress: progress);
-                using (var archive = ZipFile.OpenRead("tmp_2"))
-                {
-                    foreach (var entry in archive.Entries)
-                    {
-                        if (entry.FullName.EndsWith("ffmpeg.exe"))
-                            await Task.Run(() => entry.ExtractToFile("ffmpeg.exe", true));
-
-                        if (entry.FullName.EndsWith("ffprobe.exe"))
-                            await Task.Run(() => entry.ExtractToFile("ffprobe.exe", true));
-                    }
+                    DialogResult = DialogResult.OK;
+                    return;
                 }
-                File.Delete("tmp_2");
-            }
 
-            if (!File.Exists("deno.exe"))
+                throw new FileNotFoundException("部分必要執行檔未成功安裝。");
+            }
+            catch (OperationCanceledException)
             {
-                showWindows();
-                var progress = new Progress<int>(value =>
+                DialogResult = DialogResult.Cancel;
+                return;
+            }
+            catch (Exception ex)
+            {
+                if (IsDisposed) return;
+
+                var result = MessageBox.Show(
+                    this,
+                    $"下載必要執行檔時發生錯誤：\n\n{ex.Message}\n\n是否重試？",
+                    "下載失敗",
+                    MessageBoxButtons.RetryCancel,
+                    MessageBoxIcon.Warning);
+
+                if (result != DialogResult.Retry)
                 {
-                    progressBar3.Value = value;
-                    progressBar3.Update();
-                });
-                var dl = new Utils.FastDL(DENO);
-                await dl.DownloadFileAsync("tmp_3", progress: progress);
-                using (var archive = ZipFile.OpenRead("tmp_3"))
-                {
-                    foreach (var entry in archive.Entries)
-                    {
-                        if (entry.FullName.EndsWith("deno.exe"))
-                            await Task.Run(() => entry.ExtractToFile("deno.exe", true));
-                    }
+                    DialogResult = DialogResult.Abort;
+                    return;
                 }
-                File.Delete("tmp_3");
             }
+        }
+    }
 
-            if (File.Exists("yt-dlp.exe") &&
-                File.Exists("ffmpeg.exe") &&
-                File.Exists("ffprobe.exe") &&
-                File.Exists("deno.exe"))
+    // ─── 下載與原子性安裝 ────────────────────────────────────
+
+    private async Task EnsureBinaryAsync(BinaryItem item, CancellationToken cancellationToken)
+    {
+        if (item.TargetFiles.All(file => File.Exists(Path.Combine(BinDirectory, file))))
+        {
+            SetProgress(item.ProgressBar, item.PercentLabel, 100);
+            return;
+        }
+
+        SetProgress(item.ProgressBar, item.PercentLabel, 0);
+
+        string tempDownloadPath = Path.Combine(BinDirectory, $"{item.Name}_{Guid.NewGuid():N}.tmp");
+        List<string> tempExtractedPaths = [];
+
+        try
+        {
+            var progress = new Progress<int>(value => SetProgress(item.ProgressBar, item.PercentLabel, value));
+            await new FastDL(item.Url).DownloadFileAsync(tempDownloadPath, cancellationToken, progress);
+
+            if (!item.IsZip)
             {
-                DialogResult = DialogResult.OK;
+                File.Move(tempDownloadPath, Path.Combine(BinDirectory, item.TargetFiles[0]), overwrite: true);
             }
             else
             {
-                MessageBox.Show("下載執行檔時發生錯誤", "錯誤", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                DialogResult = DialogResult.Abort;
+                // 先解壓至暫存檔並確認所有目標皆齊全，再一次搬移至定位避免留下半套壞檔
+                await Task.Run(() =>
+                {
+                    using var archive = ZipFile.OpenRead(tempDownloadPath);
+                    var extractedMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var entry in archive.Entries)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+
+                        string entryFileName = Path.GetFileName(entry.FullName);
+                        if (string.IsNullOrEmpty(entryFileName)) continue;
+
+                        string? matchedTarget = item.TargetFiles.FirstOrDefault(
+                            t => string.Equals(t, entryFileName, StringComparison.OrdinalIgnoreCase));
+
+                        if (matchedTarget is not null && !extractedMap.ContainsKey(matchedTarget))
+                        {
+                            string tempExtractPath = Path.Combine(BinDirectory, $"{matchedTarget}.{Guid.NewGuid():N}.tmp");
+                            tempExtractedPaths.Add(tempExtractPath);
+                            entry.ExtractToFile(tempExtractPath, overwrite: true);
+                            extractedMap[matchedTarget] = tempExtractPath;
+                        }
+                    }
+
+                    string[] missing = [.. item.TargetFiles.Where(t => !extractedMap.ContainsKey(t))];
+                    if (missing.Length > 0)
+                        throw new FileNotFoundException($"在 {item.Name} 壓縮檔中找不到：{string.Join(", ", missing)}");
+
+                    foreach (var (targetFile, tempExtractPath) in extractedMap)
+                        File.Move(tempExtractPath, Path.Combine(BinDirectory, targetFile), overwrite: true);
+                }, cancellationToken);
             }
-        }
 
-        private void panelTitle_MouseDown(object sender, MouseEventArgs e)
-        {
-            panelTitle.Tag = new Point(e.X, e.Y);
+            SetProgress(item.ProgressBar, item.PercentLabel, 100);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new InvalidOperationException($"{item.Name} 下載或解壓縮失敗：{ex.Message}", ex);
+        }
+        finally
+        {
+            Helper.TryDeleteFile(tempDownloadPath);
+            foreach (string path in tempExtractedPaths)
+                Helper.TryDeleteFile(path);
+        }
+    }
 
-        private void panelTitle_MouseUp(object sender, MouseEventArgs e)
+    private void SetProgress(M3LinearProgressBar bar, Label pctLabel, int value)
+    {
+        int clamped = Math.Clamp(value, 0, 100);
+        bar.RunOnUiThread(() =>
         {
-            panelTitle.Tag = string.Empty;
-        }
-
-        private void panelTitle_MouseMove(object sender, MouseEventArgs e)
-        {
-            if (panelTitle.Tag is Point tag)
-            {
-                this.Location = new Point(this.Left + e.X - tag.X, this.Top + e.Y - tag.Y);
-            }
-        }
+            bar.Value = clamped;
+            pctLabel.Text = $"{clamped}%";
+        });
     }
 }
