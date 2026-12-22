@@ -22,13 +22,18 @@ public partial class fmGUI : Form
     {
         InitializeComponent();
         Icon = Properties.Resources.main;
+        if (Icon is not null)
+        {
+            using var badgeIcon = new Icon(Icon, 96, 96);
+            iconBadgePic.Image = badgeIcon.ToBitmap();
+        }
 
         // 無框視窗按鈕與標題列拖曳
         btn_Minimize.Click += (_, _) => WindowState = FormWindowState.Minimized;
         btn_Close.Click += (_, _) => Close();
         M3Style.EnableWindowDrag(this, headerPanel, headerLayout, brandRow, iconBadge, iconBadgePic, labelAppTitle);
 
-        // 分頁切換（OPTION 改以模態視窗開啟 yt-dlp.conf 設定頁）
+        // 分頁切換（OPTION 改以模態視窗開啟 yt-dlp.gui.conf 設定頁）
         tabSelector.SelectedIndexChanged += (_, _) =>
         {
             int idx = tabSelector.SelectedIndex;
@@ -100,6 +105,13 @@ public partial class fmGUI : Form
         M3Style.ApplyRoundedWindow(this);
     }
 
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        if (!IsDisposed)
+            Helper.EnsureWindowsLongPathsEnabled(this);
+    }
+
     protected override void OnDpiChanged(DpiChangedEventArgs e)
     {
         base.OnDpiChanged(e);
@@ -124,7 +136,7 @@ public partial class fmGUI : Form
 
         Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "YTDLPGUI.bak"));
 
-        // 確保 yt-dlp.conf 已初始化
+        // 確保 yt-dlp.gui.conf 已初始化
         YTDLPConfig.EnsureAndLoad();
 
         // 還原下載資料夾設定
@@ -150,6 +162,9 @@ public partial class fmGUI : Form
         _updateCheckCts?.Cancel();
         _updateCheckCts?.Dispose();
         _updateCheckCts = null;
+        var badgeImg = iconBadgePic.Image;
+        iconBadgePic.Image = null;
+        badgeImg?.Dispose();
         _toolTip.Dispose();
         _downloadCts?.Cancel();
         YTDLP.AbortAll();
@@ -262,7 +277,7 @@ public partial class fmGUI : Form
         catch (Exception ex)
         {
             if (!IsDisposed)
-                MessageBox.Show(this, $"下載過程發生錯誤：\n\n{ex.Message}", "下載錯誤", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                M3MessageBox.Show(this, $"下載過程發生錯誤：\n\n{ex.Message}", "下載錯誤", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {

@@ -102,7 +102,7 @@ internal static partial class YTDLP
     /// <summary>從 YTDLPConfig 取得基礎參數，僅附加 UI 的 VIDEO / AUDIO 格式與後處理選項。</summary>
     public static IReadOnlyList<string> BuildDownloadArguments(string url, DownloadOptions options, out string? tempDirectory)
     {
-        var args = YTDLPConfig.BuildBaseDownloadArguments(url, options.DownloadPath, out tempDirectory);
+        var args = YTDLPConfig.BuildBaseDownloadArguments(url, options.DownloadPath, out tempDirectory, out var config);
 
         if (options.TabIndex == 0)
         {
@@ -155,6 +155,16 @@ internal static partial class YTDLP
 
             args.Add("-f");
             args.Add("ba/b");
+
+            // yt-dlp 的 --embed-subs 僅支援影片容器（mp4/webm/mkv），純音訊（m4a/mp3/opus/flac）皆無法安全內嵌
+            // 因此一律停用內嵌；若使用者在設定中開啟下載或內嵌字幕，改為輸出外掛 .lrc 同步歌詞檔
+            args.Add("--no-embed-subs");
+            if (config.WriteSubs || config.EmbedSubs)
+            {
+                args.Add("--write-subs");
+                args.Add("--convert-subs");
+                args.Add("lrc");
+            }
 
             // 免重編碼策略：以 -S 排序偏好優先抓對應原生音軌（非硬性過濾，無原生軌時仍會自動退回轉檔）
             // 開啟響度正規化（loudnorm 須重新編碼）時，M4A 不強挑原生 m4a，讓 yt-dlp 抓最高品質音軌（如 48kHz Opus）再濾波轉碼
@@ -291,6 +301,7 @@ internal static partial class YTDLP
             startInfo.ArgumentList.Add(arg);
 
         var errorLines = new ConcurrentQueue<string>();
+        var recentStageLines = new ConcurrentQueue<string>();
         using var process = new Process { StartInfo = startInfo };
 
         process.OutputDataReceived += (_, e) =>
@@ -298,6 +309,14 @@ internal static partial class YTDLP
             if (string.IsNullOrEmpty(e.Data)) return;
             Debug.WriteLine(e.Data);
             onOutputLine(e.Data);
+
+            if (!e.Data.Contains(YTDLPConfig.ProgressPrefix, StringComparison.Ordinal) &&
+                !e.Data.Contains(YTDLPConfig.ItemPrefix, StringComparison.Ordinal))
+            {
+                recentStageLines.Enqueue(e.Data);
+                while (recentStageLines.Count > 8)
+                    recentStageLines.TryDequeue(out string? _);
+            }
         };
 
         process.ErrorDataReceived += (_, e) =>
@@ -327,10 +346,15 @@ internal static partial class YTDLP
             if (process.ExitCode != 0)
             {
                 string stderr = string.Join(Environment.NewLine, errorLines);
-                throw new InvalidOperationException(
-                    string.IsNullOrWhiteSpace(stderr)
-                        ? $"yt-dlp 執行失敗 (ExitCode: {process.ExitCode})。"
-                        : stderr);
+                string stages = string.Join(Environment.NewLine, recentStageLines);
+                string details = (string.IsNullOrWhiteSpace(stderr), string.IsNullOrWhiteSpace(stages)) switch
+                {
+                    (false, false) => $"{stderr}{Environment.NewLine}{Environment.NewLine}最近執行階段：{Environment.NewLine}{stages}",
+                    (false, true) => stderr,
+                    (true, false) => stages,
+                    _ => $"yt-dlp 執行失敗 (ExitCode: {process.ExitCode})。"
+                };
+                throw new InvalidOperationException(details);
             }
         }
         catch (OperationCanceledException)

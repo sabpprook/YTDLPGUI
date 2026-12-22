@@ -701,9 +701,9 @@ namespace YTDLPGUI
             lblSubFormat.Location = new Point(8, 557);
             lblSubFormat.Margin = new Padding(0);
             lblSubFormat.Name = "lblSubFormat";
-            lblSubFormat.Size = new Size(60, 17);
+            lblSubFormat.Size = new Size(90, 17);
             lblSubFormat.TabIndex = 21;
-            lblSubFormat.Text = "字幕格式";
+            lblSubFormat.Text = "字幕轉換格式";
             // 
             // combo_SubFormat
             // 
@@ -711,11 +711,11 @@ namespace YTDLPGUI
             combo_SubFormat.BackColor = Color.Transparent;
             combo_SubFormat.ComboItems = new string[]
     {
-    "vtt",
-    "srt",
+    "none",
     "ass",
     "lrc",
-    "best"
+    "srt",
+    "vtt"
     };
             combo_SubFormat.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
             combo_SubFormat.Location = new Point(335, 547);
@@ -725,7 +725,7 @@ namespace YTDLPGUI
             combo_SubFormat.SelectedIndex = 0;
             combo_SubFormat.Size = new Size(230, 38);
             combo_SubFormat.TabIndex = 22;
-            combo_SubFormat.Text = "vtt";
+            combo_SubFormat.Text = "none";
             // 
             // lblSubLangs
             // 
@@ -763,7 +763,7 @@ namespace YTDLPGUI
             tb_SubLangs.ForeColor = Color.FromArgb(24, 20, 22);
             tb_SubLangs.Location = new Point(10, 7);
             tb_SubLangs.Name = "tb_SubLangs";
-            tb_SubLangs.PlaceholderText = "en,zh-Hant,-live_chat";
+            tb_SubLangs.PlaceholderText = "en,ja,zh-Hant,-live_chat";
             tb_SubLangs.Size = new Size(210, 17);
             tb_SubLangs.TabIndex = 0;
             // 
@@ -929,7 +929,7 @@ namespace YTDLPGUI
             lblSaveStatus.Name = "lblSaveStatus";
             lblSaveStatus.Size = new Size(151, 15);
             lblSaveStatus.TabIndex = 1;
-            lblSaveStatus.Text = "變更將自動儲存至 yt-dlp.conf";
+            lblSaveStatus.Text = "變更將自動儲存至 yt-dlp.gui.conf";
             // 
             // btnReset
             // 

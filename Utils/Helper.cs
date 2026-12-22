@@ -1,5 +1,10 @@
-﻿using System.Globalization;
+﻿using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
 using System.Net;
+using System.Security.Principal;
+using Microsoft.Win32;
+using YTDLPGUI.Controls;
 
 namespace YTDLPGUI.Utils;
 
@@ -22,6 +27,63 @@ internal static class Helper
         };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) YTDLPGUI/1.0");
         return client;
+    }
+
+    /// <summary>
+    /// 檢查 Windows 10 (1607+) / 11 是否已開啟長路徑支援（LongPathsEnabled = 1）；
+    /// 若尚未開啟，先以 M3MessageBox 詢問使用者同意，再寫入登錄檔或觸發 UAC 提權開啟。
+    /// </summary>
+    public static void EnsureWindowsLongPathsEnabled(IWin32Window? owner = null)
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 14393))
+            return;
+
+        const string subKeyPath = @"SYSTEM\CurrentControlSet\Control\FileSystem";
+        const string valueName = "LongPathsEnabled";
+
+        try
+        {
+            using var readKey = Registry.LocalMachine.OpenSubKey(subKeyPath, writable: false);
+            if (readKey?.GetValue(valueName) is int current && current == 1)
+                return;
+
+            var answer = M3MessageBox.Show(
+                owner,
+                "偵測到系統尚未開啟 Windows 長路徑支援（LongPathsEnabled）。\n\n開啟後可避免深層資料夾或長標題影片在下載與儲存時失敗。\n是否立即以系統管理員權限開啟此功能？",
+                "開啟長路徑支援",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (answer != DialogResult.Yes)
+                return;
+
+            using var identity = WindowsIdentity.GetCurrent();
+            bool isAdmin = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+            if (isAdmin)
+            {
+                using var writeKey = Registry.LocalMachine.OpenSubKey(subKeyPath, writable: true);
+                writeKey?.SetValue(valueName, 1, RegistryValueKind.DWord);
+                return;
+            }
+
+            using var proc = Process.Start(new ProcessStartInfo
+            {
+                FileName = "reg.exe",
+                Arguments = $@"add ""HKLM\{subKeyPath}"" /v {valueName} /t REG_DWORD /d 1 /f",
+                Verb = "runas",
+                UseShellExecute = true,
+                WindowStyle = ProcessWindowStyle.Hidden
+            });
+            proc?.WaitForExit(5000);
+        }
+        catch (Win32Exception)
+        {
+            // 使用者取消 UAC 授權時安靜略過，不影響程式啟動
+        }
+        catch
+        {
+            // 權限或原則限制導致無法寫入登錄檔時安靜略過
+        }
     }
 
     /// <summary>安全刪除指定檔案，若檔案不存在或被鎖定則略過例外。</summary>

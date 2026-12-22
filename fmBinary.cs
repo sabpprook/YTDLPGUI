@@ -100,7 +100,7 @@ public partial class fmBinary : Form
             {
                 if (IsDisposed) return;
 
-                var result = MessageBox.Show(
+                var result = M3MessageBox.Show(
                     this,
                     $"下載必要執行檔時發生錯誤：\n\n{ex.Message}\n\n是否重試？",
                     "下載失敗",

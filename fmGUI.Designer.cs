@@ -190,9 +190,9 @@ namespace YTDLPGUI
             brandRow.BackColor = Color.Transparent;
             brandRow.Controls.Add(iconBadge);
             brandRow.Controls.Add(labelAppTitle);
-            brandRow.Location = new Point(3, 12);
+            brandRow.Location = new Point(3, 7);
             brandRow.Name = "brandRow";
-            brandRow.Size = new Size(153, 38);
+            brandRow.Size = new Size(161, 48);
             brandRow.TabIndex = 0;
             brandRow.WrapContents = false;
             // 
@@ -200,24 +200,23 @@ namespace YTDLPGUI
             // 
             iconBadge.BackColor = Color.Transparent;
             iconBadge.BorderWidth = 0F;
-            iconBadge.CardBackColor = Color.FromArgb(255, 0, 51);
+            iconBadge.CardBackColor = Color.Transparent;
             iconBadge.Controls.Add(iconBadgePic);
-            iconBadge.CornerRadius = 12;
+            iconBadge.CornerRadius = 0;
             iconBadge.Location = new Point(0, 0);
-            iconBadge.Margin = new Padding(0, 0, 12, 0);
+            iconBadge.Margin = new Padding(0, 0, 10, 0);
             iconBadge.Name = "iconBadge";
-            iconBadge.Padding = new Padding(8);
-            iconBadge.Size = new Size(38, 38);
+            iconBadge.Padding = new Padding(0);
+            iconBadge.Size = new Size(48, 48);
             iconBadge.TabIndex = 0;
             // 
             // iconBadgePic
             // 
             iconBadgePic.BackColor = Color.Transparent;
             iconBadgePic.Dock = DockStyle.Fill;
-            iconBadgePic.Image = Properties.Resources.download;
-            iconBadgePic.Location = new Point(8, 8);
+            iconBadgePic.Location = new Point(0, 0);
             iconBadgePic.Name = "iconBadgePic";
-            iconBadgePic.Size = new Size(22, 22);
+            iconBadgePic.Size = new Size(48, 48);
             iconBadgePic.SizeMode = PictureBoxSizeMode.Zoom;
             iconBadgePic.TabIndex = 0;
             iconBadgePic.TabStop = false;
@@ -228,7 +227,7 @@ namespace YTDLPGUI
             labelAppTitle.AutoSize = true;
             labelAppTitle.Font = new Font("Microsoft JhengHei UI", 14F, FontStyle.Bold);
             labelAppTitle.ForeColor = Color.FromArgb(24, 20, 22);
-            labelAppTitle.Location = new Point(50, 7);
+            labelAppTitle.Location = new Point(58, 12);
             labelAppTitle.Margin = new Padding(0);
             labelAppTitle.Name = "labelAppTitle";
             labelAppTitle.Size = new Size(103, 24);

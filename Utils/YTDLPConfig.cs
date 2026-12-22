@@ -6,8 +6,9 @@ namespace YTDLPGUI.Utils;
 internal sealed record OutputTemplatePreset(string Name, string Template);
 
 /// <summary>
-/// 管理應用程式目錄下的 yt-dlp.conf 設定檔讀寫，以及下載共用基礎參數建置。
-/// 設定檔內會自動寫入 --ignore-config，避免載入系統／使用者全域設定干擾行為。
+/// 管理應用程式目錄下的 yt-dlp.gui.conf 設定檔讀寫，以及下載共用基礎參數建置。
+/// 檔名刻意區隔於 yt-dlp.conf，避免 CLI 直接執行 yt-dlp 時誤載入 GUI 設定；
+/// 設定檔內亦會寫入 --ignore-config，避免 GUI 下載時受外部全域或 CLI 的 yt-dlp.conf 干擾。
 /// </summary>
 internal sealed class YTDLPConfig
 {
@@ -20,13 +21,13 @@ internal sealed class YTDLPConfig
     public static readonly IReadOnlyList<OutputTemplatePreset> OutputPresets =
     [
         new("一般下載", DefaultOutputTemplate),
-        new("頻道＋日期歸檔", "[%(upload_date>%Y-%m-%d)s] %(title).120B [%(channel,uploader)s].%(ext)s"),
-        new("播放清單（資料夾＋編號）", "%(playlist_title&{}/|)s%(playlist_index&{:02d} - |)s%(title).120B.%(ext)s"),
-        new("音樂專輯（演出者／專輯）", "%(album_artist,artist,uploader|Unknown Artist)s/%(album,playlist_title|Singles)s/%(track_number,playlist_index&{:02d} - |)s%(track,title).120B.%(ext)s"),
-        new("音樂單曲（演出者 - 歌名）", "%(artist,uploader&{} - |)s%(track,title).120B.%(ext)s"),
+        new("頻道＋日期歸檔", "[%(upload_date>%Y-%m-%d)s] %(title)s [%(channel,uploader)s].%(ext)s"),
+        new("播放清單（資料夾＋編號）", "%(playlist_title,playlist|.)s/%(playlist_index&{:02d} - |)s%(title)s.%(ext)s"),
+        new("音樂專輯（演出者／專輯）", "%(album_artist,artist,uploader|Unknown Artist)s/%(album,playlist_title|Singles)s/%(track_number,playlist_index&{:02d} - |)s%(track,title)s.%(ext)s"),
+        new("音樂單曲（演出者 - 歌名）", "%(artist,uploader&{} - |)s%(track,title)s.%(ext)s"),
     ];
 
-    public static string ConfigPath => Path.Combine(fmBinary.BinDirectory, "yt-dlp.conf");
+    public static string ConfigPath => Path.Combine(fmBinary.BinDirectory, "yt-dlp.gui.conf");
     public static string CookiesPath => Path.Combine(fmBinary.BinDirectory, "cookies.txt");
 
     // 輸出檔名模版
@@ -43,11 +44,11 @@ internal sealed class YTDLPConfig
     public string PlaylistItems { get; set; } = string.Empty;
     public bool LiveFromStart { get; set; }
 
-    // 字幕設定（格式與語言獨立設定）
+    // 字幕設定（轉換格式與語言獨立設定）
     public bool WriteSubs { get; set; }
     public bool EmbedSubs { get; set; }
-    public string SubFormat { get; set; } = "vtt";
-    public string SubLangs { get; set; } = "en,zh-Hant,-live_chat";
+    public string ConvertSubs { get; set; } = "none";
+    public string SubLangs { get; set; } = "en,ja,zh-Hant,-live_chat";
 
     // 中繼資料與縮圖後處理
     public bool WriteThumbnail { get; set; }
@@ -55,7 +56,7 @@ internal sealed class YTDLPConfig
     public bool EmbedThumbnail { get; set; } = true;
     public bool EmbedChapters { get; set; } = true;
 
-    /// <summary>保留使用者手動加入 yt-dlp.conf 的其他自訂參數行，儲存時原樣寫回。</summary>
+    /// <summary>保留使用者手動加入 yt-dlp.gui.conf 的其他自訂參數行，儲存時原樣寫回。</summary>
     public List<string> ExtraLines { get; } = [];
 
     /// <summary>建立預設設定（若程式目錄已有 cookies.txt 會自動啟用）。</summary>
@@ -71,15 +72,15 @@ internal sealed class YTDLPConfig
         LiveFromStart = false,
         WriteSubs = false,
         EmbedSubs = false,
-        SubFormat = "vtt",
-        SubLangs = "en,zh-Hant,-live_chat",
+        ConvertSubs = "none",
+        SubLangs = "en,ja,zh-Hant,-live_chat",
         WriteThumbnail = false,
         EmbedMetadata = true,
         EmbedThumbnail = true,
         EmbedChapters = true
     };
 
-    /// <summary>確保 yt-dlp.conf 存在並讀取目前設定。</summary>
+    /// <summary>確保 yt-dlp.gui.conf 存在並讀取目前設定。</summary>
     public static YTDLPConfig EnsureAndLoad()
     {
         if (!File.Exists(ConfigPath))
@@ -93,12 +94,16 @@ internal sealed class YTDLPConfig
     }
 
     /// <summary>
-    /// 組裝下載共用基礎參數：引用 yt-dlp.conf、單次執行即時輸出影片中繼資料（ITEM|）與結構化進度（PROG|）。
+    /// 組裝下載共用基礎參數：引用 yt-dlp.gui.conf、單次執行即時輸出影片中繼資料（ITEM|）與結構化進度（PROG|）。
     /// 若啟用 --live-from-start，額外指定 .ytdlp_temp 集中暫存大量分片（下載成功後由 YTDLP 自動清理）。
     /// </summary>
-    public static List<string> BuildBaseDownloadArguments(string url, string downloadPath, out string? tempDirectory)
+    public static List<string> BuildBaseDownloadArguments(
+        string url,
+        string downloadPath,
+        out string? tempDirectory,
+        out YTDLPConfig config)
     {
-        var cfg = EnsureAndLoad();
+        config = EnsureAndLoad();
         tempDirectory = null;
 
         List<string> args =
@@ -113,7 +118,7 @@ internal sealed class YTDLPConfig
             args.Add("-P");
             args.Add(downloadPath);
 
-            if (cfg.LiveFromStart)
+            if (config.LiveFromStart)
             {
                 tempDirectory = Path.Combine(downloadPath, ".ytdlp_temp");
                 args.Add("-P");
@@ -134,7 +139,7 @@ internal sealed class YTDLPConfig
         return args;
     }
 
-    /// <summary>解析現有的 yt-dlp.conf 並還原設定物件。</summary>
+    /// <summary>解析現有的 yt-dlp.gui.conf 並還原設定物件。</summary>
     public static YTDLPConfig Load()
     {
         if (!File.Exists(ConfigPath))
@@ -204,15 +209,14 @@ internal sealed class YTDLPConfig
             {
                 cfg.EmbedSubs = true;
             }
-            else if (TryReadOptionValue(line, "--sub-format", out string subFormat))
-            {
-                if (!string.IsNullOrEmpty(subFormat))
-                    cfg.SubFormat = subFormat;
-            }
             else if (TryReadOptionValue(line, "--convert-subs", out string convertSubs))
             {
-                if (!string.IsNullOrEmpty(convertSubs) && string.IsNullOrEmpty(cfg.SubFormat))
-                    cfg.SubFormat = convertSubs;
+                if (!string.IsNullOrEmpty(convertSubs))
+                    cfg.ConvertSubs = convertSubs.ToLowerInvariant();
+            }
+            else if (TryReadOptionValue(line, "--sub-format", out _))
+            {
+                // 舊版設定參數，已改由 --convert-subs 控制，讀取時自動略過以免殘留於自訂區
             }
             else if (TryReadOptionValue(line, "--sub-langs", out string subLangs))
             {
@@ -248,7 +252,7 @@ internal sealed class YTDLPConfig
         return cfg;
     }
 
-    /// <summary>將目前設定寫入無 BOM 的 UTF-8 yt-dlp.conf。</summary>
+    /// <summary>將目前設定寫入無 BOM 的 UTF-8 yt-dlp.gui.conf。</summary>
     public void Save()
     {
         var sb = new StringBuilder(512);
@@ -272,7 +276,7 @@ internal sealed class YTDLPConfig
 
         // 下載與效能設定（啟用 cookies.txt 與 web_music 可解鎖 256K 高音質音軌）
         if (UseCookies)
-            sb.AppendLine("--cookies cookies.txt");
+            sb.AppendLine($"--cookies \"{CookiesPath}\"");
 
         sb.AppendLine(UseCookies && YtMusicHighQuality
             ? "--extractor-args \"youtube:lang=zh-TW;player_client=web_music,default;player_skip=configs;\""
@@ -299,8 +303,9 @@ internal sealed class YTDLPConfig
         if (EmbedSubs)
             sb.AppendLine("--embed-subs");
 
-        if (!string.IsNullOrWhiteSpace(SubFormat))
-            sb.AppendLine($"--sub-format {SubFormat.Trim()}");
+        if (!string.IsNullOrWhiteSpace(ConvertSubs) &&
+            !ConvertSubs.Equals("none", StringComparison.OrdinalIgnoreCase))
+            sb.AppendLine($"--convert-subs {ConvertSubs.Trim()}");
 
         if (!string.IsNullOrWhiteSpace(SubLangs))
             sb.AppendLine($"--sub-langs \"{SubLangs.Trim()}\"");

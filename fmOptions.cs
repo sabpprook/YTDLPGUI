@@ -4,7 +4,7 @@ using YTDLPGUI.Utils;
 
 namespace YTDLPGUI;
 
-/// <summary>yt-dlp 進階設定視窗：即時載入、雙向編輯並自動保存 yt-dlp.conf。</summary>
+/// <summary>yt-dlp 進階設定視窗：即時載入、雙向編輯並自動保存 yt-dlp.gui.conf。</summary>
 public partial class fmOptions : Form
 {
     private readonly System.Windows.Forms.Timer _saveDebounceTimer;
@@ -115,7 +115,10 @@ public partial class fmOptions : Form
         _toolTip.SetToolTip(btnTplSingle, "演出者 - 歌名.mp3", "音樂單曲");
         _toolTip.SetToolTip(sw_YtMusicHq, "搭配 cookies.txt 可下載 256K 高音質音樂", "YT Music 高音質");
         _toolTip.SetToolTip(sw_LiveFromStart, "從直播開頭下載，完成後自動清理暫存檔", "從頭下載直播");
-        _toolTip.SetToolTip(btnOpenConf, "開啟設定檔 (yt-dlp.conf)");
+        const string convertSubsTip = "下載字幕後轉換為指定格式（none 為不轉換）";
+        _toolTip.SetToolTip(lblSubFormat, convertSubsTip, "字幕轉換格式");
+        _toolTip.SetToolTip(combo_SubFormat, convertSubsTip, "字幕轉換格式");
+        _toolTip.SetToolTip(btnOpenConf, "開啟設定檔 (yt-dlp.gui.conf)");
         _toolTip.SetToolTip(btnClose, "儲存並關閉");
     }
 
@@ -166,7 +169,7 @@ public partial class fmOptions : Form
 
             sw_WriteSubs.Checked = cfg.WriteSubs;
             sw_EmbedSubs.Checked = cfg.EmbedSubs;
-            SelectComboValue(combo_SubFormat, cfg.SubFormat, defaultIndex: 0);
+            SelectComboValue(combo_SubFormat, cfg.ConvertSubs, defaultIndex: 0);
             tb_SubLangs.Text = cfg.SubLangs;
 
             sw_EmbedMetadata.Checked = cfg.EmbedMetadata;
@@ -274,7 +277,7 @@ public partial class fmOptions : Form
 
         _config.WriteSubs = sw_WriteSubs.Checked;
         _config.EmbedSubs = sw_EmbedSubs.Checked;
-        _config.SubFormat = combo_SubFormat.Text;
+        _config.ConvertSubs = combo_SubFormat.Text;
         _config.SubLangs = tb_SubLangs.Text.Trim();
 
         _config.EmbedMetadata = sw_EmbedMetadata.Checked;
