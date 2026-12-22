@@ -12,6 +12,18 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>Resources\main.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>2.0.1</Version>
+    <AssemblyVersion>2.0.1.0</AssemblyVersion>
+    <FileVersion>2.0.1.0</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
+    <Product>YTDLPGUI</Product>
+    <AssemblyTitle>Modern Windows GUI for yt-dlp</AssemblyTitle>
+    <Description>Modern Windows GUI for yt-dlp</Description>
+    <Authors>sabpprook</Authors>
+    <Company>sabpprook</Company>
+    <Copyright>Copyright © 2026 sabpprook</Copyright>
+    <RepositoryUrl>https://github.com/sabpprook/YTDLPGUI</RepositoryUrl>
+    <NeutralLanguage>zh-TW</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -40,6 +52,12 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
   </ItemGroup>
+
+  <Target Name="ShortenSourceRevisionId" AfterTargets="InitializeSourceControlInformation" BeforeTargets="AddSourceRevisionToInformationalVersion" Condition="'$(SourceRevisionId)' != '' And $(SourceRevisionId.Length) &gt; 9">
+    <PropertyGroup>
+      <SourceRevisionId>$(SourceRevisionId.Substring(0, 9))</SourceRevisionId>
+    </PropertyGroup>
+  </Target>
 
   <Target Name="GenerateExeSha256AfterBuild" AfterTargets="Build" Condition="Exists('$(TargetDir)$(AssemblyName).exe')">
     <GetFileHash Files="$(TargetDir)$(AssemblyName).exe" Algorithm="SHA256">
