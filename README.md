@@ -1,51 +1,92 @@
-# YTDLGUI
+# YTDLPGUI
 
 ## 演示圖片
-![cover](https://i.imgur.com/kiIy7Ig.png)
+![cover](https://github.com/user-attachments/assets/6b738399-02a4-488e-a480-507ad2cae513)
 
 ## 主程式
-* [YTDLGUI.exe](https://github.com/sabpprook/YTDLGUI/releases/latest/download/YTDLGUI.exe)
-
+* [YTDLPGUI.exe](https://github.com/sabpprook/YTDLPGUI/releases/latest/download/YTDLPGUI.exe)
+* [YTDLPGUI.exe.sha256](https://github.com/sabpprook/YTDLPGUI/releases/latest/download/YTDLPGUI.exe.sha256)
+* 需先安裝 [.NET 10 桌面執行階段](https://dotnet.microsoft.com/download/dotnet/10.0) (.NET Desktop Runtime 10.0)
+* 首次啟動自動下載 yt-dlp、FFmpeg、Deno
 
 ## 影片下載
-* 下載模式
 
-    * Default : 無參數預設下載模式
-    * MP4 : 最佳影片、音訊下載模式；格式 : [H264] + [AAC]
-    * Webm : 最佳影片、音訊下載模式；格式 : [VP9] + [Opus]
+* Default
+  * 最佳影片 + 最佳音訊，MP4 封裝
+
+* Custom
+  * 自訂最大解析度 (480P ~ 2160P)
+  * Video 編碼 (AVC / VP9 / AV1)
+  * Audio 編碼 (mp4a / opus)
+  * MKV 格式封裝
 
 ## 音訊下載
-* 轉檔格式
+_此分頁僅會下載純音訊檔案_
 
-    * best : 單純分離音訊檔案，無二次轉檔
-    * m4a : 有損格式；位元率參照轉檔音質
-    * mp3 : 有損格式；位元率參照轉檔音質
-    * vorbis : 有損格式；位元率參照轉檔音質
-    * flac : 無損格式
-    * wav : 無損格式
+* 輸出格式
+
+  * BEST<br>
+  單純分離音訊
+
+  * M4A / OPUS<br>
+  優先挑選原生音軌；無原生音軌時才轉檔
+
+  * MP3<br>
+  有損格式；位元率參照轉檔音質
+
+  * FLAC
 
 * 轉檔音質
 
-    * 固定位元率 : 96 ~ 320Kbps
+* 按章節分割音軌
 
-## 可用選項
-* 下載撥放清單 : 預設不啟用撥放清單解析
+* 響度正規化<br>
+  平衡各曲音量 (-14 LUFS)，需重新編碼
 
-    * 開啟 : 無播放清單
-    * 關閉 : 下載播放清單
+## 進階設定
 
-* 影片最大解析度 : 限制影片下載解析度
+* 使用 cookies.txt<br>
+  需為 Netscape 格式，建議以瀏覽器插件 (如 [Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)) 匯出
 
-    * 360P : 640 x 360
-    * 480P : 848 x 480
-    * 720P : 1280 x 720
-    * 1080P : 1920 x 1080
-    * 1440P : 2160 x 1440
-    * 2160P : 3840 x 2160
-    * 4320P : 7680 x 4320
+* Premium / Music 高音質<br>
+  搭配 cookies.txt，取得 Premium 高位元率音訊
 
-* 多執行續分片下載 : 處理 m3u8/MPD 同時下載多少個分片
+* 下載速率限制 / 併發分片數
 
-* 下載完整直播 : 僅支援 YouTube
+* 輸出檔名模版<br>
 
-* 使用 Aria2c 下載器 : 使用 Aria2c 作為外部下載器，某些時候能提供更快速度下載
+  * 一般下載：`影片標題.mp4`
+  * 頻道＋日期：`[2026-12-22] 影片標題 [頻道名稱].mp4`
+  * 播放清單：`清單名稱/01 - 影片標題.mp4`
+  * 音樂專輯：`演出者/專輯名稱/01 - 歌名.m4a`
+  * 音樂單曲：`演出者 - 歌名.mp3`
+
+* 播放清單<br>
+  預設不啟用，可指定選取範圍 (如 `1:5`，`1:2,4:6,9`)
+
+* 從頭下載直播<br>
+  僅支援 YouTube，暫存分片於 `.ytdlp_temp`，完成後自動清理
+
+* 字幕<br>
+  下載 / 內嵌字幕，格式與語言可獨立設定
+
+* 縮圖與中繼資料<br>
+  內嵌中繼資料、縮圖封面、章節資訊，或另存縮圖檔案
+
+* 自訂參數<br>
+  手動加入 `yt-dlp.conf` 的其他參數行會被保留
+
+## 更新
+* 啟動比對 Release 的 SHA-256，有新版本時顯示綠色圓點閃爍
+* 更新視窗可選擇更新主程式與核心執行檔
+
+## 第三方元件授權
+本專案未內建下列執行檔，僅於首次啟動時自各來源下載
+
+* [yt-dlp](https://github.com/yt-dlp/yt-dlp) [The Unlicense](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE)<br>
+  獨立執行檔因內含 PyInstaller 與相依元件，適用 GPLv3+ 等第三方授權
+
+* [FFmpeg / FFprobe](https://ffmpeg.org/) [LGPL v2.1+ / GPL v2+](https://www.ffmpeg.org/legal.html)<br>
+  本程式下載之 [sabpprook/FFmpeg-Builds](https://github.com/sabpprook/FFmpeg-Builds) 為 `nonfree` 建置，僅限個人使用
+
+* [Deno](https://github.com/denoland/deno) [MIT License](https://github.com/denoland/deno/blob/main/LICENSE.md)
