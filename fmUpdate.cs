@@ -14,6 +14,7 @@ public partial class fmUpdate : Form
     [GeneratedRegex(@"\b[0-9a-fA-F]{64}\b")]
     private static partial Regex Sha256Regex();
 
+    private readonly M3ToolTip _toolTip = new();
     private CancellationTokenSource? _cts;
     private bool _isUpdating;
 
@@ -25,6 +26,14 @@ public partial class fmUpdate : Form
     {
         InitializeComponent();
         M3Style.EnableWindowDrag(this, headerPanel, headerGrid, iconBadge, lblTitle);
+
+        const string updateAppTip = "從 GitHub Releases 下載最新主程式，\n驗證 SHA-256 完整性後自動重啟";
+        _toolTip.SetToolTip(lblUpdateApp, updateAppTip, "更新主程式");
+        _toolTip.SetToolTip(sw_UpdateApp, updateAppTip, "更新主程式");
+
+        const string updateCoreTip = "移除舊版 yt-dlp、FFmpeg、Deno，\n重啟後自動下載最新版本";
+        _toolTip.SetToolTip(lblUpdateCore, updateCoreTip, "更新核心執行檔");
+        _toolTip.SetToolTip(sw_UpdateCore, updateCoreTip, "更新核心執行檔");
 
         if (appUpdateAvailable == true)
         {
@@ -130,6 +139,7 @@ public partial class fmUpdate : Form
 
     private void fmUpdate_FormClosing(object? sender, FormClosingEventArgs e)
     {
+        _toolTip.Dispose();
         _cts?.Cancel();
         _cts?.Dispose();
         _cts = null;
@@ -220,6 +230,15 @@ public partial class fmUpdate : Form
             Helper.TryDeleteFile(tmpPath);
             SetStatus($"更新失敗：{ex.Message}", isError: true);
             ResetControls();
+            if (!IsDisposed)
+            {
+                M3MessageBox.Show(
+                    this,
+                    $"更新過程發生錯誤：\n\n{ex.Message}",
+                    "更新失敗",
+                    MessageBoxButtons.OK,
+                    ex is InvalidDataException ? MessageBoxIcon.Error : MessageBoxIcon.Warning);
+            }
         }
     }
 

@@ -63,16 +63,28 @@ public partial class fmGUI : Form
         cardCustom.Click += (_, _) => SelectVideoMode(true);
         SelectVideoMode(false);
 
-        // 音訊格式、位元率與響度正規化連動
+        // 音訊格式與位元率／響度正規化控制項連動
         combo_ConvertCodec.SelectedIndexChanged += (_, _) => UpdateAudioControlsState();
-        sw_NormalizeLoudness.CheckedChanged += (_, _) => UpdateAudioControlsState();
         UpdateAudioControlsState();
 
         // 下載資料夾操作
         btn_OpenFolder.Click += (_, _) =>
         {
-            if (!string.IsNullOrWhiteSpace(tb_DownloadPath.Text) && Directory.Exists(tb_DownloadPath.Text))
-                Process.Start("explorer.exe", tb_DownloadPath.Text);
+            string folder = tb_DownloadPath.Text.Trim();
+            if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+            {
+                M3MessageBox.Show(this, "下載資料夾不存在，請重新選擇下載位置。", "找不到資料夾", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                Process.Start("explorer.exe", folder);
+            }
+            catch (Exception ex)
+            {
+                M3MessageBox.Show(this, $"無法開啟下載資料夾：\n\n{ex.Message}", "開啟失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         };
         btn_ChangeFolder.Click += (_, _) => BrowseDownloadFolder();
 
@@ -80,21 +92,32 @@ public partial class fmGUI : Form
         label_Title.MouseClick += (_, _) =>
         {
             string? tag = label_Title.Tag?.ToString();
-            if (!string.IsNullOrEmpty(tag))
+            if (string.IsNullOrEmpty(tag)) return;
+
+            try
+            {
                 Process.Start(new ProcessStartInfo(tag) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                M3MessageBox.Show(this, $"無法開啟影片網址：\n\n{ex.Message}", "開啟失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         };
 
-        // M3 Expressive 提示文字
-        _toolTip.SetToolTip(btn_TopUpdate, "檢查主程式與核心工具更新");
-        _toolTip.SetToolTip(btn_Minimize, "縮小視窗");
-        _toolTip.SetToolTip(btn_Close, "關閉程式");
-        _toolTip.SetToolTip(btn_Paste, "貼上剪貼簿的網址");
-        _toolTip.SetToolTip(btn_OpenFolder, "開啟下載資料夾");
-        _toolTip.SetToolTip(btn_ChangeFolder, "選擇下載位置");
-        _toolTip.SetToolTip(sw_UseMkv, "相容所有畫質與字幕，適合保存原始格式", "MKV 封裝");
-        _toolTip.SetToolTip(combo_ConvertCodec, "BEST／M4A／OPUS 會優先保留原音質不重新轉檔", "輸出格式");
-        _toolTip.SetToolTip(sw_SplitChapters, "依影片章節自動切成多首獨立音檔", "按章節分割");
-        _toolTip.SetToolTip(sw_NormalizeLoudness, "自動平衡音量大小，避免忽大忽小（BEST 時停用）", "響度正規化");
+        // 僅為專業選項與需補充說明的控制項設定 M3ToolTip（同步綁定左側標籤與右側控制項）
+        SetPairedToolTip(label4, combo_VCodec, "AVC：相容性最高\nVP9：支援 4K／HDR\nAV1：體積最小，需硬體解碼", "Video 編碼");
+        SetPairedToolTip(label9, combo_ACodec, "mp4a (AAC)：相容性最高\nopus：壓縮效率佳（多配 MKV）", "Audio 編碼");
+        SetPairedToolTip(lblUseMkv, sw_UseMkv, "相容所有畫質、音訊編碼與字幕格式，\n適合完整保存原始串流", "MKV 封裝");
+        SetPairedToolTip(label10, combo_ConvertCodec, "BEST：保留原音軌不轉檔\nM4A：音質高於原檔時免重轉\nMP3／FLAC：以 FFmpeg 轉檔", "輸出格式");
+        SetPairedToolTip(label11, combo_ConvertBitrate, "M4A 高於原檔位元率時自動免重轉；\nMP3 與響度正規化依此位元率輸出", "轉檔音質");
+        SetPairedToolTip(lblSplitChapters, sw_SplitChapters, "依影片時間軸章節切分為獨立音檔，\n並自動存於同名子資料夾", "按章節分割");
+        SetPairedToolTip(lblNormalizeLoudness, sw_NormalizeLoudness, "依 EBU R128 (-14 LUFS) 平衡音量，\n勾選時一律重新編碼（BEST 停用）", "響度正規化");
+    }
+
+    private void SetPairedToolTip(Control label, Control control, string caption, string title)
+    {
+        _toolTip.SetToolTip(label, caption, title);
+        _toolTip.SetToolTip(control, caption, title);
     }
 
     // ─── 生命週期 ────────────────────────────────────────────
@@ -137,7 +160,19 @@ public partial class fmGUI : Form
         Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "YTDLPGUI.bak"));
 
         // 確保 yt-dlp.gui.conf 已初始化
-        YTDLPConfig.EnsureAndLoad();
+        try
+        {
+            YTDLPConfig.EnsureAndLoad();
+        }
+        catch (Exception ex)
+        {
+            M3MessageBox.Show(
+                this,
+                $"無法讀取或初始化設定檔（yt-dlp.gui.conf）：\n\n{ex.Message}\n\n請確認程式所在資料夾具有讀寫權限。",
+                "設定檔錯誤",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
 
         // 還原下載資料夾設定
         string? downloadPath = Properties.Settings.Default.DownloadPath;
@@ -159,6 +194,21 @@ public partial class fmGUI : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        if (_downloadCts is not null && e.CloseReason == CloseReason.UserClosing)
+        {
+            var confirm = M3MessageBox.Show(
+                this,
+                "目前正在進行下載或音訊轉檔，確定要中止作業並關閉程式嗎？",
+                "確認關閉",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+            if (confirm != DialogResult.Yes)
+            {
+                e.Cancel = true;
+                return;
+            }
+        }
+
         _updateCheckCts?.Cancel();
         _updateCheckCts?.Dispose();
         _updateCheckCts = null;
@@ -199,27 +249,84 @@ public partial class fmGUI : Form
 
     private void btn_Update_Click(object? sender, EventArgs e)
     {
+        if (_downloadCts is not null)
+        {
+            M3MessageBox.Show(
+                this,
+                "目前正在進行下載或轉檔作業，請先等待完成或按 ABORT 中止後再執行更新。",
+                "下載進行中",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
         using var fm = new fmUpdate(_appUpdateAvailable);
         fm.ShowDialog(this);
     }
 
     private async void btn_Download_Click(object? sender, EventArgs e)
     {
+        string[] urls = [.. tb_URL.Lines.Select(l => l.Trim()).Where(l => !string.IsNullOrEmpty(l))];
+        if (urls.Length == 0)
+        {
+            M3MessageBox.Show(this, "請先輸入至少一個影片網址。", "尚未輸入網址", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var options = GetOptions();
+        if (string.IsNullOrWhiteSpace(options.DownloadPath))
+        {
+            M3MessageBox.Show(this, "請先選擇有效的下載資料夾。", "下載路徑無效", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(options.DownloadPath);
+        }
+        catch (Exception ex)
+        {
+            M3MessageBox.Show(this, $"無法建立或存取下載資料夾：\n{options.DownloadPath}\n\n{ex.Message}", "下載路徑無效", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        try
+        {
+            var currentConfig = YTDLPConfig.EnsureAndLoad();
+            if (currentConfig.UseCookies && !File.Exists(YTDLPConfig.CookiesPath))
+            {
+                M3MessageBox.Show(
+                    this,
+                    $"已於進階設定啟用 cookies.txt，但在程式目錄找不到檔案：\n{YTDLPConfig.CookiesPath}\n\n請先匯出 cookies.txt 放置於程式目錄，或至 OPTION 關閉此選項。",
+                    "找不到 cookies.txt",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            M3MessageBox.Show(this, $"無法讀取設定檔（yt-dlp.gui.conf）：\n\n{ex.Message}", "設定檔錯誤", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
         Interlocked.Increment(ref _thumbnailGeneration);
         SetThumbnailImage(null);
         _lastProgressUiTick = 0;
         ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00");
         progressBarDownload.Value = 0;
 
-        var options = GetOptions();
-
         // Progress<T> 已自動封送至 UI 執行緒，搭配 45ms 節流避免高頻進度造成介面重繪負擔
         var progress = new Progress<DownloadProgress>(p =>
         {
             if (IsDisposed) return;
             long now = Environment.TickCount64;
-            bool isFinal = p.Progress is "100%" or "100.0%";
-            if (!isFinal && now - _lastProgressUiTick < ProgressThrottleMs)
+            bool isPriority =
+                p.Progress is "0%" or "0.0%" or "100%" or "100.0%" ||
+                p.Progress.EndsWith(" 0.0%", StringComparison.Ordinal) ||
+                p.Progress.EndsWith(" 100%", StringComparison.Ordinal) ||
+                (string.IsNullOrEmpty(p.Progress) && !string.IsNullOrEmpty(p.Size));
+            if (!isPriority && now - _lastProgressUiTick < ProgressThrottleMs)
                 return;
 
             _lastProgressUiTick = now;
@@ -234,15 +341,13 @@ public partial class fmGUI : Form
 
         try
         {
-            foreach (string rawLine in tb_URL.Lines)
+            foreach (string line in urls)
             {
                 ct.ThrowIfCancellationRequested();
 
-                string line = rawLine.Trim();
-                if (string.IsNullOrEmpty(line)) continue;
-
                 label_Title.Text = "正在解析影片資訊...";
                 label_Title.Tag = null;
+                _toolTip.RemoveToolTip(label_Title);
                 progressBarDownload.Value = 0;
 
                 await YTDLP.DownloadAsync(
@@ -260,6 +365,10 @@ public partial class fmGUI : Form
                             _lastProgressUiTick = 0;
                             label_Title.Text = info.DisplayTitle;
                             label_Title.Tag = info.EffectiveUrl;
+                            if (!string.IsNullOrWhiteSpace(info.EffectiveUrl))
+                                _toolTip.SetToolTip(label_Title, info.EffectiveUrl, "點擊以瀏覽器開啟原始網址");
+                            else
+                                _toolTip.RemoveToolTip(label_Title);
                             progressBarDownload.Value = 0;
                             ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00");
                         });
@@ -290,10 +399,10 @@ public partial class fmGUI : Form
 
     // ─── 核心邏輯與輔助方法 ──────────────────────────────────
 
-    /// <summary>同步音訊頁各控制項啟用狀態（BEST 停用響度正規化與位元率；OPUS 僅響度正規化時啟用位元率）。</summary>
+    /// <summary>同步音訊頁各控制項啟用狀態（BEST 停用響度正規化與位元率；FLAC 無損停用位元率）。</summary>
     private void UpdateAudioControlsState()
     {
-        // 0: BEST, 1: M4A, 2: OPUS, 3: MP3, 4: FLAC
+        // 0: BEST, 1: M4A, 2: MP3, 3: FLAC
         int codecIdx = combo_ConvertCodec.SelectedIndex;
         bool isBest = codecIdx == 0;
 
@@ -302,7 +411,7 @@ public partial class fmGUI : Form
         lblNormalizeLoudness.Enabled = !isBest;
         sw_NormalizeLoudness.Enabled = !isBest;
 
-        bool enableBitrate = codecIdx is 1 or 3 || (codecIdx == 2 && sw_NormalizeLoudness.Checked);
+        bool enableBitrate = codecIdx is 1 or 2;
         label11.Enabled = enableBitrate;
         combo_ConvertBitrate.Enabled = enableBitrate;
     }
@@ -330,8 +439,15 @@ public partial class fmGUI : Form
         if (fbd.ShowDialog() == DialogResult.OK)
         {
             tb_DownloadPath.Text = fbd.SelectedPath;
-            Properties.Settings.Default.DownloadPath = fbd.SelectedPath;
-            Properties.Settings.Default.Save();
+            try
+            {
+                Properties.Settings.Default.DownloadPath = fbd.SelectedPath;
+                Properties.Settings.Default.Save();
+            }
+            catch (Exception ex)
+            {
+                M3MessageBox.Show(this, $"已切換下載資料夾，但無法儲存設定：\n\n{ex.Message}", "儲存設定失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
     }
 
@@ -460,13 +576,20 @@ public partial class fmGUI : Form
         else if (!preserveMissing)
             statEta.ValueText = "-";
 
-        if (progress.EndsWith('%') &&
-            double.TryParse(progress.AsSpan()[..^1], NumberStyles.Float, CultureInfo.InvariantCulture, out double pct))
+        if (progress.EndsWith('%'))
         {
-            int rounded = (int)Math.Round(pct);
-            progressBarDownload.Value = rounded;
-            if (rounded >= 100 && string.IsNullOrEmpty(eta))
-                statEta.ValueText = "00:00";
+            int sep = progress.LastIndexOf(' ');
+            ReadOnlySpan<char> pctNum = sep >= 0
+                ? progress.AsSpan(sep + 1, progress.Length - sep - 2)
+                : progress.AsSpan(0, progress.Length - 1);
+
+            if (double.TryParse(pctNum, NumberStyles.Float, CultureInfo.InvariantCulture, out double pct))
+            {
+                int rounded = Math.Clamp((int)Math.Round(pct), 0, 100);
+                progressBarDownload.Value = rounded;
+                if (rounded >= 100 && string.IsNullOrEmpty(eta))
+                    statEta.ValueText = "00:00";
+            }
         }
     }
 }

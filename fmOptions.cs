@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using YTDLPGUI.Controls;
 using YTDLPGUI.Utils;
@@ -62,7 +63,16 @@ public partial class fmOptions : Form
 
     private void fmOptions_Load(object? sender, EventArgs e)
     {
-        _config = YTDLPConfig.EnsureAndLoad();
+        try
+        {
+            _config = YTDLPConfig.EnsureAndLoad();
+        }
+        catch (Exception ex)
+        {
+            _config = YTDLPConfig.CreateDefault();
+            M3MessageBox.Show(this, $"無法讀取設定檔，已載入預設設定：\n\n{ex.Message}", "設定檔讀取失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
         ApplyConfigToUi(_config);
     }
 
@@ -86,40 +96,82 @@ public partial class fmOptions : Form
 
     private void btnReset_Click(object? sender, EventArgs e)
     {
+        var confirm = M3MessageBox.Show(
+            this,
+            "確定要將所有進階設定重設為預設值嗎？\n\n手動加入 yt-dlp.gui.conf 的自訂參數也會一併清除。",
+            "確認重設",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
+        if (confirm != DialogResult.Yes)
+            return;
+
         _config = YTDLPConfig.CreateDefault();
-        _config.Save();
-        ApplyConfigToUi(_config);
-        lblSaveStatus.ForeColor = M3Palette.TextSecondary;
-        lblSaveStatus.Text = "已重設為預設值並保存";
+        try
+        {
+            _config.Save();
+            ApplyConfigToUi(_config);
+            lblSaveStatus.ForeColor = M3Palette.TextSecondary;
+            lblSaveStatus.Text = "已重設為預設值並保存";
+        }
+        catch (Exception ex)
+        {
+            lblSaveStatus.ForeColor = M3Palette.Primary;
+            lblSaveStatus.Text = $"重設失敗：{ex.Message}";
+            M3MessageBox.Show(this, $"無法重設並保存設定檔：\n\n{ex.Message}", "重設失敗", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void btnOpenConf_Click(object? sender, EventArgs e)
     {
-        if (_isDirty)
-            SaveCurrentConfig();
-        YTDLPConfig.EnsureAndLoad();
-        Process.Start(new ProcessStartInfo(YTDLPConfig.ConfigPath) { UseShellExecute = true });
+        try
+        {
+            if (_isDirty)
+                SaveCurrentConfig();
+            YTDLPConfig.EnsureAndLoad();
+
+            try
+            {
+                Process.Start(new ProcessStartInfo(YTDLPConfig.ConfigPath) { UseShellExecute = true });
+            }
+            catch (Win32Exception)
+            {
+                // 系統未關聯 .conf 副檔名時自動改以記事本開啟
+                Process.Start("notepad.exe", $"\"{YTDLPConfig.ConfigPath}\"");
+            }
+        }
+        catch (Exception ex)
+        {
+            M3MessageBox.Show(this, $"無法開啟設定檔（yt-dlp.gui.conf）：\n\n{ex.Message}", "開啟失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     // ─── 初始化與設定同步 ────────────────────────────────────
 
     private void SetupTooltips()
     {
-        const string cookiesTip = "需為 Netscape 格式，建議用瀏覽器插件（如 Get cookies.txt LOCALLY）匯出並放於程式目錄";
-        _toolTip.SetToolTip(lblCookies, cookiesTip, "cookies.txt 格式說明");
-        _toolTip.SetToolTip(sw_Cookies, cookiesTip, "cookies.txt 格式說明");
+        SetPairedToolTip(lblCookies, sw_Cookies, "需為 Netscape 格式，建議用瀏覽器插件\n（如 Get cookies.txt LOCALLY）\n匯出並放於程式目錄", "cookies.txt 格式說明");
+        SetPairedToolTip(lblYtMusicHq, sw_YtMusicHq, "需搭配 cookies.txt，透過 web_music\n用戶端取得 256K 高音質音軌", "YT Music 高音質");
+        SetPairedToolTip(lblFragments, combo_Fragments, "同時下載的分段數（建議 3～5）；\n設太高可能觸發網站限流", "下載併發分片數");
+
         _toolTip.SetToolTip(btnTplDefault, "影片標題.mp4", "一般下載");
         _toolTip.SetToolTip(btnTplArchive, "[2026-12-22] 影片標題 [頻道名稱].mp4", "頻道＋日期歸檔");
         _toolTip.SetToolTip(btnTplPlaylist, "清單名稱/01 - 影片標題.mp4", "播放清單");
         _toolTip.SetToolTip(btnTplAlbum, "演出者/專輯名稱/01 - 歌名.m4a", "音樂專輯");
         _toolTip.SetToolTip(btnTplSingle, "演出者 - 歌名.mp3", "音樂單曲");
-        _toolTip.SetToolTip(sw_YtMusicHq, "搭配 cookies.txt 可下載 256K 高音質音樂", "YT Music 高音質");
-        _toolTip.SetToolTip(sw_LiveFromStart, "從直播開頭下載，完成後自動清理暫存檔", "從頭下載直播");
-        const string convertSubsTip = "下載字幕後轉換為指定格式（none 為不轉換）";
-        _toolTip.SetToolTip(lblSubFormat, convertSubsTip, "字幕轉換格式");
-        _toolTip.SetToolTip(combo_SubFormat, convertSubsTip, "字幕轉換格式");
-        _toolTip.SetToolTip(btnOpenConf, "開啟設定檔 (yt-dlp.gui.conf)");
-        _toolTip.SetToolTip(btnClose, "儲存並關閉");
+
+        SetPairedToolTip(lblPlaylistItems, tb_PlaylistItems, "指定下載編號範圍（空白代表全部）\n範例：1:5 或 1:3,7,9:12", "選取範圍語法");
+        SetPairedToolTip(lblLive, sw_LiveFromStart, "僅支援 YouTube，從直播開頭下載\n暫存於 .ytdlp_temp，完成後自動清理", "從頭下載直播");
+        SetPairedToolTip(lblWriteSubs, sw_WriteSubs, "將字幕另存為外掛檔案；\nAUDIO 模式自動轉為 .lrc 同步歌詞", "下載字幕檔案");
+        SetPairedToolTip(lblEmbedSubs, sw_EmbedSubs, "僅支援影片容器（MP4／MKV）；\nAUDIO 模式改輸出外掛 .lrc 歌詞檔", "影片內嵌字幕");
+        SetPairedToolTip(lblSubFormat, combo_SubFormat, "下載字幕後轉換為指定格式\n（none 為保留原始格式）", "字幕轉換格式");
+        SetPairedToolTip(lblSubLangs, tb_SubLangs, "逗號分隔語言代碼，前加 - 表示排除\n範例：en,ja,zh-Hant,-live_chat", "字幕語言代碼");
+        SetPairedToolTip(lblEmbedThumbnail, sw_EmbedThumbnail, "自動轉為最高品質 JPG 後內嵌封面，\n確保各播放器相容顯示", "內嵌縮圖封面");
+    }
+
+    private void SetPairedToolTip(Control label, Control control, string caption, string title)
+    {
+        _toolTip.SetToolTip(label, caption, title);
+        _toolTip.SetToolTip(control, caption, title);
     }
 
     private void BindAutoSave()

@@ -14,6 +14,7 @@ internal sealed class YTDLPConfig
 {
     public const string ProgressPrefix = "PROG|";
     public const string ItemPrefix = "ITEM|";
+    public const string FilePrefix = "FILE|";
     public const string DefaultOutputTemplate = "%(title)s.%(ext)s";
 
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);

@@ -163,11 +163,16 @@ public class M3LinearProgressBar : Control
 }
 
 /// <summary>
-/// M3 Expressive 深色反轉表面提示元件（支援純文字與帶標題的 Rich Tooltip）：
+/// M3 Expressive 淺色櫻桃輕粉漸層提示元件（支援純文字與帶標題的 Rich Tooltip）：
+/// 具備左側膠囊色條彈性展開、彩點光環／呼吸光暈、M3Spring 彈簧浮起進場與相鄰元件快速銜接（ReshowDelay）；
 /// 底層採用獨立非焦點透明穿透彈窗（WS_EX_NOACTIVATE | WS_EX_TRANSPARENT），不會觸發主視窗 Deactivate。
 /// </summary>
 public sealed class M3ToolTip : Component
 {
+    private const long ReshowWindowMs = 600;
+    private static readonly Color DefaultSurfaceEnd = Color.FromArgb(255, 244, 246); // #FFF4F6
+    private static readonly Color DefaultSubText = Color.FromArgb(82, 71, 76);       // #52474C
+
     private sealed record Entry(string Caption, string? Title, Color? AccentColor);
 
     private readonly Dictionary<Control, Entry> _entries = [];
@@ -176,51 +181,68 @@ public sealed class M3ToolTip : Component
     private Control? _activeControl;
     private Form? _trackedForm;
     private M3ToolTipPopup? _popup;
+    private long _lastActiveTick;
     private bool _disposed;
 
-    [Category("M3 Expressive"), Description("滑鼠停駐後顯示提示的延遲時間 (ms)。"), DefaultValue(750)]
+    [Category("M3 Expressive"), Description("滑鼠首次停駐後顯示提示的延遲時間 (ms)。"), DefaultValue(500)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public int InitialDelay
     {
         get;
-        set
-        {
-            field = Math.Max(50, value);
-            _showTimer.Interval = field;
-        }
-    } = 750;
+        set => field = Math.Max(50, value);
+    } = 500;
 
-    [Category("M3 Expressive"), Description("提示框最大寬度 (96 DPI 邏輯像素)。"), DefaultValue(280)]
+    [Category("M3 Expressive"), Description("相鄰元件間連續瀏覽提示的快速銜接延遲 (ms)。"), DefaultValue(180)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public int ReshowDelay
+    {
+        get;
+        set => field = Math.Max(30, value);
+    } = 180;
+
+    [Category("M3 Expressive"), Description("提示框最大寬度 (96 DPI 邏輯像素)。"), DefaultValue(320)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public int MaxWidth
     {
         get;
-        set => field = Math.Max(120, value);
-    } = 280;
+        set => field = Math.Max(140, value);
+    } = 320;
 
-    [Category("M3 Expressive"), Description("M3 Inverse Surface 提示框底色。")]
+    [Category("M3 Expressive"), Description("淺色提示框漸層起始底色。")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Color SurfaceColor { get; set; } = Color.FromArgb(38, 33, 35);
-    private bool ShouldSerializeSurfaceColor() => SurfaceColor != Color.FromArgb(38, 33, 35);
-    private void ResetSurfaceColor() => SurfaceColor = Color.FromArgb(38, 33, 35);
+    public Color SurfaceColor { get; set; } = Color.White;
+    private bool ShouldSerializeSurfaceColor() => SurfaceColor != Color.White;
+    private void ResetSurfaceColor() => SurfaceColor = Color.White;
 
-    [Category("M3 Expressive"), Description("提示框外框微光線條顏色。")]
+    [Category("M3 Expressive"), Description("淺色提示框漸層結束底色。")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Color BorderColor { get; set; } = Color.FromArgb(69, 61, 64);
-    private bool ShouldSerializeBorderColor() => BorderColor != Color.FromArgb(69, 61, 64);
-    private void ResetBorderColor() => BorderColor = Color.FromArgb(69, 61, 64);
+    public Color SurfaceEndColor { get; set; } = DefaultSurfaceEnd;
+    private bool ShouldSerializeSurfaceEndColor() => SurfaceEndColor != DefaultSurfaceEnd;
+    private void ResetSurfaceEndColor() => SurfaceEndColor = DefaultSurfaceEnd;
+
+    [Category("M3 Expressive"), Description("提示框外框線條顏色。")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public Color BorderColor { get; set; } = M3Palette.PrimaryBorder;
+    private bool ShouldSerializeBorderColor() => BorderColor != M3Palette.PrimaryBorder;
+    private void ResetBorderColor() => BorderColor = M3Palette.PrimaryBorder;
+
+    [Category("M3 Expressive"), Description("左側膠囊強調色條預設顏色。")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public Color AccentColor { get; set; } = M3Palette.Primary;
+    private bool ShouldSerializeAccentColor() => AccentColor != M3Palette.Primary;
+    private void ResetAccentColor() => AccentColor = M3Palette.Primary;
 
     [Category("M3 Expressive"), Description("標題與一般提示文字顏色。")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Color TextColor { get; set; } = Color.FromArgb(250, 248, 249);
-    private bool ShouldSerializeTextColor() => TextColor != Color.FromArgb(250, 248, 249);
-    private void ResetTextColor() => TextColor = Color.FromArgb(250, 248, 249);
+    public Color TextColor { get; set; } = M3Palette.TextPrimary;
+    private bool ShouldSerializeTextColor() => TextColor != M3Palette.TextPrimary;
+    private void ResetTextColor() => TextColor = M3Palette.TextPrimary;
 
     [Category("M3 Expressive"), Description("Rich Tooltip 內文副標文字顏色。")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Color SubTextColor { get; set; } = Color.FromArgb(212, 204, 208);
-    private bool ShouldSerializeSubTextColor() => SubTextColor != Color.FromArgb(212, 204, 208);
-    private void ResetSubTextColor() => SubTextColor = Color.FromArgb(212, 204, 208);
+    public Color SubTextColor { get; set; } = DefaultSubText;
+    private bool ShouldSerializeSubTextColor() => SubTextColor != DefaultSubText;
+    private void ResetSubTextColor() => SubTextColor = DefaultSubText;
 
     public M3ToolTip()
     {
@@ -274,6 +296,9 @@ public sealed class M3ToolTip : Component
 
     public void Hide()
     {
+        if (_activeControl is not null || _popup is { IsShown: true })
+            _lastActiveTick = Environment.TickCount64;
+
         _showTimer.Stop();
         _pendingControl = null;
         _activeControl = null;
@@ -285,12 +310,20 @@ public sealed class M3ToolTip : Component
         if (_disposed || sender is not Control control || control.IsDisposed || !control.Visible)
             return;
 
+        bool isReshow = _popup is { IsDisposed: false, IsShown: true } ||
+                        (_lastActiveTick != 0 && Environment.TickCount64 - _lastActiveTick <= ReshowWindowMs);
+
         _pendingControl = control;
         _showTimer.Stop();
+        _showTimer.Interval = isReshow ? ReshowDelay : InitialDelay;
         _showTimer.Start();
     }
 
-    private void OnControlMouseDown(object? sender, MouseEventArgs e) => Hide();
+    private void OnControlMouseDown(object? sender, MouseEventArgs e)
+    {
+        _lastActiveTick = 0;
+        Hide();
+    }
 
     private void OnControlHideTrigger(object? sender, EventArgs e)
     {
@@ -339,10 +372,14 @@ public sealed class M3ToolTip : Component
             _popup = new M3ToolTipPopup();
 
         _activeControl = target;
-        _popup.ShowFor(target, entry, SurfaceColor, BorderColor, TextColor, SubTextColor, MaxWidth);
+        _popup.ShowFor(target, entry, SurfaceColor, SurfaceEndColor, BorderColor, AccentColor, TextColor, SubTextColor, MaxWidth);
     }
 
-    private void OnParentFormDeactivate(object? sender, EventArgs e) => Hide();
+    private void OnParentFormDeactivate(object? sender, EventArgs e)
+    {
+        _lastActiveTick = 0;
+        Hide();
+    }
 
     private void UnhookControl(Control control)
     {
@@ -390,16 +427,29 @@ public sealed class M3ToolTip : Component
         private const int WS_EX_LAYERED = 0x00080000;
         private const int WM_MOUSEACTIVATE = 0x0021;
         private const int MA_NOACTIVATE = 3;
-        private const byte TargetAlpha = 245;
+        private const byte TargetAlpha = 250;
 
-        private readonly System.Windows.Forms.Timer _fadeTimer;
+        private readonly System.Windows.Forms.Timer _animTimer;
         private Entry? _entry;
-        private Color _surfaceColor = Color.FromArgb(38, 33, 35);
-        private Color _borderColor = Color.FromArgb(69, 61, 64);
-        private Color _textColor = Color.FromArgb(250, 248, 249);
-        private Color _subTextColor = Color.FromArgb(212, 204, 208);
+        private Color _surfaceColor = Color.White;
+        private Color _surfaceEndColor = DefaultSurfaceEnd;
+        private Color _borderColor = M3Palette.PrimaryBorder;
+        private Color _accentColor = M3Palette.Primary;
+        private Color _textColor = M3Palette.TextPrimary;
+        private Color _subTextColor = DefaultSubText;
         private float _scale = 1f;
         private byte _alpha;
+        private float _alphaF;
+        private M3Spring _floatSpring;
+        private M3Spring _barSpring;
+        private float _haloProgress;
+        private float _pulsePhase;
+        private bool _hasAccentPulse;
+        private int _targetX;
+        private int _targetY;
+        private int _lastAppliedY;
+        private float _startOffsetY;
+        private long _lastAnimTick;
 
         public bool IsShown { get; private set; }
 
@@ -420,28 +470,67 @@ public sealed class M3ToolTip : Component
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
             SetTopLevel(true);
 
-            _fadeTimer = new System.Windows.Forms.Timer { Interval = 16 };
-            _fadeTimer.Tick += (_, _) =>
-            {
-                if (IsDisposed || !IsShown || !IsHandleCreated)
-                {
-                    _fadeTimer.Stop();
-                    return;
-                }
+            _animTimer = new System.Windows.Forms.Timer { Interval = 16 };
+            _animTimer.Tick += OnAnimTick;
+        }
 
-                int next = _alpha + 42;
-                if (next >= TargetAlpha)
+        private void OnAnimTick(object? sender, EventArgs e)
+        {
+            if (IsDisposed || !IsShown || !IsHandleCreated)
+            {
+                _animTimer.Stop();
+                return;
+            }
+
+            float dt = M3Anim.StepDelta(ref _lastAnimTick);
+            bool moving = _floatSpring.Step(1f, stiffness: 420f, damping: 25f, dt, posEpsilon: 0.002f, velEpsilon: 0.01f);
+            bool barMoving = _barSpring.Step(1f, stiffness: 340f, damping: 22f, dt, posEpsilon: 0.002f, velEpsilon: 0.01f);
+            bool fading = M3Anim.StepExp(ref _alphaF, TargetAlpha, speed: 26f, dt, epsilon: 1.5f);
+
+            bool haloMoving = false;
+            if (_hasAccentPulse)
+            {
+                if (_haloProgress < 1f)
+                {
+                    _haloProgress = MathF.Min(1f, _haloProgress + dt * 2.4f);
+                    haloMoving = true;
+                }
+                _pulsePhase += dt * 3.8f;
+                if (_pulsePhase > MathF.Tau)
+                    _pulsePhase -= MathF.Tau;
+            }
+
+            int nextY = _targetY + (int)MathF.Round(_startOffsetY * (1f - _floatSpring.Value));
+            if (nextY != _lastAppliedY)
+            {
+                _lastAppliedY = nextY;
+                M3Style.MoveNoActivate(Handle, _targetX, nextY);
+            }
+
+            byte nextAlpha = (byte)Math.Clamp((int)MathF.Round(_alphaF), 0, TargetAlpha);
+            if (nextAlpha != _alpha)
+            {
+                _alpha = nextAlpha;
+                M3Style.SetWindowAlpha(Handle, _alpha);
+            }
+
+            if (barMoving || haloMoving || _hasAccentPulse)
+                Invalidate();
+
+            if (!moving && !barMoving && !fading && !_hasAccentPulse)
+            {
+                if (_lastAppliedY != _targetY)
+                {
+                    _lastAppliedY = _targetY;
+                    M3Style.MoveNoActivate(Handle, _targetX, _targetY);
+                }
+                if (_alpha != TargetAlpha)
                 {
                     _alpha = TargetAlpha;
                     M3Style.SetWindowAlpha(Handle, _alpha);
-                    _fadeTimer.Stop();
                 }
-                else
-                {
-                    _alpha = (byte)next;
-                    M3Style.SetWindowAlpha(Handle, _alpha);
-                }
-            };
+                _animTimer.Stop();
+            }
         }
 
         protected override void WndProc(ref Message m)
@@ -464,7 +553,9 @@ public sealed class M3ToolTip : Component
             Control target,
             Entry entry,
             Color surfaceColor,
+            Color surfaceEndColor,
             Color borderColor,
+            Color accentColor,
             Color textColor,
             Color subTextColor,
             int maxWidthLogical)
@@ -474,7 +565,13 @@ public sealed class M3ToolTip : Component
 
             _entry = entry;
             _surfaceColor = surfaceColor;
-            _borderColor = borderColor;
+            _surfaceEndColor = entry.AccentColor.HasValue
+                ? M3Palette.Blend(surfaceColor, entry.AccentColor.Value, 0.07f)
+                : surfaceEndColor;
+            _borderColor = entry.AccentColor.HasValue
+                ? M3Palette.Blend(surfaceColor, entry.AccentColor.Value, 0.36f)
+                : borderColor;
+            _accentColor = entry.AccentColor ?? accentColor;
             _textColor = textColor;
             _subTextColor = subTextColor;
             _scale = target.DpiScale;
@@ -484,13 +581,17 @@ public sealed class M3ToolTip : Component
             Rectangle targetRect = target.RectangleToScreen(target.ClientRectangle);
             Rectangle workArea = Screen.FromControl(target).WorkingArea;
 
-            int gap = (int)MathF.Round(8f * _scale);
+            int gap = (int)MathF.Round(9f * _scale);
             int edgePad = (int)MathF.Round(8f * _scale);
 
             int x = targetRect.Left + (targetRect.Width - popupSize.Width) / 2;
             int y = targetRect.Bottom + gap;
+            bool placedBelow = true;
             if (y + popupSize.Height > workArea.Bottom - edgePad)
+            {
                 y = targetRect.Top - popupSize.Height - gap;
+                placedBelow = false;
+            }
 
             x = Math.Clamp(x, workArea.Left + edgePad, Math.Max(workArea.Left + edgePad, workArea.Right - popupSize.Width - edgePad));
             y = Math.Clamp(y, workArea.Top + edgePad, Math.Max(workArea.Top + edgePad, workArea.Bottom - popupSize.Height - edgePad));
@@ -500,38 +601,55 @@ public sealed class M3ToolTip : Component
             if (IsDisposed)
                 return;
 
-            bool wasShown = IsShown;
-            if (!wasShown)
-            {
-                _alpha = 0;
-                M3Style.SetWindowAlpha(Handle, _alpha);
-            }
+            // 彈簧浮起進場＋左側色條展開＋彩點光環／呼吸光暈初始化
+            _targetX = x;
+            _targetY = y;
+            _startOffsetY = (placedBelow ? 8f : -8f) * _scale;
+            _floatSpring.Snap(0f);
+            _barSpring.Snap(0.18f);
+            _hasAccentPulse = !string.IsNullOrEmpty(entry.Title) && entry.AccentColor.HasValue;
+            _haloProgress = 0f;
+            _pulsePhase = 0f;
+            _alphaF = 0f;
+            _alpha = 0;
+            _lastAnimTick = 0;
+            _lastAppliedY = _targetY + (int)MathF.Round(_startOffsetY);
 
-            M3Style.ShowTopMostNoActivate(Handle, x, y, popupSize.Width, popupSize.Height);
+            M3Style.SetWindowAlpha(Handle, 0);
+            M3Style.ShowTopMostNoActivate(Handle, _targetX, _lastAppliedY, popupSize.Width, popupSize.Height);
             M3Style.ApplyRoundedWindow(Handle);
             IsShown = true;
             Invalidate();
             Update();
 
-            if (!wasShown || _alpha < TargetAlpha)
-                _fadeTimer.Start();
+            _animTimer.Start();
         }
 
         public void HidePopup()
         {
-            _fadeTimer.Stop();
+            _animTimer.Stop();
             IsShown = false;
             _alpha = 0;
+            _alphaF = 0f;
             if (!IsDisposed && IsHandleCreated)
                 M3Style.HideNoActivate(Handle);
+        }
+
+        private static (float barLeft, float barW, float textLeft, float padRight, float padY) GetMetrics(bool isRich, float s)
+        {
+            float barLeft = (isRich ? 7f : 6f) * s;
+            float barW = 3.5f * s;
+            float textLeft = barLeft + barW + (isRich ? 10f : 9f) * s;
+            float padRight = (isRich ? 16f : 14f) * s;
+            float padY = (isRich ? 12f : 9f) * s;
+            return (barLeft, barW, textLeft, padRight, padY);
         }
 
         private static Size MeasurePopup(Control target, Entry entry, int maxWidthLogical, float s)
         {
             bool isRich = !string.IsNullOrEmpty(entry.Title);
-            float padX = (isRich ? 14f : 12f) * s;
-            float padY = (isRich ? 10f : 7f) * s;
-            float maxTextW = Math.Max(80f * s, maxWidthLogical * s - padX * 2);
+            var (_, _, textLeft, padRight, padY) = GetMetrics(isRich, s);
+            float maxTextW = Math.Max(90f * s, maxWidthLogical * s - textLeft - padRight);
 
             using var g = Graphics.FromHwnd(target.Handle);
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
@@ -547,28 +665,28 @@ public sealed class M3ToolTip : Component
 
             if (isRich)
             {
-                float dotExtra = entry.AccentColor.HasValue ? 13f * s : 0f;
-                SizeF titleSize = g.MeasureString(entry.Title, M3Palette.Font95Bold, new SizeF(Math.Max(40f, maxTextW - dotExtra), 200f * s), sf);
+                float dotExtra = entry.AccentColor.HasValue ? 14f * s : 0f;
+                SizeF titleSize = g.MeasureString(entry.Title, M3Palette.Font105Bold, new SizeF(Math.Max(48f, maxTextW - dotExtra), 200f * s), sf);
                 contentW = Math.Max(contentW, titleSize.Width + dotExtra);
                 contentH += titleSize.Height;
 
                 if (!string.IsNullOrEmpty(entry.Caption))
                 {
-                    SizeF bodySize = g.MeasureString(entry.Caption, M3Palette.Font85Regular, new SizeF(maxTextW, 400f * s), sf);
+                    SizeF bodySize = g.MeasureString(entry.Caption, M3Palette.Font95Regular, new SizeF(maxTextW, 400f * s), sf);
                     contentW = Math.Max(contentW, bodySize.Width);
-                    contentH += 4f * s + bodySize.Height;
+                    contentH += 5f * s + bodySize.Height;
                 }
             }
             else
             {
-                SizeF textSize = g.MeasureString(entry.Caption, M3Palette.Font85Regular, new SizeF(maxTextW, 400f * s), sf);
+                SizeF textSize = g.MeasureString(entry.Caption, M3Palette.Font95Regular, new SizeF(maxTextW, 400f * s), sf);
                 contentW = textSize.Width;
                 contentH = textSize.Height;
             }
 
-            int w = (int)MathF.Ceiling(contentW + padX * 2 + 2f * s);
+            int w = (int)MathF.Ceiling(contentW + textLeft + padRight + 2f * s);
             int h = (int)MathF.Ceiling(contentH + padY * 2 + 2f * s);
-            return new Size(Math.Max(w, (int)(48f * s)), Math.Max(h, (int)(26f * s)));
+            return new Size(Math.Max(w, (int)(56f * s)), Math.Max(h, (int)(32f * s)));
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -576,20 +694,46 @@ public sealed class M3ToolTip : Component
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            g.Clear(_surfaceColor);
 
             float s = _scale;
-            using (var borderPen = new Pen(_borderColor, Math.Max(1f, s)))
+            var fullRect = new RectangleF(0f, 0f, Width, Height);
+
+            // 淺色柔白 → 極淡粉對角漸層底板
+            using (var bgBrush = new LinearGradientBrush(
+                new PointF(0f, 0f),
+                new PointF(Width, Height),
+                _surfaceColor,
+                _surfaceEndColor))
             {
-                g.DrawRectangle(borderPen, 0.5f, 0.5f, Width - 1f, Height - 1f);
+                g.FillRectangle(bgBrush, fullRect);
+            }
+
+            // 沿用 Windows 11 DWM 8px 圓角弧度繪製連續柔粉邊框
+            float borderW = Math.Max(1f, s);
+            var borderRect = new RectangleF(borderW / 2f, borderW / 2f, Math.Max(1f, Width - borderW), Math.Max(1f, Height - borderW));
+            using (var borderPath = M3Palette.CreateRoundedRect(borderRect, 8f * s))
+            using (var borderPen = new Pen(_borderColor, borderW))
+            {
+                g.DrawPath(borderPen, borderPath);
             }
 
             if (_entry is null) return;
 
             bool isRich = !string.IsNullOrEmpty(_entry.Title);
-            float padX = (isRich ? 14f : 12f) * s;
-            float padY = (isRich ? 10f : 7f) * s;
-            float availW = Math.Max(1f, Width - padX * 2);
+            var (barLeft, barW, textLeft, padRight, padY) = GetMetrics(isRich, s);
+            float availW = Math.Max(1f, Width - textLeft - padRight);
+
+            // 左側圓角膠囊強調色條（由中央向兩端彈性伸展）
+            float barInsetY = (isRich ? 10f : 7f) * s;
+            float fullBarH = Math.Max(12f * s, Height - barInsetY * 2f);
+            float barScale = Math.Clamp(_barSpring.Value, 0.18f, 1.06f);
+            float barH = Math.Clamp(fullBarH * barScale, barW, Math.Max(barW, Height - 6f * s));
+            float barTop = (Height - barH) / 2f;
+            using (var barPath = M3Palette.CreateRoundedRect(new RectangleF(barLeft, barTop, barW, barH), barW / 2f))
+            using (var barBrush = new SolidBrush(_accentColor))
+            {
+                g.FillPath(barBrush, barPath);
+            }
 
             using var sf = new StringFormat(StringFormat.GenericTypographic)
             {
@@ -600,35 +744,61 @@ public sealed class M3ToolTip : Component
 
             if (isRich)
             {
-                float titleX = padX;
-                SizeF titleSize = g.MeasureString(_entry.Title, M3Palette.Font95Bold, new SizeF(availW, Height), sf);
+                float titleX = textLeft;
+                SizeF titleSize = g.MeasureString(_entry.Title, M3Palette.Font105Bold, new SizeF(availW, Height), sf);
 
                 if (_entry.AccentColor.HasValue)
                 {
-                    float dotSize = 7f * s;
+                    Color dotColor = _entry.AccentColor.Value;
+                    float dotSize = 7.5f * s;
                     float dotY = padY + (titleSize.Height - dotSize) / 2f;
-                    using var dotBrush = new SolidBrush(_entry.AccentColor.Value);
-                    g.FillEllipse(dotBrush, padX, dotY, dotSize, dotSize);
-                    titleX += dotSize + 6f * s;
+                    float dotCx = titleX + dotSize / 2f;
+                    float dotCy = dotY + dotSize / 2f;
+
+                    // 停留時柔和呼吸光暈
+                    float breath = 0.5f + 0.5f * MathF.Sin(_pulsePhase);
+                    float glowR = dotSize * (0.62f + 0.24f * breath);
+                    int glowAlpha = (int)(26 + 38 * breath);
+                    using (var glowBrush = new SolidBrush(Color.FromArgb(glowAlpha, dotColor)))
+                    {
+                        g.FillEllipse(glowBrush, dotCx - glowR, dotCy - glowR, glowR * 2f, glowR * 2f);
+                    }
+
+                    // 進場一次性擴散光環（Halo Pulse）
+                    if (_haloProgress > 0f && _haloProgress < 1f)
+                    {
+                        float eased = 1f - MathF.Pow(1f - _haloProgress, 3f);
+                        float haloR = dotSize * (0.5f + 0.95f * eased);
+                        int haloAlpha = (int)(120 * (1f - _haloProgress));
+                        if (haloAlpha > 1)
+                        {
+                            using var haloPen = new Pen(Color.FromArgb(haloAlpha, dotColor), Math.Max(1.2f, 1.5f * s));
+                            g.DrawEllipse(haloPen, dotCx - haloR, dotCy - haloR, haloR * 2f, haloR * 2f);
+                        }
+                    }
+
+                    using var dotBrush = new SolidBrush(dotColor);
+                    g.FillEllipse(dotBrush, titleX, dotY, dotSize, dotSize);
+                    titleX += dotSize + 6.5f * s;
                 }
 
                 using (var titleBrush = new SolidBrush(_textColor))
                 {
-                    g.DrawString(_entry.Title, M3Palette.Font95Bold, titleBrush, new RectangleF(titleX, padY, Math.Max(1f, Width - titleX - padX), titleSize.Height + 2f), sf);
+                    g.DrawString(_entry.Title, M3Palette.Font105Bold, titleBrush, new RectangleF(titleX, padY, Math.Max(1f, Width - titleX - padRight), titleSize.Height + 2f), sf);
                 }
 
                 if (!string.IsNullOrEmpty(_entry.Caption))
                 {
-                    float bodyY = padY + titleSize.Height + 4f * s;
+                    float bodyY = padY + titleSize.Height + 5f * s;
                     using var bodyBrush = new SolidBrush(_subTextColor);
-                    g.DrawString(_entry.Caption, M3Palette.Font85Regular, bodyBrush, new RectangleF(padX, bodyY, availW, Math.Max(1f, Height - bodyY - padY + 2f)), sf);
+                    g.DrawString(_entry.Caption, M3Palette.Font95Regular, bodyBrush, new RectangleF(textLeft, bodyY, availW, Math.Max(1f, Height - bodyY - padY + 2f)), sf);
                 }
             }
             else
             {
                 using var bodyBrush = new SolidBrush(_textColor);
                 sf.LineAlignment = StringAlignment.Center;
-                g.DrawString(_entry.Caption, M3Palette.Font85Regular, bodyBrush, new RectangleF(padX, 0, availW, Height), sf);
+                g.DrawString(_entry.Caption, M3Palette.Font95Regular, bodyBrush, new RectangleF(textLeft, 0f, availW, Height), sf);
             }
         }
 
@@ -636,8 +806,8 @@ public sealed class M3ToolTip : Component
         {
             if (disposing)
             {
-                _fadeTimer.Stop();
-                _fadeTimer.Dispose();
+                _animTimer.Stop();
+                _animTimer.Dispose();
             }
             base.Dispose(disposing);
         }

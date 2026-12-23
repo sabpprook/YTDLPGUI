@@ -863,7 +863,6 @@ namespace YTDLPGUI
     {
     "BEST",
     "M4A",
-    "OPUS",
     "MP3",
     "FLAC"
     };
