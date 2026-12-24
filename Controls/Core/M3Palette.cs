@@ -23,6 +23,12 @@ public static class M3Palette
     public static readonly Color PrimaryTonalPulse = Color.FromArgb(255, 204, 214); // #FFCCD6
     public static readonly Color PrimaryBorder = Color.FromArgb(255, 194, 206);     // #FFC2CE
 
+    // FFmpeg 轉檔／正規化強調色（琥珀橘 Amber）與 Tonal 色階
+    public static readonly Color Amber = Color.FromArgb(234, 88, 12);               // #EA580C
+    public static readonly Color AmberTonal = Color.FromArgb(255, 244, 232);        // #FFF4E8
+    public static readonly Color AmberTonalPulse = Color.FromArgb(255, 226, 196);   // #FFE2C4
+    public static readonly Color AmberBorder = Color.FromArgb(253, 186, 116);       // #FDBA74
+
     // 中性色與文字階層
     public static readonly Color NeutralTonal = Color.FromArgb(244, 239, 241);      // #F4EFF1
     public static readonly Color NeutralTonalHover = Color.FromArgb(234, 226, 229); // #EAE2E5

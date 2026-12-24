@@ -17,6 +17,7 @@ public partial class fmGUI : Form
     private CancellationTokenSource? _updateCheckCts;
     private bool? _appUpdateAvailable;
     private bool _progressIndicatorsVisible;
+    private ProgressStage _currentProgressStage = ProgressStage.Download;
     private int _lastContentTabIndex;
     private int _thumbnailGeneration;
     private long _lastProgressUiTick;
@@ -327,7 +328,7 @@ public partial class fmGUI : Form
         Interlocked.Increment(ref _thumbnailGeneration);
         SetThumbnailImage(null);
         _lastProgressUiTick = 0;
-        ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: false);
+        ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: false, stage: ProgressStage.Download);
         progressBarDownload.Value = 0;
         HideProgressIndicators();
 
@@ -337,6 +338,7 @@ public partial class fmGUI : Form
             if (IsDisposed) return;
             long now = Environment.TickCount64;
             bool isPriority =
+                p.Stage != _currentProgressStage ||
                 p.Progress is "0%" or "0.0%" or "100%" or "100.0%" ||
                 p.Progress.EndsWith(" 0.0%", StringComparison.Ordinal) ||
                 p.Progress.EndsWith(" 100%", StringComparison.Ordinal) ||
@@ -345,7 +347,7 @@ public partial class fmGUI : Form
                 return;
 
             _lastProgressUiTick = now;
-            ApplyProgressUi(p.Progress, p.Size, p.Speed, p.Eta, preserveMissing: true, reveal: true);
+            ApplyProgressUi(p.Progress, p.Size, p.Speed, p.Eta, preserveMissing: true, reveal: true, stage: p.Stage);
         });
 
         btn_Download.Enabled = false;
@@ -385,7 +387,7 @@ public partial class fmGUI : Form
                             else
                                 _toolTip.RemoveToolTip(label_Title);
                             progressBarDownload.Value = 0;
-                            ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: false);
+                            ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: false, stage: ProgressStage.Download);
                         });
                     },
                     ct);
@@ -397,7 +399,7 @@ public partial class fmGUI : Form
         }
         catch (OperationCanceledException)
         {
-            UpdateProgress("已中止", speed: "0.0 MiB/s", eta: "00:00", preserveMissing: true);
+            ApplyProgressUi("已中止", string.Empty, "0.0 MiB/s", "00:00", preserveMissing: true, reveal: true, stage: _currentProgressStage);
         }
         catch (Exception ex)
         {
@@ -613,12 +615,57 @@ public partial class fmGUI : Form
         progressBarDownload.SetRevealed(false, delayMs: 160);
     }
 
+    /// <summary>依目前階段（yt-dlp 下載 vs. FFmpeg 轉檔／正規化）切換進度條與 4 張小卡的配色與說明文字。</summary>
+    private void ApplyProgressStageTheme(ProgressStage stage)
+    {
+        if (stage == _currentProgressStage)
+            return;
+
+        _currentProgressStage = stage;
+        bool isFfmpeg = stage is ProgressStage.Transcode or ProgressStage.Normalize;
+
+        Color accent = isFfmpeg ? M3Palette.Amber : M3Palette.Primary;
+        Color surface = isFfmpeg ? M3Palette.AmberTonal : M3Palette.PrimaryTonal;
+        Color pulse = isFfmpeg ? M3Palette.AmberTonalPulse : M3Palette.PrimaryTonalPulse;
+        Color border = isFfmpeg ? M3Palette.AmberBorder : M3Palette.PrimaryBorder;
+
+        progressBarDownload.TrackColor = surface;
+        progressBarDownload.FillColor = accent;
+
+        statSize.Caption = isFfmpeg ? "輸出大小" : "檔案大小";
+        statSpeed.Caption = isFfmpeg ? "轉檔速度" : "下載速度";
+        statProgress.Caption = stage switch
+        {
+            ProgressStage.Normalize => "正規化進度",
+            ProgressStage.Transcode => "轉檔進度",
+            _ => "下載進度"
+        };
+        statEta.Caption = "剩餘時間";
+
+        foreach (M3StatCard card in (ReadOnlySpan<M3StatCard>)[statSize, statSpeed, statProgress, statEta])
+        {
+            card.SurfaceColor = surface;
+            card.PulseColor = pulse;
+            card.BorderColor = border;
+            card.AccentColor = accent;
+        }
+    }
+
     /// <summary>從任意執行緒更新下載狀態小卡與進度條。</summary>
     public void UpdateProgress(string progress = "", string size = "", string speed = "", string eta = "", bool preserveMissing = false) =>
         this.RunOnUiThread(() => ApplyProgressUi(progress, size, speed, eta, preserveMissing, reveal: true));
 
-    private void ApplyProgressUi(string progress, string size, string speed, string eta, bool preserveMissing = false, bool reveal = true)
+    private void ApplyProgressUi(
+        string progress,
+        string size,
+        string speed,
+        string eta,
+        bool preserveMissing = false,
+        bool reveal = true,
+        ProgressStage stage = ProgressStage.Download)
     {
+        ApplyProgressStageTheme(stage);
+
         if (!string.IsNullOrEmpty(progress))
             statProgress.ValueText = progress;
         else if (!preserveMissing)

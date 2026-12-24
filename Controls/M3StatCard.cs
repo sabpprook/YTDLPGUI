@@ -123,6 +123,16 @@ public class M3StatCard : M3AnimatedControl
     private bool ShouldSerializeBorderColor() => BorderColor != M3Palette.PrimaryBorder;
     private void ResetBorderColor() => BorderColor = M3Palette.PrimaryBorder;
 
+    [Category("M3 Expressive"), Description("懸停與脈衝時的外框強調顏色。")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public Color AccentColor
+    {
+        get;
+        set { field = value; Invalidate(); }
+    } = M3Palette.Primary;
+    private bool ShouldSerializeAccentColor() => AccentColor != M3Palette.Primary;
+    private void ResetAccentColor() => AccentColor = M3Palette.Primary;
+
     [Category("M3 Expressive"), Description("小標題文字顏色。")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color CaptionColor
@@ -240,7 +250,7 @@ public class M3StatCard : M3AnimatedControl
 
         float highlight = Math.Max(_pulse, HoverEnabled && _hovered && _reveal.IsRevealed ? 0.35f : 0f);
         Color rawFill = M3Palette.Blend(SurfaceColor, PulseColor, highlight * 0.65f);
-        Color rawBorder = M3Palette.Blend(BorderColor, M3Palette.Primary, highlight * 0.55f);
+        Color rawBorder = M3Palette.Blend(BorderColor, AccentColor, highlight * 0.55f);
 
         Color fill = alpha >= 0.995f ? rawFill : M3Palette.Blend(BackColor, rawFill, alpha);
         Color border = alpha >= 0.995f ? rawBorder : M3Palette.Blend(BackColor, rawBorder, alpha);

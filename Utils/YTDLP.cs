@@ -23,12 +23,21 @@ internal sealed record DownloadOptions(
     bool SplitChapters = false,
     bool NormalizeLoudness = false);
 
+/// <summary>下載與後處理進度所處階段（用於切換 UI 配色與小卡標題）。</summary>
+internal enum ProgressStage
+{
+    Download,
+    Transcode,
+    Normalize
+}
+
 /// <summary>即時回報至主畫面的下載進度快照。</summary>
 internal sealed record DownloadProgress(
     string Progress = "",
     string Size = "",
     string Speed = "",
-    string Eta = "");
+    string Eta = "",
+    ProgressStage Stage = ProgressStage.Download);
 
 [JsonSerializable(typeof(YTDLP.Info))]
 internal sealed partial class YtdlpJsonContext : JsonSerializerContext;
@@ -127,7 +136,7 @@ internal static partial class YTDLP
             }
         }
 
-        public readonly DownloadProgress BuildSnapshot(string stageLabel, double? durationSeconds, bool isEnd)
+        public readonly DownloadProgress BuildSnapshot(string stageLabel, ProgressStage stage, double? durationSeconds, bool isEnd)
         {
             string pctText;
             if (isEnd)
@@ -165,7 +174,7 @@ internal static partial class YTDLP
                 etaText = FormatEta(remainingSec);
             }
 
-            return new DownloadProgress(pctText, sizeText, speedText, etaText);
+            return new DownloadProgress(pctText, sizeText, speedText, etaText, stage);
         }
     }
 
@@ -243,11 +252,12 @@ internal static partial class YTDLP
                 args.Add("--merge-output-format");
                 args.Add("mp4");
             }
+
+            args.Add("--print");
+            args.Add($"after_move:{YTDLPConfig.FilePrefix}%(filepath)s");
         }
         else if (options.TabIndex == 1)
         {
-            bool postProcessManaged = IsManagedAudioFormat(options.ConvertFormat);
-
             args.Add("-f");
             args.Add("ba/b");
 
@@ -274,11 +284,8 @@ internal static partial class YTDLP
             args.Add("--audio-format");
             args.Add("best");
 
-            if (postProcessManaged)
-            {
-                args.Add("--print");
-                args.Add($"after_move:{YTDLPConfig.FilePrefix}%(filepath)s");
-            }
+            args.Add("--print");
+            args.Add($"after_move:{YTDLPConfig.FilePrefix}%(filepath)s");
 
             if (options.SplitChapters)
             {
@@ -303,8 +310,10 @@ internal static partial class YTDLP
         var args = BuildDownloadArguments(url, options, out string? tempDirectory);
         (string frag, long size) liveAudio = ("0", 0);
         (string frag, long size) liveVideo = ("0", 0);
+        var streamSizes = new ConcurrentDictionary<string, long>(StringComparer.Ordinal);
         var downloadedFiles = new ConcurrentQueue<string>();
         var recentStageLines = new ConcurrentQueue<string>();
+        bool willPostProcessAudio = options.TabIndex == 1 && IsManagedAudioFormat(options.ConvertFormat);
 
         var (exitCode, stderr) = await RunManagedProcessAsync(
             YtDlpPath,
@@ -318,6 +327,7 @@ internal static partial class YTDLP
                 {
                     liveAudio = ("0", 0);
                     liveVideo = ("0", 0);
+                    streamSizes.Clear();
                     onItemStarted?.Invoke(item);
                     return;
                 }
@@ -325,10 +335,13 @@ internal static partial class YTDLP
                 if (TryParseOutputFile(line, out string outputPath))
                 {
                     downloadedFiles.Enqueue(outputPath);
+                    // VIDEO 合併落盤或 AUDIO BEST 不走後續轉檔時，立即以實際磁碟大小更新 UI（避免停留在音訊串流大小）
+                    if (!willPostProcessAudio)
+                        ReportFinalFileSize(outputPath, speed: string.Empty, progress, ProgressStage.Download);
                     return;
                 }
 
-                if (TryParseProgress(line, ref liveAudio, ref liveVideo, out var parsed))
+                if (TryParseProgress(line, ref liveAudio, ref liveVideo, streamSizes, out var parsed))
                 {
                     progress?.Report(parsed);
                     return;
@@ -341,7 +354,7 @@ internal static partial class YTDLP
             onStderrLine: line =>
             {
                 Debug.WriteLine($"[stderr] {line}");
-                if (TryParseProgress(line, ref liveAudio, ref liveVideo, out var parsed))
+                if (TryParseProgress(line, ref liveAudio, ref liveVideo, streamSizes, out var parsed))
                     progress?.Report(parsed);
             },
             cancellationToken).ConfigureAwait(false);
@@ -622,12 +635,14 @@ internal static partial class YTDLP
                 targetBitrate,
                 normalize);
 
+            ProgressStage stage = normalize ? ProgressStage.Normalize : ProgressStage.Transcode;
             string stageLabel = normalize ? "正規化" : "轉檔";
             progress?.Report(new DownloadProgress(
                 Progress: $"{stageLabel} 0.0%",
                 Size: "0 B",
                 Speed: string.Empty,
-                Eta: "--:--"));
+                Eta: "--:--",
+                Stage: stage));
 
             var state = new FfmpegProgressState();
 
@@ -641,7 +656,7 @@ internal static partial class YTDLP
                     if (line.StartsWith("progress=", StringComparison.Ordinal))
                     {
                         bool isEnd = line.AsSpan(9).Trim().SequenceEqual("end");
-                        progress?.Report(state.BuildSnapshot(stageLabel, durationSeconds, isEnd));
+                        progress?.Report(state.BuildSnapshot(stageLabel, stage, durationSeconds, isEnd));
                         return;
                     }
 
@@ -663,7 +678,7 @@ internal static partial class YTDLP
                 Helper.TryDeleteFile(sourcePath);
 
             // 轉檔完成並落盤後，以實際磁碟大小更新 UI 檔案大小（不覆蓋外部已設的「完成」狀態）
-            ReportFinalFileSize(finalPath, !string.IsNullOrEmpty(state.Speed) ? state.Speed : state.Bitrate, progress);
+            ReportFinalFileSize(finalPath, !string.IsNullOrEmpty(state.Speed) ? state.Speed : state.Bitrate, progress, stage);
         }
         catch
         {
@@ -742,7 +757,11 @@ internal static partial class YTDLP
         return args;
     }
 
-    private static void ReportFinalFileSize(string filePath, string? speed, IProgress<DownloadProgress>? progress)
+    private static void ReportFinalFileSize(
+        string filePath,
+        string? speed,
+        IProgress<DownloadProgress>? progress,
+        ProgressStage stage = ProgressStage.Download)
     {
         if (progress is null) return;
         try
@@ -754,7 +773,8 @@ internal static partial class YTDLP
                     Progress: string.Empty,
                     Size: Helper.FormatSize(info.Length),
                     Speed: speed ?? string.Empty,
-                    Eta: "00:00"));
+                    Eta: "00:00",
+                    Stage: stage));
             }
         }
         catch
@@ -811,13 +831,14 @@ internal static partial class YTDLP
         string text,
         ref (string frag, long size) liveAudio,
         ref (string frag, long size) liveVideo,
+        ConcurrentDictionary<string, long> streamSizes,
         out DownloadProgress progress)
     {
         int prefixIdx = text.IndexOf(YTDLPConfig.ProgressPrefix, StringComparison.Ordinal);
         if (prefixIdx >= 0)
         {
             ReadOnlySpan<char> payload = text.AsSpan(prefixIdx);
-            Span<Range> ranges = stackalloc Range[10];
+            Span<Range> ranges = stackalloc Range[12];
             int count = payload.Split(ranges, '|');
             if (count >= 5)
             {
@@ -827,6 +848,7 @@ internal static partial class YTDLP
                 ReadOnlySpan<char> etaSpan;
                 ReadOnlySpan<char> fragIdxSpan = default;
                 ReadOnlySpan<char> fragCountSpan = default;
+                ReadOnlySpan<char> formatIdSpan = default;
                 ReadOnlySpan<char> downloadedSpan;
 
                 if (count >= 9)
@@ -839,6 +861,8 @@ internal static partial class YTDLP
                     etaSpan = CleanFieldSpan(payload[ranges[6]]);
                     fragIdxSpan = CleanFieldSpan(payload[ranges[7]]);
                     fragCountSpan = CleanFieldSpan(payload[ranges[8]]);
+                    if (count >= 10)
+                        formatIdSpan = CleanFieldSpan(payload[ranges[9]]);
                 }
                 else
                 {
@@ -873,6 +897,22 @@ internal static partial class YTDLP
                     }
                 }
 
+                // bv+ba 分別下載影像與音訊時依 format_id 累加總大小，避免切到音訊串流時顯示大小突然縮水
+                string sizeText = FormatField(sizeSpan);
+                if (!formatIdSpan.IsEmpty)
+                {
+                    long streamBytes = Helper.GetSize(sizeSpan);
+                    if (streamBytes > 0)
+                    {
+                        streamSizes[formatIdSpan.ToString()] = streamBytes;
+                        long totalBytes = 0;
+                        foreach (long b in streamSizes.Values)
+                            totalBytes += b;
+                        if (totalBytes > 0)
+                            sizeText = Helper.FormatSize(totalBytes);
+                    }
+                }
+
                 string pct = !pctSpan.IsEmpty
                     ? FormatField(pctSpan)
                     : (!fragIdxSpan.IsEmpty, !fragCountSpan.IsEmpty) switch
@@ -883,7 +923,7 @@ internal static partial class YTDLP
                         _ => string.Empty
                     };
 
-                progress = new DownloadProgress(pct, FormatField(sizeSpan), FormatField(speedSpan), FormatField(etaSpan));
+                progress = new DownloadProgress(pct, sizeText, FormatField(speedSpan), FormatField(etaSpan));
                 return true;
             }
         }

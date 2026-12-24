@@ -135,7 +135,7 @@ internal sealed class YTDLPConfig
         args.Add("--progress");
         args.Add("--newline");
         args.Add("--progress-template");
-        args.Add($"download:{ProgressPrefix}%(progress._percent_str)s|%(progress._total_bytes_str)s|%(progress._total_bytes_estimate_str)s|%(progress._downloaded_bytes_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(progress.fragment_index)s|%(progress.fragment_count)s");
+        args.Add($"download:{ProgressPrefix}%(progress._percent_str)s|%(progress._total_bytes_str)s|%(progress._total_bytes_estimate_str)s|%(progress._downloaded_bytes_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(progress.fragment_index)s|%(progress.fragment_count)s|%(info.format_id)s");
 
         return args;
     }
