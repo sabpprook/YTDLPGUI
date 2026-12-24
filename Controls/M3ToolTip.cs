@@ -4,169 +4,13 @@ using System.Drawing.Text;
 
 namespace YTDLPGUI.Controls;
 
-/// <summary>M3 圓角線性進度條，支援平滑插值推進與下載中流光掃描動畫。</summary>
-public class M3LinearProgressBar : Control
-{
-    private readonly System.Windows.Forms.Timer _animTimer;
-    private float _displayValue;
-    private float _shimmerPhase;
-
-    [Category("M3 Expressive"), Description("進度百分比 (0~100)。"), DefaultValue(0)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public int Value
-    {
-        get;
-        set
-        {
-            int clamped = Math.Clamp(value, 0, 100);
-            if (field == clamped) return;
-            field = clamped;
-            if (field == 0 || DesignMode)
-                _displayValue = field;
-            if (IsHandleCreated && Visible && !DesignMode && !_animTimer.Enabled)
-                _animTimer.Start();
-            Invalidate();
-        }
-    }
-
-    [Category("M3 Expressive"), Description("進度條底軌顏色。")]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Color TrackColor
-    {
-        get;
-        set { field = value; Invalidate(); }
-    } = M3Palette.PrimaryTonal;
-    private bool ShouldSerializeTrackColor() => TrackColor != M3Palette.PrimaryTonal;
-    private void ResetTrackColor() => TrackColor = M3Palette.PrimaryTonal;
-
-    [Category("M3 Expressive"), Description("進度條填充顏色。")]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Color FillColor
-    {
-        get;
-        set { field = value; Invalidate(); }
-    } = M3Palette.Primary;
-    private bool ShouldSerializeFillColor() => FillColor != M3Palette.Primary;
-    private void ResetFillColor() => FillColor = M3Palette.Primary;
-
-    [Category("M3 Expressive"), Description("下載進行中是否顯示流光動畫。"), DefaultValue(true)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public bool EnableShimmer
-    {
-        get;
-        set { field = value; Invalidate(); }
-    } = true;
-
-    protected override Size DefaultSize => new(200, 10);
-
-    public M3LinearProgressBar()
-    {
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
-        BackColor = M3Palette.Card;
-
-        _animTimer = new System.Windows.Forms.Timer { Interval = 16 };
-        _animTimer.Tick += (_, _) =>
-        {
-            if (!Visible || IsDisposed)
-            {
-                _animTimer.Stop();
-                return;
-            }
-
-            float diff = Value - _displayValue;
-            if (Math.Abs(diff) < 0.2f)
-                _displayValue = Value;
-            else
-                _displayValue += diff * 0.22f;
-
-            if (EnableShimmer && Value is > 0 and < 100)
-                _shimmerPhase = (_shimmerPhase + 0.035f) % 1.6f;
-            else if (Math.Abs(Value - _displayValue) < 0.1f)
-                _animTimer.Stop();
-
-            Invalidate();
-        };
-    }
-
-    protected override void OnVisibleChanged(EventArgs e)
-    {
-        base.OnVisibleChanged(e);
-        if (!Visible)
-            _animTimer.Stop();
-        else if (IsHandleCreated && !DesignMode && ((EnableShimmer && Value is > 0 and < 100) || Math.Abs(Value - _displayValue) >= 0.2f))
-            _animTimer.Start();
-    }
-
-    protected override void OnDpiChangedAfterParent(EventArgs e)
-    {
-        base.OnDpiChangedAfterParent(e);
-        Invalidate();
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            _animTimer.Stop();
-            _animTimer.Dispose();
-        }
-        base.Dispose(disposing);
-    }
-
-    public override Size GetPreferredSize(Size proposedSize) =>
-        DesignMode ? Size : new(Width, Math.Max(Height, this.ScalePx(8)));
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(BackColor);
-
-        var trackRect = new RectangleF(0, 0, Width - 1, Height - 1);
-        float radius = trackRect.Height / 2f;
-
-        using (var trackPath = M3Palette.CreateRoundedRect(trackRect, radius))
-        using (var trackBrush = new SolidBrush(TrackColor))
-        {
-            g.FillPath(trackBrush, trackPath);
-        }
-
-        if (_displayValue > 0.2f)
-        {
-            float fillWidth = Math.Max(trackRect.Height, trackRect.Width * (_displayValue / 100f));
-            var fillRect = new RectangleF(0, 0, Math.Min(fillWidth, trackRect.Width), trackRect.Height);
-            using var fillPath = M3Palette.CreateRoundedRect(fillRect, radius);
-            using var fillBrush = new SolidBrush(FillColor);
-            g.FillPath(fillBrush, fillPath);
-
-            if (EnableShimmer && Value is > 0 and < 100 && fillRect.Width > this.ScaleF(30f))
-            {
-                var clipState = g.Save();
-                g.SetClip(fillPath);
-                float sheenW = Math.Min(this.ScaleF(90f), fillRect.Width * 0.5f);
-                float sx = (_shimmerPhase - 0.3f) * fillRect.Width;
-                var sheenRect = new RectangleF(sx, 0, sheenW, fillRect.Height);
-                if (sheenRect.Width > 1f && sheenRect.Height > 1f)
-                {
-                    using var sheenBrush = new LinearGradientBrush(sheenRect, Color.Transparent, Color.Transparent, LinearGradientMode.Horizontal);
-                    sheenBrush.InterpolationColors = new ColorBlend
-                    {
-                        Colors = [Color.FromArgb(0, Color.White), Color.FromArgb(95, Color.White), Color.FromArgb(0, Color.White)],
-                        Positions = [0f, 0.5f, 1f]
-                    };
-                    g.FillRectangle(sheenBrush, sheenRect);
-                }
-                g.Restore(clipState);
-            }
-        }
-    }
-}
-
 /// <summary>
 /// M3 Expressive 淺色櫻桃輕粉漸層提示元件（支援純文字與帶標題的 Rich Tooltip）：
 /// 具備左側膠囊色條彈性展開、彩點光環／呼吸光暈、M3Spring 彈簧浮起進場與相鄰元件快速銜接（ReshowDelay）；
 /// 底層採用獨立非焦點透明穿透彈窗（WS_EX_NOACTIVATE | WS_EX_TRANSPARENT），不會觸發主視窗 Deactivate。
 /// </summary>
+[ToolboxItem(true)]
+[DefaultProperty(nameof(InitialDelay))]
 public sealed class M3ToolTip : Component
 {
     private const long ReshowWindowMs = 600;
@@ -207,6 +51,10 @@ public sealed class M3ToolTip : Component
         get;
         set => field = Math.Max(140, value);
     } = 320;
+
+    [Category("M3 Expressive"), Description("是否啟用提示框彈簧浮起與展開動畫。"), DefaultValue(true)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public bool EnableAnimation { get; set; } = true;
 
     [Category("M3 Expressive"), Description("淺色提示框漸層起始底色。")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -372,7 +220,7 @@ public sealed class M3ToolTip : Component
             _popup = new M3ToolTipPopup();
 
         _activeControl = target;
-        _popup.ShowFor(target, entry, SurfaceColor, SurfaceEndColor, BorderColor, AccentColor, TextColor, SubTextColor, MaxWidth);
+        _popup.ShowFor(target, entry, SurfaceColor, SurfaceEndColor, BorderColor, AccentColor, TextColor, SubTextColor, MaxWidth, EnableAnimation);
     }
 
     private void OnParentFormDeactivate(object? sender, EventArgs e)
@@ -558,7 +406,8 @@ public sealed class M3ToolTip : Component
             Color accentColor,
             Color textColor,
             Color subTextColor,
-            int maxWidthLogical)
+            int maxWidthLogical,
+            bool enableAnimation)
         {
             if (IsDisposed || target.IsDisposed || !target.IsHandleCreated)
                 return;
@@ -601,28 +450,42 @@ public sealed class M3ToolTip : Component
             if (IsDisposed)
                 return;
 
-            // 彈簧浮起進場＋左側色條展開＋彩點光環／呼吸光暈初始化
             _targetX = x;
             _targetY = y;
             _startOffsetY = (placedBelow ? 8f : -8f) * _scale;
-            _floatSpring.Snap(0f);
-            _barSpring.Snap(0.18f);
-            _hasAccentPulse = !string.IsNullOrEmpty(entry.Title) && entry.AccentColor.HasValue;
-            _haloProgress = 0f;
+            _hasAccentPulse = enableAnimation && !string.IsNullOrEmpty(entry.Title) && entry.AccentColor.HasValue;
+            _haloProgress = enableAnimation ? 0f : 1f;
             _pulsePhase = 0f;
-            _alphaF = 0f;
-            _alpha = 0;
             _lastAnimTick = 0;
-            _lastAppliedY = _targetY + (int)MathF.Round(_startOffsetY);
 
-            M3Style.SetWindowAlpha(Handle, 0);
+            if (enableAnimation)
+            {
+                _floatSpring.Snap(0f);
+                _barSpring.Snap(0.18f);
+                _alphaF = 0f;
+                _alpha = 0;
+                _lastAppliedY = _targetY + (int)MathF.Round(_startOffsetY);
+            }
+            else
+            {
+                _floatSpring.Snap(1f);
+                _barSpring.Snap(1f);
+                _alphaF = TargetAlpha;
+                _alpha = TargetAlpha;
+                _lastAppliedY = _targetY;
+            }
+
+            M3Style.SetWindowAlpha(Handle, _alpha);
             M3Style.ShowTopMostNoActivate(Handle, _targetX, _lastAppliedY, popupSize.Width, popupSize.Height);
             M3Style.ApplyRoundedWindow(Handle);
             IsShown = true;
             Invalidate();
             Update();
 
-            _animTimer.Start();
+            if (enableAnimation)
+                _animTimer.Start();
+            else
+                _animTimer.Stop();
         }
 
         public void HidePopup()
@@ -698,7 +561,6 @@ public sealed class M3ToolTip : Component
             float s = _scale;
             var fullRect = new RectangleF(0f, 0f, Width, Height);
 
-            // 淺色柔白 → 極淡粉對角漸層底板
             using (var bgBrush = new LinearGradientBrush(
                 new PointF(0f, 0f),
                 new PointF(Width, Height),
@@ -708,7 +570,6 @@ public sealed class M3ToolTip : Component
                 g.FillRectangle(bgBrush, fullRect);
             }
 
-            // 沿用 Windows 11 DWM 8px 圓角弧度繪製連續柔粉邊框
             float borderW = Math.Max(1f, s);
             var borderRect = new RectangleF(borderW / 2f, borderW / 2f, Math.Max(1f, Width - borderW), Math.Max(1f, Height - borderW));
             using (var borderPath = M3Palette.CreateRoundedRect(borderRect, 8f * s))
@@ -723,7 +584,6 @@ public sealed class M3ToolTip : Component
             var (barLeft, barW, textLeft, padRight, padY) = GetMetrics(isRich, s);
             float availW = Math.Max(1f, Width - textLeft - padRight);
 
-            // 左側圓角膠囊強調色條（由中央向兩端彈性伸展）
             float barInsetY = (isRich ? 10f : 7f) * s;
             float fullBarH = Math.Max(12f * s, Height - barInsetY * 2f);
             float barScale = Math.Clamp(_barSpring.Value, 0.18f, 1.06f);
@@ -755,25 +615,26 @@ public sealed class M3ToolTip : Component
                     float dotCx = titleX + dotSize / 2f;
                     float dotCy = dotY + dotSize / 2f;
 
-                    // 停留時柔和呼吸光暈
-                    float breath = 0.5f + 0.5f * MathF.Sin(_pulsePhase);
-                    float glowR = dotSize * (0.62f + 0.24f * breath);
-                    int glowAlpha = (int)(26 + 38 * breath);
-                    using (var glowBrush = new SolidBrush(Color.FromArgb(glowAlpha, dotColor)))
+                    if (_hasAccentPulse)
                     {
-                        g.FillEllipse(glowBrush, dotCx - glowR, dotCy - glowR, glowR * 2f, glowR * 2f);
-                    }
-
-                    // 進場一次性擴散光環（Halo Pulse）
-                    if (_haloProgress > 0f && _haloProgress < 1f)
-                    {
-                        float eased = 1f - MathF.Pow(1f - _haloProgress, 3f);
-                        float haloR = dotSize * (0.5f + 0.95f * eased);
-                        int haloAlpha = (int)(120 * (1f - _haloProgress));
-                        if (haloAlpha > 1)
+                        float breath = 0.5f + 0.5f * MathF.Sin(_pulsePhase);
+                        float glowR = dotSize * (0.62f + 0.24f * breath);
+                        int glowAlpha = (int)(26 + 38 * breath);
+                        using (var glowBrush = new SolidBrush(Color.FromArgb(glowAlpha, dotColor)))
                         {
-                            using var haloPen = new Pen(Color.FromArgb(haloAlpha, dotColor), Math.Max(1.2f, 1.5f * s));
-                            g.DrawEllipse(haloPen, dotCx - haloR, dotCy - haloR, haloR * 2f, haloR * 2f);
+                            g.FillEllipse(glowBrush, dotCx - glowR, dotCy - glowR, glowR * 2f, glowR * 2f);
+                        }
+
+                        if (_haloProgress > 0f && _haloProgress < 1f)
+                        {
+                            float eased = 1f - MathF.Pow(1f - _haloProgress, 3f);
+                            float haloR = dotSize * (0.5f + 0.95f * eased);
+                            int haloAlpha = (int)(120 * (1f - _haloProgress));
+                            if (haloAlpha > 1)
+                            {
+                                using var haloPen = new Pen(Color.FromArgb(haloAlpha, dotColor), Math.Max(1.2f, 1.5f * s));
+                                g.DrawEllipse(haloPen, dotCx - haloR, dotCy - haloR, haloR * 2f, haloR * 2f);
+                            }
                         }
                     }
 

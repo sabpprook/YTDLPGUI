@@ -9,11 +9,14 @@ namespace YTDLPGUI;
 public partial class fmGUI : Form
 {
     private const long ProgressThrottleMs = 45;
+    private const int ProgressIdleHideMs = 8000;
 
     private readonly M3ToolTip _toolTip = new();
+    private readonly System.Windows.Forms.Timer _progressIdleTimer;
     private CancellationTokenSource? _downloadCts;
     private CancellationTokenSource? _updateCheckCts;
     private bool? _appUpdateAvailable;
+    private bool _progressIndicatorsVisible;
     private int _lastContentTabIndex;
     private int _thumbnailGeneration;
     private long _lastProgressUiTick;
@@ -21,6 +24,15 @@ public partial class fmGUI : Form
     public fmGUI()
     {
         InitializeComponent();
+
+        // 下載進度條與 4 張狀態小卡：待機預設隱藏，逾 8 秒無狀態更新自動收合
+        _progressIdleTimer = new System.Windows.Forms.Timer { Interval = ProgressIdleHideMs };
+        _progressIdleTimer.Tick += (_, _) =>
+        {
+            _progressIdleTimer.Stop();
+            HideProgressIndicators();
+        };
+        HideProgressIndicators(immediate: true);
         Icon = Properties.Resources.main;
         if (Icon is not null)
         {
@@ -209,6 +221,8 @@ public partial class fmGUI : Form
             }
         }
 
+        _progressIdleTimer.Stop();
+        _progressIdleTimer.Dispose();
         _updateCheckCts?.Cancel();
         _updateCheckCts?.Dispose();
         _updateCheckCts = null;
@@ -313,8 +327,9 @@ public partial class fmGUI : Form
         Interlocked.Increment(ref _thumbnailGeneration);
         SetThumbnailImage(null);
         _lastProgressUiTick = 0;
-        ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00");
+        ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: false);
         progressBarDownload.Value = 0;
+        HideProgressIndicators();
 
         // Progress<T> 已自動封送至 UI 執行緒，搭配 45ms 節流避免高頻進度造成介面重繪負擔
         var progress = new Progress<DownloadProgress>(p =>
@@ -330,7 +345,7 @@ public partial class fmGUI : Form
                 return;
 
             _lastProgressUiTick = now;
-            ApplyProgressUi(p.Progress, p.Size, p.Speed, p.Eta, preserveMissing: true);
+            ApplyProgressUi(p.Progress, p.Size, p.Speed, p.Eta, preserveMissing: true, reveal: true);
         });
 
         btn_Download.Enabled = false;
@@ -370,13 +385,14 @@ public partial class fmGUI : Form
                             else
                                 _toolTip.RemoveToolTip(label_Title);
                             progressBarDownload.Value = 0;
-                            ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00");
+                            ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: false);
                         });
                     },
                     ct);
 
                 progressBarDownload.Value = 100;
                 statProgress.ValueText = "完成";
+                NotifyProgressActivity();
             }
         }
         catch (OperationCanceledException)
@@ -457,6 +473,8 @@ public partial class fmGUI : Form
         if (Debugger.IsAttached)
             return;
 #endif
+        _progressIdleTimer.Stop();
+        _progressIdleTimer.Dispose();
         _updateCheckCts?.Cancel();
         _updateCheckCts?.Dispose();
         _updateCheckCts = new CancellationTokenSource();
@@ -549,11 +567,57 @@ public partial class fmGUI : Form
         old?.Dispose();
     }
 
+    /// <summary>有下載狀態更新時喚醒進度條與 4 張小卡（依序錯開進場）並重置 8 秒閒置計時器。</summary>
+    private void NotifyProgressActivity()
+    {
+        if (IsDisposed) return;
+
+        _progressIdleTimer.Stop();
+        _progressIdleTimer.Start();
+
+        if (_progressIndicatorsVisible)
+            return;
+
+        _progressIndicatorsVisible = true;
+        progressBarDownload.SetRevealed(true, delayMs: 0);
+        statSize.SetRevealed(true, delayMs: 160);
+        statSpeed.SetRevealed(true, delayMs: 290);
+        statProgress.SetRevealed(true, delayMs: 420);
+        statEta.SetRevealed(true, delayMs: 550);
+    }
+
+    /// <summary>隱藏進度條與 4 張小卡（退場時小卡先淡出下沉，160ms 後進度條收合）。</summary>
+    private void HideProgressIndicators(bool immediate = false)
+    {
+        if (IsDisposed) return;
+
+        _progressIdleTimer.Stop();
+        if (!immediate && !_progressIndicatorsVisible)
+            return;
+
+        _progressIndicatorsVisible = false;
+        if (immediate)
+        {
+            statSize.SetRevealed(false, immediate: true);
+            statSpeed.SetRevealed(false, immediate: true);
+            statProgress.SetRevealed(false, immediate: true);
+            statEta.SetRevealed(false, immediate: true);
+            progressBarDownload.SetRevealed(false, immediate: true);
+            return;
+        }
+
+        statSize.SetRevealed(false, delayMs: 0);
+        statSpeed.SetRevealed(false, delayMs: 0);
+        statProgress.SetRevealed(false, delayMs: 0);
+        statEta.SetRevealed(false, delayMs: 0);
+        progressBarDownload.SetRevealed(false, delayMs: 160);
+    }
+
     /// <summary>從任意執行緒更新下載狀態小卡與進度條。</summary>
     public void UpdateProgress(string progress = "", string size = "", string speed = "", string eta = "", bool preserveMissing = false) =>
-        this.RunOnUiThread(() => ApplyProgressUi(progress, size, speed, eta, preserveMissing));
+        this.RunOnUiThread(() => ApplyProgressUi(progress, size, speed, eta, preserveMissing, reveal: true));
 
-    private void ApplyProgressUi(string progress, string size, string speed, string eta, bool preserveMissing = false)
+    private void ApplyProgressUi(string progress, string size, string speed, string eta, bool preserveMissing = false, bool reveal = true)
     {
         if (!string.IsNullOrEmpty(progress))
             statProgress.ValueText = progress;
@@ -591,5 +655,8 @@ public partial class fmGUI : Form
                     statEta.ValueText = "00:00";
             }
         }
+
+        if (reveal && (!string.IsNullOrEmpty(progress) || !string.IsNullOrEmpty(size) || !string.IsNullOrEmpty(speed) || !string.IsNullOrEmpty(eta)))
+            NotifyProgressActivity();
     }
 }
