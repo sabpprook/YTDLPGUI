@@ -162,10 +162,10 @@ public class M3LinearProgressBar : M3AnimatedControl
         var trackRect = new RectangleF(0f, topY, Math.Max(1f, Width - 1f), curH);
         float radius = CornerRadius >= 0 ? Math.Min(CornerRadius * this.DpiScale, curH / 2f) : curH / 2f;
 
-        Color trackColor = alpha >= 0.995f ? TrackColor : M3Palette.Blend(BackColor, TrackColor, alpha);
-        Color fillColor = alpha >= 0.995f ? FillColor : M3Palette.Blend(BackColor, FillColor, alpha);
+        Color trackColor = alpha >= 0.995f ? TrackColor : BackColor.Blend(TrackColor, alpha);
+        Color fillColor = alpha >= 0.995f ? FillColor : BackColor.Blend(FillColor, alpha);
 
-        M3DrawHelper.FillAndStrokeRoundedRect(g, trackRect, radius, trackColor);
+        g.FillAndStrokeRoundedRect(trackRect, radius, trackColor);
 
         if (_displayValue > 0.2f)
         {
@@ -180,8 +180,7 @@ public class M3LinearProgressBar : M3AnimatedControl
             if (EnableShimmer && Value is > 0 and < 100 && fillRect.Width > this.ScaleF(30f))
             {
                 float centerNorm = _shimmerPhase - 0.3f + (Math.Min(this.ScaleF(90f), fillRect.Width * 0.5f) / fillRect.Width) * 0.5f;
-                M3DrawHelper.DrawSheen(
-                    g,
+                g.DrawSheen(
                     fillPath,
                     fillRect,
                     centerNorm,

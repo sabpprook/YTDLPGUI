@@ -72,14 +72,17 @@ public static class M3Palette
             Trimming = ellipsis ? StringTrimming.EllipsisCharacter : StringTrimming.None
         };
 
-    /// <summary>線性混合兩個 RGB 色彩。</summary>
-    public static Color Blend(Color from, Color to, float t)
+    extension(Color from)
     {
-        t = Math.Clamp(t, 0f, 1f);
-        int r = (int)(from.R + (to.R - from.R) * t);
-        int g = (int)(from.G + (to.G - from.G) * t);
-        int b = (int)(from.B + (to.B - from.B) * t);
-        return Color.FromArgb(r, g, b);
+        /// <summary>線性混合兩個 RGB 色彩。</summary>
+        public Color Blend(Color to, float t)
+        {
+            t = Math.Clamp(t, 0f, 1f);
+            int r = (int)(from.R + (to.R - from.R) * t);
+            int g = (int)(from.G + (to.G - from.G) * t);
+            int b = (int)(from.B + (to.B - from.B) * t);
+            return Color.FromArgb(r, g, b);
+        }
     }
 
     /// <summary>建立抗鋸齒圓角矩形路徑，半徑過小時自動退回標準矩形。</summary>

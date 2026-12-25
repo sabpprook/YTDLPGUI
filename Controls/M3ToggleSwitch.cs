@@ -191,9 +191,9 @@ public class M3ToggleSwitch : M3AnimatedControl
         float hover = DesignMode ? 0f : _hoverAmount;
         float press = animateNow ? _pressAmount : 0f;
 
-        Color baseTrack = M3Palette.Blend(OffColor, OnColor, clampedPos);
+        Color baseTrack = OffColor.Blend(OnColor, clampedPos);
         if (Enabled && hover > 0.01f)
-            baseTrack = M3Palette.Blend(baseTrack, clampedPos > 0.5f ? M3Palette.PrimaryHover : M3Palette.BorderHover, hover * 0.25f);
+            baseTrack = baseTrack.Blend(clampedPos > 0.5f ? M3Palette.PrimaryHover : M3Palette.BorderHover, hover * 0.25f);
         Color trackColor = Enabled ? baseTrack : Color.FromArgb(110, baseTrack);
 
         float trackRadius = CornerRadius >= 0 ? Math.Min(CornerRadius * s, trackRect.Height / 2f) : trackRect.Height / 2f;
@@ -241,9 +241,9 @@ public class M3ToggleSwitch : M3AnimatedControl
         if (Enabled)
         {
             var shadowRect = new RectangleF(thumbRect.X, thumbRect.Y + 1.0f * s, thumbRect.Width, thumbRect.Height);
-            M3DrawHelper.FillAndStrokeRoundedRect(g, shadowRect, thumbRadius, Color.FromArgb(30, 0, 0, 0));
+            g.FillAndStrokeRoundedRect(shadowRect, thumbRadius, Color.FromArgb(30, 0, 0, 0));
         }
 
-        M3DrawHelper.FillAndStrokeRoundedRect(g, thumbRect, thumbRadius, Enabled ? ThumbColor : Color.FromArgb(215, ThumbColor));
+        g.FillAndStrokeRoundedRect(thumbRect, thumbRadius, Enabled ? ThumbColor : Color.FromArgb(215, ThumbColor));
     }
 }

@@ -22,8 +22,8 @@ public partial class fmBinary : Form
     public fmBinary()
     {
         InitializeComponent();
-        M3Style.ApplyFramelessChrome(this);
-        M3Style.EnableWindowDrag(this, panelTitle, titleLayout, label4);
+        this.ApplyFramelessChrome();
+        this.EnableWindowDrag(panelTitle, titleLayout, label4);
     }
 
     /// <summary>檢查所有必要核心執行檔是否皆已存在於程式目錄。</summary>
@@ -46,7 +46,7 @@ public partial class fmBinary : Form
 
     private async void fmBinary_Load(object sender, EventArgs e)
     {
-        M3Style.FitToWorkingArea(this, recenter: true);
+        this.FitToWorkingArea(recenter: true);
 
         if (IsAllBinariesPresent())
         {

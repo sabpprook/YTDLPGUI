@@ -385,16 +385,16 @@ internal static partial class YTDLP
             int count = payload.Split(ranges, '|');
             if (count >= 9)
             {
-                ReadOnlySpan<char> pctSpan = Helper.CleanFieldSpan(payload[ranges[1]]);
-                ReadOnlySpan<char> total = Helper.CleanFieldSpan(payload[ranges[2]]);
-                ReadOnlySpan<char> totalEst = Helper.CleanFieldSpan(payload[ranges[3]]);
-                ReadOnlySpan<char> downloadedSpan = Helper.CleanFieldSpan(payload[ranges[4]]);
+                ReadOnlySpan<char> pctSpan = payload[ranges[1]].CleanField();
+                ReadOnlySpan<char> total = payload[ranges[2]].CleanField();
+                ReadOnlySpan<char> totalEst = payload[ranges[3]].CleanField();
+                ReadOnlySpan<char> downloadedSpan = payload[ranges[4]].CleanField();
                 ReadOnlySpan<char> sizeSpan = !total.IsEmpty ? total : (!totalEst.IsEmpty ? totalEst : downloadedSpan);
-                ReadOnlySpan<char> speedSpan = Helper.CleanFieldSpan(payload[ranges[5]]);
-                ReadOnlySpan<char> etaSpan = Helper.CleanFieldSpan(payload[ranges[6]]);
-                ReadOnlySpan<char> fragIdxSpan = Helper.CleanFieldSpan(payload[ranges[7]]);
-                ReadOnlySpan<char> fragCountSpan = Helper.CleanFieldSpan(payload[ranges[8]]);
-                ReadOnlySpan<char> formatIdSpan = count >= 10 ? Helper.CleanFieldSpan(payload[ranges[9]]) : default;
+                ReadOnlySpan<char> speedSpan = payload[ranges[5]].CleanField();
+                ReadOnlySpan<char> etaSpan = payload[ranges[6]].CleanField();
+                ReadOnlySpan<char> fragIdxSpan = payload[ranges[7]].CleanField();
+                ReadOnlySpan<char> fragCountSpan = payload[ranges[8]].CleanField();
+                ReadOnlySpan<char> formatIdSpan = count >= 10 ? payload[ranges[9]].CleanField() : default;
 
                 // 直播 --live-from-start 雙串流格式（例如 "1: PROG|..." / "2: PROG|..."）
                 if (prefixIdx > 0)
@@ -402,7 +402,7 @@ internal static partial class YTDLP
                     var streamMatch = StreamPrefixRegex().Match(text, 0, prefixIdx);
                     if (streamMatch.Success)
                     {
-                        long streamBytes = Helper.GetSize(!downloadedSpan.IsEmpty ? downloadedSpan : sizeSpan);
+                        long streamBytes = (!downloadedSpan.IsEmpty ? downloadedSpan : sizeSpan).ParseByteSize();
                         string fragText = !fragIdxSpan.IsEmpty ? fragIdxSpan.ToString() : "0";
                         progress = BuildLiveProgress(
                             streamMatch.Groups[1].ValueSpan,
@@ -421,7 +421,7 @@ internal static partial class YTDLP
                 string sizeText = FormatField(sizeSpan);
                 if (!formatIdSpan.IsEmpty)
                 {
-                    long streamBytes = Helper.GetSize(sizeSpan);
+                    long streamBytes = sizeSpan.ParseByteSize();
                     if (streamBytes > 0)
                     {
                         streamSizes[formatIdSpan.ToString()] = streamBytes;
@@ -454,7 +454,7 @@ internal static partial class YTDLP
             progress = BuildLiveProgress(
                 liveMatch.Groups[1].ValueSpan,
                 liveMatch.Groups[4].Value,
-                Helper.GetSize(liveMatch.Groups[2].ValueSpan),
+                liveMatch.Groups[2].ValueSpan.ParseByteSize(),
                 liveMatch.Groups[2].Value.Trim(),
                 liveMatch.Groups[3].Value.Trim(),
                 "LIVE",
@@ -467,9 +467,9 @@ internal static partial class YTDLP
         var ffMatch = FfmpegProgressRegex().Match(text);
         if (ffMatch.Success)
         {
-            long bytes = Helper.GetSize(ffMatch.Groups[1].ValueSpan);
-            ReadOnlySpan<char> bitrate = Helper.CleanFieldSpan(ffMatch.Groups[3].ValueSpan);
-            ReadOnlySpan<char> ffSpeed = ffMatch.Groups[4].Success ? Helper.CleanFieldSpan(ffMatch.Groups[4].ValueSpan) : default;
+            long bytes = ffMatch.Groups[1].ValueSpan.ParseByteSize();
+            ReadOnlySpan<char> bitrate = ffMatch.Groups[3].ValueSpan.CleanField();
+            ReadOnlySpan<char> ffSpeed = ffMatch.Groups[4].Success ? ffMatch.Groups[4].ValueSpan.CleanField() : default;
 
             progress = new DownloadProgress(
                 $"LIVE {ffMatch.Groups[2].Value}",

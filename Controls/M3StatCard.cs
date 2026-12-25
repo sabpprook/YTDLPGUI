@@ -249,13 +249,13 @@ public class M3StatCard : M3AnimatedControl
         var rect = new RectangleF(inset, inset, Width - inset * 2 - 1f, Height - inset * 2 - 1f);
 
         float highlight = Math.Max(_pulse, HoverEnabled && _hovered && _reveal.IsRevealed ? 0.35f : 0f);
-        Color rawFill = M3Palette.Blend(SurfaceColor, PulseColor, highlight * 0.65f);
-        Color rawBorder = M3Palette.Blend(BorderColor, AccentColor, highlight * 0.55f);
+        Color rawFill = SurfaceColor.Blend(PulseColor, highlight * 0.65f);
+        Color rawBorder = BorderColor.Blend(AccentColor, highlight * 0.55f);
 
-        Color fill = alpha >= 0.995f ? rawFill : M3Palette.Blend(BackColor, rawFill, alpha);
-        Color border = alpha >= 0.995f ? rawBorder : M3Palette.Blend(BackColor, rawBorder, alpha);
-        Color captionColor = alpha >= 0.995f ? CaptionColor : M3Palette.Blend(fill, CaptionColor, alpha);
-        Color valueColor = alpha >= 0.995f ? ValueColor : M3Palette.Blend(fill, ValueColor, alpha);
+        Color fill = alpha >= 0.995f ? rawFill : BackColor.Blend(rawFill, alpha);
+        Color border = alpha >= 0.995f ? rawBorder : BackColor.Blend(rawBorder, alpha);
+        Color captionColor = alpha >= 0.995f ? CaptionColor : fill.Blend(CaptionColor, alpha);
+        Color valueColor = alpha >= 0.995f ? ValueColor : fill.Blend(ValueColor, alpha);
 
         using var path = M3Palette.CreateRoundedRect(rect, CornerRadius * s);
         using (var bgBrush = new SolidBrush(fill))
@@ -264,7 +264,7 @@ public class M3StatCard : M3AnimatedControl
         }
 
         if (_sheenPos > -0.35f && _sheenPos < 1.35f)
-            M3DrawHelper.DrawSheen(g, path, rect, _sheenPos, widthRatio: 0.45f, centerAlpha: (int)Math.Round(115 * alpha));
+            g.DrawSheen(path, rect, _sheenPos, widthRatio: 0.45f, centerAlpha: (int)Math.Round(115 * alpha));
 
         if (BorderWidth > 0f)
         {

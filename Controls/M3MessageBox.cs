@@ -98,7 +98,7 @@ public static class M3MessageBox
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            M3Style.ApplyRoundedWindow(this);
+            this.ApplyRoundedWindow();
         }
 
         protected override void WndProc(ref Message m)
@@ -290,7 +290,7 @@ public static class M3MessageBox
 
         public M3MessageBoxForm(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
         {
-            _normalizedText = NormalizeLineEndings(text);
+            _normalizedText = text.ReplaceLineEndings();
             _buttons = buttons;
             (_acceptResult, _cancelResult) = GetDefaultResults(buttons);
 
@@ -463,7 +463,7 @@ public static class M3MessageBox
             _animTimer = new System.Windows.Forms.Timer { Interval = 15 };
             _animTimer.Tick += OnAnimationTick;
 
-            M3Style.EnableWindowDrag(this, _headerPanel, _headerGrid, _iconBadge, _lblTitle);
+            this.EnableWindowDrag(_headerPanel, _headerGrid, _iconBadge, _lblTitle);
         }
 
         public void AttachScrim(M3ScrimOverlay? scrim, Form? anchorOwner)
@@ -482,39 +482,39 @@ public static class M3MessageBox
 
         private void BuildActionButtons()
         {
-            var specs = _buttons switch
+            ReadOnlySpan<(string Label, DialogResult Result, M3ButtonStyle Style)> specs = _buttons switch
             {
-                MessageBoxButtons.OKCancel => new[]
-                {
+                MessageBoxButtons.OKCancel =>
+                [
                     ("確定", DialogResult.OK, M3ButtonStyle.Filled),
                     ("取消", DialogResult.Cancel, M3ButtonStyle.Outlined)
-                },
-                MessageBoxButtons.YesNo => new[]
-                {
+                ],
+                MessageBoxButtons.YesNo =>
+                [
                     ("是", DialogResult.Yes, M3ButtonStyle.Filled),
                     ("否", DialogResult.No, M3ButtonStyle.Outlined)
-                },
-                MessageBoxButtons.YesNoCancel => new[]
-                {
+                ],
+                MessageBoxButtons.YesNoCancel =>
+                [
                     ("是", DialogResult.Yes, M3ButtonStyle.Filled),
                     ("否", DialogResult.No, M3ButtonStyle.NeutralTonal),
                     ("取消", DialogResult.Cancel, M3ButtonStyle.Outlined)
-                },
-                MessageBoxButtons.RetryCancel => new[]
-                {
+                ],
+                MessageBoxButtons.RetryCancel =>
+                [
                     ("重試", DialogResult.Retry, M3ButtonStyle.Filled),
                     ("取消", DialogResult.Cancel, M3ButtonStyle.Outlined)
-                },
-                MessageBoxButtons.AbortRetryIgnore => new[]
-                {
+                ],
+                MessageBoxButtons.AbortRetryIgnore =>
+                [
                     ("重試", DialogResult.Retry, M3ButtonStyle.Filled),
                     ("中止", DialogResult.Abort, M3ButtonStyle.Outlined),
                     ("略過", DialogResult.Ignore, M3ButtonStyle.NeutralTonal)
-                },
-                _ => new[]
-                {
+                ],
+                _ =>
+                [
                     ("確定", DialogResult.OK, M3ButtonStyle.Filled)
-                }
+                ]
             };
 
             for (int i = 0; i < specs.Length; i++)
@@ -536,7 +536,7 @@ public static class M3MessageBox
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            M3Style.ApplyRoundedWindow(this);
+            this.ApplyRoundedWindow();
             AdjustDialogSize();
         }
 
@@ -576,7 +576,7 @@ public static class M3MessageBox
         {
             base.OnDpiChanged(e);
             AdjustDialogSize();
-            M3Style.FitToWorkingArea(this);
+            this.FitToWorkingArea();
             _restLocation = Location;
             Invalidate(true);
         }
@@ -740,8 +740,8 @@ public static class M3MessageBox
                 }
                 else
                 {
-                    _btnCopy.CustomFillColor = M3Palette.Blend(M3Palette.NeutralTonal, CopySuccessBg, _copyHighlight);
-                    _btnCopy.CustomTextColor = M3Palette.Blend(M3Palette.TextPrimary, CopySuccessFg, _copyHighlight);
+                    _btnCopy.CustomFillColor = M3Palette.NeutralTonal.Blend(CopySuccessBg, _copyHighlight);
+                    _btnCopy.CustomTextColor = M3Palette.TextPrimary.Blend(CopySuccessFg, _copyHighlight);
                 }
 
                 if (copyMoving)
@@ -876,11 +876,11 @@ public static class M3MessageBox
                 Location = new Point(
                     refForm.Left + (refForm.Width - Width) / 2,
                     refForm.Top + (refForm.Height - Height) / 2);
-                M3Style.ClampToWorkingArea(this);
+                this.ClampToWorkingArea();
             }
             else
             {
-                M3Style.FitToWorkingArea(this, recenter: true);
+                this.FitToWorkingArea(recenter: true);
             }
             _restLocation = Location;
         }
@@ -914,11 +914,6 @@ public static class M3MessageBox
             }
             base.Dispose(disposing);
         }
-
-        private static string NormalizeLineEndings(string text) =>
-            text.Replace("\r\n", "\n", StringComparison.Ordinal)
-                .Replace("\r", "\n", StringComparison.Ordinal)
-                .Replace("\n", Environment.NewLine, StringComparison.Ordinal);
 
         private static (DialogResult Accept, DialogResult Cancel) GetDefaultResults(MessageBoxButtons buttons) =>
             buttons switch

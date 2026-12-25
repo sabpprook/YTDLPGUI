@@ -230,8 +230,8 @@ public class M3Button : M3AnimatedControl
             }
             else
             {
-                bg = _pressed ? M3Palette.Blend(CustomFillColor, Color.Black, 0.18f) :
-                     (_hovered ? M3Palette.Blend(CustomFillColor, Color.Black, 0.08f) : CustomFillColor);
+                bg = _pressed ? CustomFillColor.Blend(Color.Black, 0.18f) :
+                     (_hovered ? CustomFillColor.Blend(Color.Black, 0.08f) : CustomFillColor);
             }
         }
 
@@ -247,13 +247,13 @@ public class M3Button : M3AnimatedControl
         if (showPulseDot)
         {
             float tintRatio = _pressed ? 0.24f : _hovered ? 0.16f : 0.10f;
-            bg = M3Palette.Blend(Color.White, PulseDotColor, tintRatio);
-            border = M3Palette.Blend(Color.White, PulseDotColor, 0.40f);
-            fg = M3Palette.Blend(PulseDotColor, Color.Black, 0.48f);
+            bg = Color.White.Blend(PulseDotColor, tintRatio);
+            border = Color.White.Blend(PulseDotColor, 0.40f);
+            fg = PulseDotColor.Blend(Color.Black, 0.48f);
         }
 
         float strokeW = border.HasValue && BorderWidth > 0f ? (showPulseDot ? Math.Min(BorderWidth, 1.2f) : BorderWidth) * s : 0f;
-        M3DrawHelper.FillAndStrokeRoundedRect(g, rect, radius, bg, border, strokeW);
+        g.FillAndStrokeRoundedRect(rect, radius, bg, border, strokeW);
 
         var sf = M3Palette.GetTypographicFormat();
         SizeF measured = string.IsNullOrEmpty(Text) ? SizeF.Empty : g.MeasureString(Text, Font, PointF.Empty, sf);
@@ -295,7 +295,7 @@ public class M3Button : M3AnimatedControl
         {
             int iconY = (int)MathF.Round(centerY - iconSize / 2f);
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            M3DrawHelper.DrawTintedIcon(g, Icon, new Rectangle((int)MathF.Round(startX), iconY, iconSize, iconSize), fg);
+            g.DrawTintedIcon(Icon, new Rectangle((int)MathF.Round(startX), iconY, iconSize, iconSize), fg);
             startX += iconSize + iconGap;
         }
 

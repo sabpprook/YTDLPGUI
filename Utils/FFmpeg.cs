@@ -47,13 +47,13 @@ internal static class FFmpeg
             }
             else if (key.SequenceEqual("speed"))
             {
-                ReadOnlySpan<char> cleaned = Helper.CleanFieldSpan(val);
+                ReadOnlySpan<char> cleaned = val.CleanField();
                 if (!cleaned.IsEmpty)
                     Speed = cleaned.ToString();
             }
             else if (key.SequenceEqual("bitrate"))
             {
-                ReadOnlySpan<char> cleaned = Helper.CleanFieldSpan(val);
+                ReadOnlySpan<char> cleaned = val.CleanField();
                 if (!cleaned.IsEmpty)
                     Bitrate = cleaned.ToString();
             }

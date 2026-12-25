@@ -151,7 +151,7 @@ public class M3Card : Panel
         Color border = Selected ? SelectedBorderColor : (_hovered ? HoverBorderColor : BorderColor);
         float width = (Selected ? SelectedBorderWidth : BorderWidth) * s;
 
-        M3DrawHelper.FillAndStrokeRoundedRect(g, rect, CornerRadius * s, fill, border, width);
+        g.FillAndStrokeRoundedRect(rect, CornerRadius * s, fill, border, width);
 
         if (IsSelectable && Selected && ShowCheckBadge)
         {

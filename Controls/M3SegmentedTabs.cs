@@ -338,7 +338,7 @@ public class M3SegmentedTabs : M3AnimatedControl
 
         // 軌道層淡紅點擊漣漪
         if (_rippleActive && !DesignMode)
-            M3DrawHelper.DrawRipple(g, _rippleOrigin, _rippleProgress, MathF.Max(segWidth * 0.95f, outer.Height * 1.4f), IndicatorColor, maxAlpha: 42f);
+            g.DrawRipple(_rippleOrigin, _rippleProgress, MathF.Max(segWidth * 0.95f, outer.Height * 1.4f), IndicatorColor, maxAlpha: 42f);
 
         // Layer 1：滑塊外側文字
         var sf = M3Palette.GetTypographicFormat(StringAlignment.Center);
@@ -346,7 +346,7 @@ public class M3SegmentedTabs : M3AnimatedControl
         {
             var itemRect = new RectangleF(innerLeft + i * segWidth, basePillTop, segWidth, basePillHeight);
             float hoverWeight = (_hoveredIndex == i && !DesignMode) ? Math.Max(0.5f, _hoverAlpha) : 0f;
-            Color textColor = M3Palette.Blend(TextColor, HoverTextColor, hoverWeight);
+            Color textColor = TextColor.Blend(HoverTextColor, hoverWeight);
             using var brush = new SolidBrush(textColor);
             g.DrawString(Items[i], Font, brush, itemRect, sf);
         }
@@ -367,7 +367,7 @@ public class M3SegmentedTabs : M3AnimatedControl
         float pillTop = basePillTop + (basePillHeight - pillH) / 2f;
 
         var pillRect = new RectangleF(pillLeft, pillTop, pillW, pillH);
-        Color activeFill = M3Palette.Blend(IndicatorColor, M3Palette.PrimaryPressed, animateNow ? _pressAmount * 0.45f : 0f);
+        Color activeFill = IndicatorColor.Blend(M3Palette.PrimaryPressed, animateNow ? _pressAmount * 0.45f : 0f);
         float pillRadius = CornerRadius >= 0 ? Math.Min(innerRadius, pillH / 2f) : pillH / 2f;
 
         using var pillPath = M3Palette.CreateRoundedRect(pillRect, pillRadius);
@@ -380,10 +380,10 @@ public class M3SegmentedTabs : M3AnimatedControl
         g.SetClip(pillPath, CombineMode.Intersect);
 
         if (_sheenPos > -0.35f && _sheenPos < 1.35f && animateNow)
-            M3DrawHelper.DrawSheen(g, clipPath: null, pillRect, _sheenPos, widthRatio: 0.55f, centerAlpha: 72, angle: 25f);
+            g.DrawSheen(clipPath: null, pillRect, _sheenPos, widthRatio: 0.55f, centerAlpha: 72, angle: 25f);
 
         if (_rippleActive && animateNow)
-            M3DrawHelper.DrawRipple(g, _rippleOrigin, _rippleProgress, MathF.Max(pillRect.Width * 0.95f, pillRect.Height * 1.5f), Color.White, maxAlpha: 90f);
+            g.DrawRipple(_rippleOrigin, _rippleProgress, MathF.Max(pillRect.Width * 0.95f, pillRect.Height * 1.5f), Color.White, maxAlpha: 90f);
 
         using (var selectedBrush = new SolidBrush(SelectedTextColor))
         {

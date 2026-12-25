@@ -17,8 +17,8 @@ public partial class fmOptions : Form
     public fmOptions()
     {
         InitializeComponent();
-        M3Style.ApplyFramelessChrome(this, fitOnShown: true);
-        M3Style.EnableWindowDrag(this, headerPanel, headerGrid, iconBadge, lblTitle);
+        this.ApplyFramelessChrome(fitOnShown: true);
+        this.EnableWindowDrag(headerPanel, headerGrid, iconBadge, lblTitle);
         _presetButtons = [btnTplDefault, btnTplArchive, btnTplPlaylist, btnTplAlbum, btnTplSingle];
 
         _saveDebounceTimer = new System.Windows.Forms.Timer { Interval = 300 };
@@ -146,11 +146,8 @@ public partial class fmOptions : Form
         combo_LimitRate.SelectedIndexChanged += OnOptionChanged;
         combo_Fragments.SelectedIndexChanged += OnOptionChanged;
 
-        for (int i = 0; i < _presetButtons.Length && i < YTDLPConfig.OutputPresets.Count; i++)
-        {
-            int presetIndex = i;
-            _presetButtons[i].Click += (_, _) => ApplyOutputPreset(presetIndex);
-        }
+        foreach (var (index, (btn, _)) in _presetButtons.Zip(YTDLPConfig.OutputPresets).Index())
+            btn.Click += (_, _) => ApplyOutputPreset(index);
         tb_OutputTemplate.TextChanged += OnOutputTemplateTextChanged;
 
         sw_PlayList.CheckedChanged += OnOptionChanged;
@@ -206,10 +203,10 @@ public partial class fmOptions : Form
     private void SyncOutputPresetFromTemplate(string template)
     {
         ReadOnlySpan<char> trimmed = template.AsSpan().Trim();
-        for (int i = 0; i < _presetButtons.Length && i < YTDLPConfig.OutputPresets.Count; i++)
+        foreach (var (btn, preset) in _presetButtons.Zip(YTDLPConfig.OutputPresets))
         {
-            bool active = trimmed.Equals(YTDLPConfig.OutputPresets[i].Template, StringComparison.Ordinal);
-            _presetButtons[i].ButtonStyle = active ? M3ButtonStyle.Filled : M3ButtonStyle.NeutralTonal;
+            bool active = trimmed.Equals(preset.Template, StringComparison.Ordinal);
+            btn.ButtonStyle = active ? M3ButtonStyle.Filled : M3ButtonStyle.NeutralTonal;
         }
     }
 

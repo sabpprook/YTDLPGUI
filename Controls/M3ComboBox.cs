@@ -395,11 +395,12 @@ public class M3ComboBox : M3AnimatedControl
         if (rect.Width <= 4f || rect.Height <= 4f) return;
 
         Color fill = Enabled
-            ? M3Palette.Blend(FillColor, Color.White, Math.Max(hover * 0.35f, open * 0.65f))
+            ? FillColor.Blend(Color.White, Math.Max(hover * 0.35f, open * 0.65f))
             : M3Palette.NeutralTonal;
 
-        Color restBorder = M3Palette.Blend(BorderColor, M3Palette.BorderHover, hover);
-        Color border = Enabled ? M3Palette.Blend(restBorder, ActiveBorderColor, open) : BorderColor;
+        Color border = Enabled
+            ? BorderColor.Blend(M3Palette.BorderHover, hover).Blend(ActiveBorderColor, open)
+            : BorderColor;
         float borderW = (1.0f + 0.35f * open) * s;
 
         using var path = M3Palette.CreateRoundedRect(rect, CornerRadius * s);
@@ -412,7 +413,7 @@ public class M3ComboBox : M3AnimatedControl
         {
             var clipState = g.Save();
             g.SetClip(path);
-            M3DrawHelper.DrawRipple(g, _rippleOrigin, _rippleProgress, MathF.Max(rect.Width, rect.Height) * 0.85f, ActiveBorderColor, maxAlpha: 34f);
+            g.DrawRipple(_rippleOrigin, _rippleProgress, MathF.Max(rect.Width, rect.Height) * 0.85f, ActiveBorderColor, maxAlpha: 34f);
             g.Restore(clipState);
         }
 
@@ -468,7 +469,7 @@ public class M3ComboBox : M3AnimatedControl
         float cx = rect.Right - 16f * s;
         float cy = rect.Top + rect.Height / 2f;
         Color chevronColor = Enabled
-            ? M3Palette.Blend(M3Palette.TextSecondary, ActiveBorderColor, open)
+            ? M3Palette.TextSecondary.Blend(ActiveBorderColor, open)
             : M3Palette.TextDisabled;
 
         var arrowState = g.Save();
@@ -848,7 +849,7 @@ public class M3ComboBox : M3AnimatedControl
             if (selRow >= 0 && selRow < _visibleCount)
             {
                 var selRect = new RectangleF(mx, _padY + selRow * _itemHeight + my, Width - mx * 2f, _itemHeight - my * 2f);
-                M3DrawHelper.FillAndStrokeRoundedRect(g, selRect, pillRadius, Color.FromArgb(140, M3Palette.PrimaryTonal));
+                g.FillAndStrokeRoundedRect(selRect, pillRadius, Color.FromArgb(140, M3Palette.PrimaryTonal));
             }
 
             if (_hoverAlpha > 0.01f && _visibleCount > 0)
@@ -856,7 +857,7 @@ public class M3ComboBox : M3AnimatedControl
                 float hoverY = _padY + _hoverPos * _itemHeight + my;
                 var hoverRect = new RectangleF(mx, hoverY, Width - mx * 2f, _itemHeight - my * 2f);
                 int alpha = Math.Clamp((int)(_hoverAlpha * 230f), 0, 255);
-                M3DrawHelper.FillAndStrokeRoundedRect(g, hoverRect, pillRadius, Color.FromArgb(alpha, M3Palette.PrimaryTonal));
+                g.FillAndStrokeRoundedRect(hoverRect, pillRadius, Color.FromArgb(alpha, M3Palette.PrimaryTonal));
             }
 
             float textPadX = 14f * s;

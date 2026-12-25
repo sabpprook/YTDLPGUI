@@ -221,8 +221,7 @@ public sealed class M3ToolTip : Component
         Form? parentForm = target.FindForm();
         if (parentForm is not null && !parentForm.IsDisposed && _trackedForm != parentForm)
         {
-            if (_trackedForm is not null)
-                _trackedForm.Deactivate -= OnParentFormDeactivate;
+            _trackedForm?.Deactivate -= OnParentFormDeactivate;
             _trackedForm = parentForm;
             _trackedForm.Deactivate += OnParentFormDeactivate;
         }
@@ -259,13 +258,10 @@ public sealed class M3ToolTip : Component
             _showTimer.Stop();
             _showTimer.Dispose();
 
-            if (_trackedForm is not null)
-            {
-                _trackedForm.Deactivate -= OnParentFormDeactivate;
-                _trackedForm = null;
-            }
+            _trackedForm?.Deactivate -= OnParentFormDeactivate;
+            _trackedForm = null;
 
-            foreach (Control ctrl in _entries.Keys.ToArray())
+            foreach (Control ctrl in _entries.Keys)
                 UnhookControl(ctrl);
             _entries.Clear();
 
@@ -379,10 +375,10 @@ public sealed class M3ToolTip : Component
             _entry = entry;
             _surfaceColor = surfaceColor;
             _surfaceEndColor = entry.AccentColor.HasValue
-                ? M3Palette.Blend(surfaceColor, entry.AccentColor.Value, 0.07f)
+                ? surfaceColor.Blend(entry.AccentColor.Value, 0.07f)
                 : surfaceEndColor;
             _borderColor = entry.AccentColor.HasValue
-                ? M3Palette.Blend(surfaceColor, entry.AccentColor.Value, 0.36f)
+                ? surfaceColor.Blend(entry.AccentColor.Value, 0.36f)
                 : borderColor;
             _accentColor = entry.AccentColor ?? accentColor;
             _textColor = textColor;

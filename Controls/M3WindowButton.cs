@@ -116,7 +116,7 @@ public class M3WindowButton : Control
             ? (!HoverIconColor.IsEmpty ? HoverIconColor : (Kind == M3WindowButtonKind.Close ? Color.White : IconColor))
             : IconColor;
 
-        M3DrawHelper.FillAndStrokeRoundedRect(g, rect, rect.Height / 2f, bg);
+        g.FillAndStrokeRoundedRect(rect, rect.Height / 2f, bg);
 
         float cx = rect.X + rect.Width / 2f;
         float cy = rect.Y + rect.Height / 2f;

@@ -273,17 +273,57 @@ internal static class Helper
         }
     }
 
-    /// <summary>清理外部工具輸出的無效欄位佔位字串（NA / N/A / None / Unknown...）。</summary>
-    public static ReadOnlySpan<char> CleanFieldSpan(ReadOnlySpan<char> value)
+    extension(ReadOnlySpan<char> value)
     {
-        ReadOnlySpan<char> trimmed = value.Trim();
-        if (trimmed.IsEmpty ||
-            trimmed is "NA" or "N/A" or "None" or "-" or "---" ||
-            trimmed.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase))
+        /// <summary>清理外部工具輸出的無效欄位佔位字串（NA / N/A / None / Unknown...）。</summary>
+        public ReadOnlySpan<char> CleanField()
         {
-            return default;
+            ReadOnlySpan<char> trimmed = value.Trim();
+            if (trimmed.IsEmpty ||
+                trimmed is "NA" or "N/A" or "None" or "-" or "---" ||
+                trimmed.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase))
+            {
+                return default;
+            }
+            return trimmed;
         }
-        return trimmed;
+
+        /// <summary>將含單位的大小字串（如 "12.5 MiB"、"~3.2kB"）零配置解析為位元組數。</summary>
+        public long ParseByteSize()
+        {
+            ReadOnlySpan<char> text = value.Trim();
+            if (text.StartsWith('~'))
+                text = text[1..].TrimStart();
+            if (text.IsEmpty)
+                return 0;
+
+            int numEnd = 0;
+            while (numEnd < text.Length && (char.IsAsciiDigit(text[numEnd]) || text[numEnd] == '.'))
+                numEnd++;
+
+            if (numEnd == 0 || !decimal.TryParse(text[..numEnd], NumberStyles.Number, CultureInfo.InvariantCulture, out decimal number))
+                return 0;
+
+            ReadOnlySpan<char> unit = text[numEnd..].Trim();
+            int unitEnd = 0;
+            while (unitEnd < unit.Length && char.IsAsciiLetter(unit[unitEnd]))
+                unitEnd++;
+            unit = unit[..unitEnd];
+
+            decimal multiplier;
+            if (unit.Equals("KiB", StringComparison.OrdinalIgnoreCase) || unit.Equals("KB", StringComparison.OrdinalIgnoreCase))
+                multiplier = 1024m;
+            else if (unit.Equals("MiB", StringComparison.OrdinalIgnoreCase) || unit.Equals("MB", StringComparison.OrdinalIgnoreCase))
+                multiplier = 1024m * 1024m;
+            else if (unit.Equals("GiB", StringComparison.OrdinalIgnoreCase) || unit.Equals("GB", StringComparison.OrdinalIgnoreCase))
+                multiplier = 1024m * 1024m * 1024m;
+            else if (unit.Equals("B", StringComparison.OrdinalIgnoreCase))
+                multiplier = 1m;
+            else
+                return 0;
+
+            return (long)(number * multiplier);
+        }
     }
 
     /// <summary>讀取已落盤檔案的實際磁碟大小並回報至進度顯示。</summary>
@@ -311,43 +351,6 @@ internal static class Helper
         {
             // 讀取最終檔案大小失敗不中斷主流程
         }
-    }
-
-    /// <summary>將含單位的大小字串（如 "12.5 MiB"、"~3.2kB"）零配置解析為位元組數。</summary>
-    public static long GetSize(ReadOnlySpan<char> text)
-    {
-        text = text.Trim();
-        if (text.StartsWith('~'))
-            text = text[1..].TrimStart();
-        if (text.IsEmpty)
-            return 0;
-
-        int numEnd = 0;
-        while (numEnd < text.Length && (char.IsAsciiDigit(text[numEnd]) || text[numEnd] == '.'))
-            numEnd++;
-
-        if (numEnd == 0 || !decimal.TryParse(text[..numEnd], NumberStyles.Number, CultureInfo.InvariantCulture, out decimal value))
-            return 0;
-
-        ReadOnlySpan<char> unit = text[numEnd..].Trim();
-        int unitEnd = 0;
-        while (unitEnd < unit.Length && char.IsAsciiLetter(unit[unitEnd]))
-            unitEnd++;
-        unit = unit[..unitEnd];
-
-        decimal multiplier;
-        if (unit.Equals("KiB", StringComparison.OrdinalIgnoreCase) || unit.Equals("KB", StringComparison.OrdinalIgnoreCase))
-            multiplier = 1024m;
-        else if (unit.Equals("MiB", StringComparison.OrdinalIgnoreCase) || unit.Equals("MB", StringComparison.OrdinalIgnoreCase))
-            multiplier = 1024m * 1024m;
-        else if (unit.Equals("GiB", StringComparison.OrdinalIgnoreCase) || unit.Equals("GB", StringComparison.OrdinalIgnoreCase))
-            multiplier = 1024m * 1024m * 1024m;
-        else if (unit.Equals("B", StringComparison.OrdinalIgnoreCase))
-            multiplier = 1m;
-        else
-            return 0;
-
-        return (long)(value * multiplier);
     }
 
     /// <summary>將位元組數格式化為 IEC 單位字串（B / KiB / MiB / GiB）。</summary>

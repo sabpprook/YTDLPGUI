@@ -54,13 +54,6 @@ public static partial class M3Style
     internal static void SetWindowAlpha(nint hWnd, byte alpha) =>
         SetLayeredWindowAttributes(hWnd, 0, alpha, LWA_ALPHA);
 
-    /// <summary>套用 Windows 11 原生圓角視窗與陰影。</summary>
-    public static void ApplyRoundedWindow(Form form)
-    {
-        if (form is null || !form.IsHandleCreated) return;
-        ApplyRoundedWindow(form.Handle);
-    }
-
     internal static void ApplyRoundedWindow(nint hWnd)
     {
         if (hWnd == 0) return;
@@ -75,44 +68,6 @@ public static partial class M3Style
         }
     }
 
-    /// <summary>為指定的控制項啟用滑鼠左鍵拖曳移動視窗。</summary>
-    public static void EnableWindowDrag(Form form, params ReadOnlySpan<Control> controls)
-    {
-        foreach (Control ctrl in controls)
-        {
-            ctrl.MouseDown += (_, e) =>
-            {
-                if (e.Button == MouseButtons.Left)
-                {
-                    ReleaseCapture();
-                    SendMessage(form.Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0);
-                }
-            };
-        }
-    }
-
-    /// <summary>為無框視窗統一掛載 Windows 11 圓角、High DPI 自適應與可選標題列底部分隔線。</summary>
-    public static void ApplyFramelessChrome(Form form, Control? headerPanel = null, bool fitOnShown = false)
-    {
-        ArgumentNullException.ThrowIfNull(form);
-
-        if (form.IsHandleCreated)
-            ApplyRoundedWindow(form);
-        form.HandleCreated += (_, _) => ApplyRoundedWindow(form);
-
-        if (fitOnShown)
-            form.Shown += (_, _) => FitToWorkingArea(form);
-
-        form.DpiChanged += (_, _) =>
-        {
-            FitToWorkingArea(form);
-            form.Invalidate(true);
-        };
-
-        if (headerPanel is not null)
-            headerPanel.Paint += (_, e) => DrawBottomDivider(e.Graphics, headerPanel);
-    }
-
     /// <summary>繪製標題列底部的 M3 細分隔線。</summary>
     public static void DrawBottomDivider(Graphics g, Control control)
     {
@@ -122,50 +77,97 @@ public static partial class M3Style
         g.DrawLine(pen, 0, y, control.Width, y);
     }
 
-    /// <summary>確保視窗尺寸不超出目前螢幕的工作區（含工作列安全邊界），並可選置中。</summary>
-    public static void FitToWorkingArea(Form form, bool recenter = false)
+    extension(Form form)
     {
-        if (form is null || form.IsDisposed) return;
-
-        Rectangle area = Screen.FromControl(form).WorkingArea;
-        int margin = form.ScalePx(16);
-        int maxW = Math.Max(320, area.Width - margin);
-        int maxH = Math.Max(240, area.Height - margin);
-
-        if (form.MinimumSize.Width > maxW || form.MinimumSize.Height > maxH)
+        /// <summary>套用 Windows 11 原生圓角視窗與陰影。</summary>
+        public void ApplyRoundedWindow()
         {
-            form.MinimumSize = new Size(
-                Math.Min(form.MinimumSize.Width, maxW),
-                Math.Min(form.MinimumSize.Height, maxH));
+            if (form is null || !form.IsHandleCreated) return;
+            ApplyRoundedWindow(form.Handle);
         }
 
-        if (form.Width > maxW || form.Height > maxH)
+        /// <summary>為指定的控制項啟用滑鼠左鍵拖曳移動視窗。</summary>
+        public void EnableWindowDrag(params ReadOnlySpan<Control> controls)
         {
-            form.Size = new Size(Math.Min(form.Width, maxW), Math.Min(form.Height, maxH));
+            foreach (Control ctrl in controls)
+            {
+                ctrl.MouseDown += (_, e) =>
+                {
+                    if (e.Button == MouseButtons.Left)
+                    {
+                        ReleaseCapture();
+                        SendMessage(form.Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+                    }
+                };
+            }
         }
 
-        if (recenter)
+        /// <summary>為無框視窗統一掛載 Windows 11 圓角、High DPI 自適應與可選標題列底部分隔線。</summary>
+        public void ApplyFramelessChrome(Control? headerPanel = null, bool fitOnShown = false)
         {
-            form.Location = new Point(
-                area.Left + (area.Width - form.Width) / 2,
-                area.Top + (area.Height - form.Height) / 2);
+            ArgumentNullException.ThrowIfNull(form);
+
+            if (form.IsHandleCreated)
+                form.ApplyRoundedWindow();
+            form.HandleCreated += (_, _) => form.ApplyRoundedWindow();
+
+            if (fitOnShown)
+                form.Shown += (_, _) => form.FitToWorkingArea();
+
+            form.DpiChanged += (_, _) =>
+            {
+                form.FitToWorkingArea();
+                form.Invalidate(true);
+            };
+
+            headerPanel?.Paint += (_, e) => DrawBottomDivider(e.Graphics, headerPanel);
         }
-        else
+
+        /// <summary>確保視窗尺寸不超出目前螢幕的工作區（含工作列安全邊界），並可選置中。</summary>
+        public void FitToWorkingArea(bool recenter = false)
         {
-            ClampToWorkingArea(form);
+            if (form is null || form.IsDisposed) return;
+
+            Rectangle area = Screen.FromControl(form).WorkingArea;
+            int margin = form.ScalePx(16);
+            int maxW = Math.Max(320, area.Width - margin);
+            int maxH = Math.Max(240, area.Height - margin);
+
+            if (form.MinimumSize.Width > maxW || form.MinimumSize.Height > maxH)
+            {
+                form.MinimumSize = new Size(
+                    Math.Min(form.MinimumSize.Width, maxW),
+                    Math.Min(form.MinimumSize.Height, maxH));
+            }
+
+            if (form.Width > maxW || form.Height > maxH)
+            {
+                form.Size = new Size(Math.Min(form.Width, maxW), Math.Min(form.Height, maxH));
+            }
+
+            if (recenter)
+            {
+                form.Location = new Point(
+                    area.Left + (area.Width - form.Width) / 2,
+                    area.Top + (area.Height - form.Height) / 2);
+            }
+            else
+            {
+                form.ClampToWorkingArea();
+            }
         }
-    }
 
-    /// <summary>將視窗位置夾緊於所屬螢幕的工作區內，避免高 DPI 或靠邊時超出可視範圍。</summary>
-    public static void ClampToWorkingArea(Form form)
-    {
-        if (form is null || form.IsDisposed) return;
+        /// <summary>將視窗位置夾緊於所屬螢幕的工作區內，避免高 DPI 或靠邊時超出可視範圍。</summary>
+        public void ClampToWorkingArea()
+        {
+            if (form is null || form.IsDisposed) return;
 
-        Rectangle area = Screen.FromControl(form).WorkingArea;
-        int x = Math.Clamp(form.Left, area.Left, Math.Max(area.Left, area.Right - form.Width));
-        int y = Math.Clamp(form.Top, area.Top, Math.Max(area.Top, area.Bottom - form.Height));
-        if (x != form.Left || y != form.Top)
-            form.Location = new Point(x, y);
+            Rectangle area = Screen.FromControl(form).WorkingArea;
+            int x = Math.Clamp(form.Left, area.Left, Math.Max(area.Left, area.Right - form.Width));
+            int y = Math.Clamp(form.Top, area.Top, Math.Max(area.Top, area.Bottom - form.Height));
+            if (x != form.Left || y != form.Top)
+                form.Location = new Point(x, y);
+        }
     }
 
     extension(Control control)

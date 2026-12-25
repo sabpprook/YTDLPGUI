@@ -24,8 +24,8 @@ public partial class fmUpdate : Form
     public fmUpdate(bool? appUpdateAvailable)
     {
         InitializeComponent();
-        M3Style.ApplyFramelessChrome(this, fitOnShown: true);
-        M3Style.EnableWindowDrag(this, headerPanel, headerGrid, iconBadge, lblTitle);
+        this.ApplyFramelessChrome(fitOnShown: true);
+        this.EnableWindowDrag(headerPanel, headerGrid, iconBadge, lblTitle);
 
         _toolTip.SetToolTip("從 GitHub Releases 下載最新主程式，\n驗證 SHA-256 完整性後自動重啟", "更新主程式", lblUpdateApp, sw_UpdateApp);
         _toolTip.SetToolTip("移除舊版 yt-dlp、FFmpeg、Deno，\n重啟後自動下載最新版本", "更新核心執行檔", lblUpdateCore, sw_UpdateCore);
@@ -61,7 +61,7 @@ public partial class fmUpdate : Form
             var remoteTask = FetchRemoteSha256Async(cancellationToken);
             var localTask = Helper.ComputeFileSha256Async(exePath, cancellationToken);
 
-            await Task.WhenAll((Task)remoteTask, localTask).ConfigureAwait(false);
+            await Task.WhenAll((ReadOnlySpan<Task>)[remoteTask, localTask]).ConfigureAwait(false);
 
             string? remoteHash = remoteTask.Result;
             if (string.IsNullOrEmpty(remoteHash))

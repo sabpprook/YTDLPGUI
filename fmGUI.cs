@@ -42,10 +42,10 @@ public partial class fmGUI : Form
         }
 
         // 無框視窗樣式、按鈕與標題列拖曳
-        M3Style.ApplyFramelessChrome(this);
+        this.ApplyFramelessChrome();
         btn_Minimize.Click += (_, _) => WindowState = FormWindowState.Minimized;
         btn_Close.Click += (_, _) => Close();
-        M3Style.EnableWindowDrag(this, headerPanel, headerLayout, brandRow, iconBadge, iconBadgePic, labelAppTitle);
+        this.EnableWindowDrag(headerPanel, headerLayout, brandRow, iconBadge, iconBadgePic, labelAppTitle);
 
         // 分頁切換（OPTION 改以模態視窗開啟 yt-dlp.gui.conf 設定頁）
         tabSelector.SelectedIndexChanged += (_, _) =>
@@ -139,7 +139,7 @@ public partial class fmGUI : Form
 
     private void fmGUI_Load(object? sender, EventArgs e)
     {
-        M3Style.FitToWorkingArea(this, recenter: true);
+        this.FitToWorkingArea(recenter: true);
 
         // 確認必要核心執行檔皆已到位
         if (!fmBinary.IsAllBinariesPresent())
@@ -471,8 +471,9 @@ public partial class fmGUI : Form
         if (hasUpdate != true)
             return;
 
-        this.RunOnUiThread(() =>
+        await InvokeAsync(() =>
         {
+            if (IsDisposed) return;
             btn_TopUpdate.Text = "有新版本";
             btn_TopUpdate.HighlightPulse = true;
             _toolTip.SetToolTip(
@@ -480,7 +481,7 @@ public partial class fmGUI : Form
                 "點擊下載並更新到最新版本",
                 "有新版本可用",
                 btn_TopUpdate.PulseDotColor);
-        });
+        }, ct);
     }
 
     /// <summary>非同步下載並顯示預覽縮圖，透過版本號防止播放清單快速換曲時舊縮圖覆蓋新縮圖。</summary>
@@ -510,24 +511,27 @@ public partial class fmGUI : Form
 
                 using var ms = new MemoryStream(bytes);
                 using var tempImg = Image.FromStream(ms);
+                bool transferred = false;
                 var bmp = new Bitmap(tempImg);
-
-                if (ct.IsCancellationRequested || IsDisposed || generation != Volatile.Read(ref _thumbnailGeneration))
+                try
                 {
-                    bmp.Dispose();
+                    if (ct.IsCancellationRequested || IsDisposed || generation != Volatile.Read(ref _thumbnailGeneration))
+                        return;
+
+                    await InvokeAsync(() =>
+                    {
+                        if (IsDisposed || generation != Volatile.Read(ref _thumbnailGeneration))
+                            return;
+                        SetThumbnailImage(bmp);
+                        transferred = true;
+                    }, ct).ConfigureAwait(false);
                     return;
                 }
-
-                this.RunOnUiThread(() =>
+                finally
                 {
-                    if (generation != Volatile.Read(ref _thumbnailGeneration))
-                    {
+                    if (!transferred)
                         bmp.Dispose();
-                        return;
-                    }
-                    SetThumbnailImage(bmp);
-                });
-                return;
+                }
             }
             catch
             {
