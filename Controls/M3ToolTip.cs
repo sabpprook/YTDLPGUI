@@ -483,20 +483,20 @@ public sealed class M3ToolTip : Component
             if (isRich)
             {
                 float dotExtra = entry.AccentColor.HasValue ? 14f * s : 0f;
-                SizeF titleSize = g.MeasureString(entry.Title, M3Palette.Font105Bold, new SizeF(Math.Max(48f, maxTextW - dotExtra), 200f * s), sf);
+                SizeF titleSize = g.MeasureString(entry.Title, M3Fonts.GetUi(10.5F, FontStyle.Bold), new SizeF(Math.Max(48f, maxTextW - dotExtra), 200f * s), sf);
                 contentW = Math.Max(contentW, titleSize.Width + dotExtra);
                 contentH += titleSize.Height;
 
                 if (!string.IsNullOrEmpty(entry.Caption))
                 {
-                    SizeF bodySize = g.MeasureString(entry.Caption, M3Palette.Font95Regular, new SizeF(maxTextW, 400f * s), sf);
+                    SizeF bodySize = g.MeasureString(entry.Caption, M3Fonts.GetUi(9.5F), new SizeF(maxTextW, 400f * s), sf);
                     contentW = Math.Max(contentW, bodySize.Width);
                     contentH += 5f * s + bodySize.Height;
                 }
             }
             else
             {
-                SizeF textSize = g.MeasureString(entry.Caption, M3Palette.Font95Regular, new SizeF(maxTextW, 400f * s), sf);
+                SizeF textSize = g.MeasureString(entry.Caption, M3Fonts.GetUi(9.5F), new SizeF(maxTextW, 400f * s), sf);
                 contentW = textSize.Width;
                 contentH = textSize.Height;
             }
@@ -554,7 +554,8 @@ public sealed class M3ToolTip : Component
             if (isRich)
             {
                 float titleX = textLeft;
-                SizeF titleSize = g.MeasureString(_entry.Title, M3Palette.Font105Bold, new SizeF(availW, Height), sf);
+                Font titleFont = M3Fonts.GetUi(10.5F, FontStyle.Bold);
+                SizeF titleSize = g.MeasureString(_entry.Title, titleFont, new SizeF(availW, Height), sf);
 
                 if (_entry.AccentColor.HasValue)
                 {
@@ -594,20 +595,20 @@ public sealed class M3ToolTip : Component
 
                 using (var titleBrush = new SolidBrush(_textColor))
                 {
-                    g.DrawString(_entry.Title, M3Palette.Font105Bold, titleBrush, new RectangleF(titleX, padY, Math.Max(1f, Width - titleX - padRight), titleSize.Height + 2f), sf);
+                    g.DrawString(_entry.Title, titleFont, titleBrush, new RectangleF(titleX, padY, Math.Max(1f, Width - titleX - padRight), titleSize.Height + 2f), sf);
                 }
 
                 if (!string.IsNullOrEmpty(_entry.Caption))
                 {
                     float bodyY = padY + titleSize.Height + 5f * s;
                     using var bodyBrush = new SolidBrush(_subTextColor);
-                    g.DrawString(_entry.Caption, M3Palette.Font95Regular, bodyBrush, new RectangleF(textLeft, bodyY, availW, Math.Max(1f, Height - bodyY - padY + 2f)), sf);
+                    g.DrawString(_entry.Caption, M3Fonts.GetUi(9.5F), bodyBrush, new RectangleF(textLeft, bodyY, availW, Math.Max(1f, Height - bodyY - padY + 2f)), sf);
                 }
             }
             else
             {
                 using var bodyBrush = new SolidBrush(_textColor);
-                g.DrawString(_entry.Caption, M3Palette.Font95Regular, bodyBrush, new RectangleF(textLeft, 0f, availW, Height), M3Palette.GetWordWrapFormat(StringAlignment.Center));
+                g.DrawString(_entry.Caption, M3Fonts.GetUi(9.5F), bodyBrush, new RectangleF(textLeft, 0f, availW, Height), M3Palette.GetWordWrapFormat(StringAlignment.Center));
             }
         }
     }

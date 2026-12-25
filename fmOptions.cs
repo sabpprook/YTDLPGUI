@@ -30,6 +30,10 @@ public partial class fmOptions : Form
 
         BindAutoSave();
         SetupTooltips();
+
+        // 模版／語法輸入框與英數規格下拉選單套用系統解析之等寬字型
+        M3Fonts.ApplyMono(9.5F, FontStyle.Regular, tb_OutputTemplate, tb_PlaylistItems, tb_SubLangs);
+        M3Fonts.EnableMonoCombo(combo_LimitRate, combo_Fragments, combo_SubFormat);
     }
 
     // ─── 生命週期 ────────────────────────────────────────────
@@ -175,7 +179,7 @@ public partial class fmOptions : Form
             sw_Cookies.Checked = cfg.UseCookies;
             sw_YtMusicHq.Checked = cfg.YtMusicHighQuality;
             SelectComboValue(combo_LimitRate, cfg.LimitRate, defaultIndex: 0);
-            SelectComboValue(combo_Fragments, cfg.ConcurrentFragments, defaultIndex: 1);
+            SelectComboValue(combo_Fragments, cfg.ConcurrentFragments, defaultIndex: 2);
             tb_OutputTemplate.Text = cfg.OutputTemplate;
             SyncOutputPresetFromTemplate(cfg.OutputTemplate);
 

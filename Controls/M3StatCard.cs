@@ -153,6 +153,14 @@ public class M3StatCard : M3AnimatedControl
     private bool ShouldSerializeValueColor() => ValueColor != M3Palette.TextPrimary;
     private void ResetValueColor() => ValueColor = M3Palette.TextPrimary;
 
+    [Category("M3 Expressive"), Description("純英數數值文字是否以等寬字型（Monospace）繪製以防數字跳動。"), DefaultValue(true)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public bool UseMonoValueFont
+    {
+        get;
+        set { if (field == value) return; field = value; Invalidate(); }
+    } = true;
+
     public M3StatCard() : base(supportsTransparent: false, timerIntervalMs: 16)
     {
         BackColor = M3Palette.Card;
@@ -279,8 +287,9 @@ public class M3StatCard : M3AnimatedControl
         float padX = 12f * s;
         float padY = 5f * s;
         float halfH = Math.Max(1f, (Height - padY * 2) / 2f);
-        g.DrawString(Caption, M3Palette.Font8Bold, captionBrush, new RectangleF(padX, padY, Width - padX * 2, halfH), sf);
-        g.DrawString(ValueText, M3Palette.Font105Bold, valueBrush, new RectangleF(padX, padY + halfH, Width - padX * 2, halfH), sf);
+        g.DrawString(Caption, M3Fonts.GetUi(8F, FontStyle.Bold), captionBrush, new RectangleF(padX, padY, Width - padX * 2, halfH), sf);
+        Font valueFont = M3Fonts.GetForText(ValueText, 10.5F, FontStyle.Bold, preferMono: UseMonoValueFont);
+        g.DrawString(ValueText, valueFont, valueBrush, new RectangleF(padX, padY + halfH, Width - padX * 2, halfH), sf);
 
         if (transformState is not null)
             g.Restore(transformState);

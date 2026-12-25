@@ -696,7 +696,8 @@ namespace YTDLPGUI
     "720P",
     "1080P",
     "1440P",
-    "2160P"
+    "2160P",
+    "4320P"
     };
             combo_MaxRes.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
             combo_MaxRes.Location = new Point(146, 5);

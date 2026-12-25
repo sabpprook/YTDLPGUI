@@ -120,6 +120,11 @@ public partial class fmGUI : Form
             }
         };
 
+        // 網址／路徑與純英數規格選項套用系統解析之等寬字型（含中文項自動退回 UI 字型）
+        M3Fonts.ApplyMono(10F, FontStyle.Regular, tabSelector);
+        M3Fonts.ApplyMono(9.5F, FontStyle.Regular, tb_URL, tb_DownloadPath);
+        M3Fonts.EnableMonoCombo(combo_MaxRes, combo_VCodec, combo_ACodec, combo_ConvertCodec, combo_ConvertBitrate);
+
         // 僅為專業選項與需補充說明的控制項設定 M3ToolTip（同步綁定左側標籤與右側控制項）
         _toolTip.SetToolTip("AVC：相容性最高\nVP9：支援 4K／HDR\nAV1：體積最小，需硬體解碼", "Video 編碼", label4, combo_VCodec);
         _toolTip.SetToolTip("mp4a (AAC)：相容性最高\nopus：壓縮效率佳（多配 MKV）", "Audio 編碼", label9, combo_ACodec);

@@ -164,12 +164,20 @@ public class M3ComboBox : M3AnimatedControl
     private bool ShouldSerializeActiveBorderColor() => ActiveBorderColor != M3Palette.Primary;
     private void ResetActiveBorderColor() => ActiveBorderColor = M3Palette.Primary;
 
+    [Category("M3 Expressive"), Description("純英數項目是否以等寬字型（Monospace）繪製（含中文項目會自動退回 UI 字型）。"), DefaultValue(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public bool UseMonoFont
+    {
+        get;
+        set { if (field == value) return; field = value; Invalidate(); }
+    }
+
     protected override Size DefaultSize => new(280, 40);
     protected override Size DefaultMinimumSize => new(100, 36);
 
     public M3ComboBox() : base(supportsTransparent: true, timerIntervalMs: 15)
     {
-        Font = M3Palette.Font95Bold;
+        Font = M3Fonts.GetUi(9.5F, FontStyle.Bold);
         Cursor = Cursors.Hand;
     }
 
@@ -255,8 +263,8 @@ public class M3ComboBox : M3AnimatedControl
 
     private (Font Regular, Font Bold) GetMenuFonts()
     {
-        if (ReferenceEquals(Font, M3Palette.Font95Bold))
-            return (M3Palette.Font95Regular, M3Palette.Font95Bold);
+        if (ReferenceEquals(Font, M3Fonts.GetUi(Font.Size, FontStyle.Bold)))
+            return (M3Fonts.GetUi(Font.Size, FontStyle.Regular), Font);
 
         _menuRegularFont ??= new Font(Font.FontFamily, Font.Size, FontStyle.Regular, Font.Unit);
         _menuBoldFont ??= new Font(Font.FontFamily, Font.Size, FontStyle.Bold, Font.Unit);
@@ -374,6 +382,7 @@ public class M3ComboBox : M3AnimatedControl
             SelectedIndex,
             regularFont,
             boldFont,
+            UseMonoFont,
             ActiveBorderColor,
             TextColor,
             this.ScalePx(DropDownItemHeight),
@@ -451,21 +460,24 @@ public class M3ComboBox : M3AnimatedControl
 
             if (oldAlpha > 0)
             {
+                Font oldFont = UseMonoFont ? M3Fonts.GetForText(_prevText, Font.Size, Font.Style, preferMono: true) : Font;
                 using var oldBrush = new SolidBrush(Color.FromArgb(oldAlpha, fg));
-                g.DrawString(_prevText, Font, oldBrush, oldRect, sf);
+                g.DrawString(_prevText, oldFont, oldBrush, oldRect, sf);
             }
             if (newAlpha > 0)
             {
+                Font newFont = UseMonoFont ? M3Fonts.GetForText(displayText, Font.Size, Font.Style, preferMono: true) : Font;
                 using var newBrush = new SolidBrush(Color.FromArgb(newAlpha, fg));
-                g.DrawString(displayText, Font, newBrush, newRect, sf);
+                g.DrawString(displayText, newFont, newBrush, newRect, sf);
             }
 
             g.Restore(textClip);
         }
         else
         {
+            Font displayFont = UseMonoFont ? M3Fonts.GetForText(displayText, Font.Size, Font.Style, preferMono: true) : Font;
             using var textBrush = new SolidBrush(fg);
-            g.DrawString(displayText, Font, textBrush, textArea, sf);
+            g.DrawString(displayText, displayFont, textBrush, textArea, sf);
         }
 
         // 右側 180° 平滑旋轉箭頭
@@ -518,6 +530,7 @@ public class M3ComboBox : M3AnimatedControl
         private int _scrollOffset;
         private Font _regularFont = SystemFonts.DefaultFont;
         private Font _boldFont = SystemFonts.DefaultFont;
+        private bool _useMonoFont;
         private Color _accentColor = M3Palette.Primary;
         private Color _textColor = M3Palette.TextPrimary;
         private int _itemHeight = 38;
@@ -556,6 +569,7 @@ public class M3ComboBox : M3AnimatedControl
             int selectedIndex,
             Font regularFont,
             Font boldFont,
+            bool useMonoFont,
             Color accentColor,
             Color textColor,
             int itemHeight,
@@ -577,6 +591,7 @@ public class M3ComboBox : M3AnimatedControl
             _hoverInitialized = selectedIndex >= 0;
             _regularFont = regularFont;
             _boldFont = boldFont;
+            _useMonoFont = useMonoFont;
             _accentColor = accentColor;
             _textColor = textColor;
             _itemHeight = itemHeight;
@@ -872,7 +887,9 @@ public class M3ComboBox : M3AnimatedControl
                 var itemRect = new RectangleF(textPadX, _padY + row * _itemHeight, Math.Max(0f, Width - textPadX * 2f), _itemHeight);
                 bool isSelected = i == _selectedIndex;
                 Color textColor = isSelected ? _accentColor : _textColor;
-                Font font = isSelected ? _boldFont : _regularFont;
+                Font font = _useMonoFont
+                    ? M3Fonts.GetForText(_items[i], _regularFont.Size, isSelected ? FontStyle.Bold : FontStyle.Regular, preferMono: true)
+                    : (isSelected ? _boldFont : _regularFont);
                 using var textBrush = new SolidBrush(textColor);
                 g.DrawString(_items[i], font, textBrush, itemRect, sf);
             }

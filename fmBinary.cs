@@ -24,6 +24,7 @@ public partial class fmBinary : Form
         InitializeComponent();
         this.ApplyFramelessChrome();
         this.EnableWindowDrag(panelTitle, titleLayout, label4);
+        M3Fonts.ApplyMono(9.5F, FontStyle.Regular, lblPct1, lblPct2, lblPct3);
     }
 
     /// <summary>檢查所有必要核心執行檔是否皆已存在於程式目錄。</summary>

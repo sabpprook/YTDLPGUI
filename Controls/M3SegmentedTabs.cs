@@ -132,7 +132,7 @@ public class M3SegmentedTabs : M3AnimatedControl
 
     public M3SegmentedTabs() : base(supportsTransparent: true, timerIntervalMs: 15)
     {
-        Font = new Font("Cascadia Mono SemiBold", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
+        Font = M3Fonts.GetMono(9.5F, FontStyle.Regular);
         Cursor = Cursors.Hand;
     }
 

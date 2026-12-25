@@ -401,9 +401,9 @@ namespace YTDLPGUI
             combo_Fragments.ComboItems = new string[]
     {
     "1",
+    "2",
     "3",
-    "5",
-    "8"
+    "5"
     };
             combo_Fragments.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
             combo_Fragments.Location = new Point(335, 183);

@@ -137,7 +137,7 @@ public static class M3MessageBox
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
-            Font = M3Palette.Font115Bold;
+            Font = M3Fonts.GetUi(11.5F, FontStyle.Bold);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -298,7 +298,7 @@ public static class M3MessageBox
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = M3Palette.Border;
             ControlBox = false;
-            Font = M3Palette.Font95Regular;
+            Font = M3Fonts.GetUi(9.5F);
             FormBorderStyle = FormBorderStyle.None;
             KeyPreview = true;
             Opacity = 0.0;
@@ -361,7 +361,7 @@ public static class M3MessageBox
                 Anchor = AnchorStyles.Left | AnchorStyles.Right,
                 AutoEllipsis = true,
                 BackColor = Color.Transparent,
-                Font = M3Palette.Font115Bold,
+                Font = M3Fonts.GetUi(11.5F, FontStyle.Bold),
                 ForeColor = M3Palette.TextPrimary,
                 Margin = new Padding(hasIcon ? 2 : 0, 0, 8, 0),
                 Text = string.IsNullOrWhiteSpace(caption) ? "提示" : caption,
@@ -396,7 +396,7 @@ public static class M3MessageBox
                 BackColor = M3Palette.Card,
                 BorderStyle = BorderStyle.None,
                 Dock = DockStyle.Fill,
-                Font = M3Palette.Font975Regular,
+                Font = M3Fonts.GetUi(9.75F),
                 ForeColor = M3Palette.TextPrimary,
                 Multiline = true,
                 ReadOnly = true,
@@ -425,7 +425,7 @@ public static class M3MessageBox
             {
                 Anchor = AnchorStyles.Left,
                 ButtonStyle = M3ButtonStyle.NeutralTonal,
-                Font = M3Palette.Font875Bold,
+                Font = M3Fonts.GetUi(8.75F, FontStyle.Bold),
                 Margin = Padding.Empty,
                 Size = new Size(88, 36),
                 Text = "複製訊息",
@@ -523,7 +523,7 @@ public static class M3MessageBox
                 var btn = new M3Button
                 {
                     ButtonStyle = style,
-                    Font = M3Palette.Font95Bold,
+                    Font = M3Fonts.GetUi(9.5F, FontStyle.Bold),
                     Margin = new Padding(i == specs.Length - 1 ? 0 : 8, 0, 0, 0),
                     Size = new Size(92, 38),
                     Text = label

@@ -1,4 +1,4 @@
-﻿using YTDLPGUI.Controls;
+using YTDLPGUI.Controls;
 
 namespace YTDLPGUI;
 
@@ -19,6 +19,7 @@ internal static class Program
         };
 
         ApplicationConfiguration.Initialize();
+        M3Fonts.InitializeForCurrentOS();
         Application.Run(new fmGUI());
     }
 

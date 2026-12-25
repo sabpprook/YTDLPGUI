@@ -67,7 +67,7 @@ public class M3OptionCard : M3Card
         float padY = 8f * s;
         float availW = Width - padX * 2 - (ShowCheckBadge ? 22f * s : 0f);
         float innerH = Math.Max(1f, Height - padY * 2);
-        g.DrawString(Title, M3Palette.Font105Bold, titleBrush, new RectangleF(padX, padY, availW, innerH * 0.55f), sf);
-        g.DrawString(Subtitle, M3Palette.Font85Regular, subBrush, new RectangleF(padX, padY + innerH * 0.52f, Width - padX * 2, innerH * 0.48f), sf);
+        g.DrawString(Title, M3Fonts.GetUi(10.5F, FontStyle.Bold), titleBrush, new RectangleF(padX, padY, availW, innerH * 0.55f), sf);
+        g.DrawString(Subtitle, M3Fonts.GetUi(8.5F), subBrush, new RectangleF(padX, padY + innerH * 0.52f, Width - padX * 2, innerH * 0.48f), sf);
     }
 }

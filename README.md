@@ -15,7 +15,7 @@
   * 最佳影片 + 最佳音訊，MP4 封裝
 
 * Custom
-  * 自訂最大解析度 (480P ~ 2160P)
+  * 自訂最大解析度 (480P ~ 4320P)
   * Video 編碼 (AVC / VP9 / AV1)
   * Audio 編碼 (mp4a / opus)
   * MKV 格式封裝

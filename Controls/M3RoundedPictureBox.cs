@@ -108,7 +108,7 @@ public class M3RoundedPictureBox : PictureBox
         else if (!string.IsNullOrEmpty(PlaceholderText))
         {
             using var brush = new SolidBrush(PlaceholderTextColor);
-            g.DrawString(PlaceholderText, M3Palette.Font95Regular, brush, rect, M3Palette.GetTypographicFormat(StringAlignment.Center));
+            g.DrawString(PlaceholderText, M3Fonts.GetUi(9.5F), brush, rect, M3Palette.GetTypographicFormat(StringAlignment.Center));
         }
 
         g.Restore(clipState);

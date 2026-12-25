@@ -62,7 +62,7 @@ public class M3IconBadge : Control
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
-        Font = M3Palette.Font11Bold;
+        Font = M3Fonts.GetUi(11F, FontStyle.Bold);
     }
 
     public override Size GetPreferredSize(Size proposedSize)
