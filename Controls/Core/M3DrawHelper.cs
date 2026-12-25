@@ -73,6 +73,28 @@ internal static class M3DrawHelper
             g.Restore(clipState);
     }
 
+    /// <summary>繪製點擊擴散圓形漣漪效果。</summary>
+    public static void DrawRipple(
+        Graphics g,
+        PointF origin,
+        float progress,
+        float maxRadius,
+        Color color,
+        float maxAlpha)
+    {
+        if (progress is < 0f or >= 1f || maxRadius <= 0.5f || maxAlpha <= 0f)
+            return;
+
+        float easeR = 1f - MathF.Pow(1f - progress, 2.2f);
+        float r = maxRadius * easeR;
+        int alpha = Math.Clamp((int)(MathF.Pow(1f - progress, 1.8f) * maxAlpha), 0, 255);
+        if (alpha <= 0 || r <= 0.5f)
+            return;
+
+        using var rippleBrush = new SolidBrush(Color.FromArgb(alpha, color));
+        g.FillEllipse(rippleBrush, origin.X - r, origin.Y - r, r * 2f, r * 2f);
+    }
+
     /// <summary>將單色圖示依目標顏色重新染色繪製。</summary>
     public static void DrawTintedIcon(Graphics g, Image icon, Rectangle dest, Color tint)
     {

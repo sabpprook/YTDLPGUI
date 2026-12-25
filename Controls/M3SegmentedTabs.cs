@@ -338,17 +338,7 @@ public class M3SegmentedTabs : M3AnimatedControl
 
         // 軌道層淡紅點擊漣漪
         if (_rippleActive && !DesignMode)
-        {
-            float easeR = 1f - MathF.Pow(1f - _rippleProgress, 2.2f);
-            float maxRadius = MathF.Max(segWidth * 0.95f, outer.Height * 1.4f);
-            float r = maxRadius * easeR;
-            int trackRippleAlpha = Math.Clamp((int)(MathF.Pow(1f - _rippleProgress, 1.8f) * 42f), 0, 255);
-            if (trackRippleAlpha > 0 && r > 0.5f)
-            {
-                using var rippleBrush = new SolidBrush(Color.FromArgb(trackRippleAlpha, IndicatorColor));
-                g.FillEllipse(rippleBrush, _rippleOrigin.X - r, _rippleOrigin.Y - r, r * 2f, r * 2f);
-            }
-        }
+            M3DrawHelper.DrawRipple(g, _rippleOrigin, _rippleProgress, MathF.Max(segWidth * 0.95f, outer.Height * 1.4f), IndicatorColor, maxAlpha: 42f);
 
         // Layer 1：滑塊外側文字
         var sf = M3Palette.GetTypographicFormat(StringAlignment.Center);
@@ -393,17 +383,7 @@ public class M3SegmentedTabs : M3AnimatedControl
             M3DrawHelper.DrawSheen(g, clipPath: null, pillRect, _sheenPos, widthRatio: 0.55f, centerAlpha: 72, angle: 25f);
 
         if (_rippleActive && animateNow)
-        {
-            float easeR = 1f - MathF.Pow(1f - _rippleProgress, 2.2f);
-            float maxRadius = MathF.Max(pillRect.Width * 0.95f, pillRect.Height * 1.5f);
-            float r = maxRadius * easeR;
-            int pillRippleAlpha = Math.Clamp((int)(MathF.Pow(1f - _rippleProgress, 1.8f) * 90f), 0, 255);
-            if (pillRippleAlpha > 0 && r > 0.5f)
-            {
-                using var rippleBrush = new SolidBrush(Color.FromArgb(pillRippleAlpha, Color.White));
-                g.FillEllipse(rippleBrush, _rippleOrigin.X - r, _rippleOrigin.Y - r, r * 2f, r * 2f);
-            }
-        }
+            M3DrawHelper.DrawRipple(g, _rippleOrigin, _rippleProgress, MathF.Max(pillRect.Width * 0.95f, pillRect.Height * 1.5f), Color.White, maxAlpha: 90f);
 
         using (var selectedBrush = new SolidBrush(SelectedTextColor))
         {

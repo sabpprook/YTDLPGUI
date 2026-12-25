@@ -101,6 +101,17 @@ public sealed class M3ToolTip : Component
     public void SetToolTip(Control control, string? caption) =>
         SetToolTip(control, caption, title: null, accentColor: null);
 
+    /// <summary>一次為多個關聯控制項（例如標籤與輸入控制項）套用相同的提示文字。</summary>
+    public void SetToolTip(string? caption, string? title, params ReadOnlySpan<Control> controls) =>
+        SetToolTip(caption, title, accentColor: null, controls);
+
+    /// <summary>一次為多個關聯控制項套用相同的提示文字與強調色。</summary>
+    public void SetToolTip(string? caption, string? title, Color? accentColor, params ReadOnlySpan<Control> controls)
+    {
+        foreach (Control control in controls)
+            SetToolTip(control, caption, title, accentColor);
+    }
+
     public void SetToolTip(Control control, string? caption, string? title, Color? accentColor = null)
     {
         ArgumentNullException.ThrowIfNull(control);
@@ -264,20 +275,10 @@ public sealed class M3ToolTip : Component
         base.Dispose(disposing);
     }
 
-    private sealed class M3ToolTipPopup : Control
+    private sealed class M3ToolTipPopup : M3NoActivatePopup
     {
-        private const int WS_POPUP = unchecked((int)0x80000000);
-        private const int WS_CLIPSIBLINGS = 0x04000000;
-        private const int WS_EX_NOACTIVATE = 0x08000000;
-        private const int WS_EX_TOOLWINDOW = 0x00000080;
-        private const int WS_EX_TOPMOST = 0x00000008;
-        private const int WS_EX_TRANSPARENT = 0x00000020;
-        private const int WS_EX_LAYERED = 0x00080000;
-        private const int WM_MOUSEACTIVATE = 0x0021;
-        private const int MA_NOACTIVATE = 3;
         private const byte TargetAlpha = 250;
 
-        private readonly System.Windows.Forms.Timer _animTimer;
         private Entry? _entry;
         private Color _surfaceColor = Color.White;
         private Color _surfaceEndColor = DefaultSurfaceEnd;
@@ -297,40 +298,17 @@ public sealed class M3ToolTip : Component
         private int _targetY;
         private int _lastAppliedY;
         private float _startOffsetY;
-        private long _lastAnimTick;
 
         public bool IsShown { get; private set; }
+        protected override bool ClickThrough => true;
+        protected override bool IsPopupActive => IsShown;
 
-        protected override CreateParams CreateParams
+        public M3ToolTipPopup() : base(timerIntervalMs: 16)
         {
-            get
-            {
-                CreateParams cp = base.CreateParams;
-                cp.Style = WS_POPUP | WS_CLIPSIBLINGS;
-                cp.ExStyle = WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_LAYERED;
-                cp.Parent = 0;
-                return cp;
-            }
         }
 
-        public M3ToolTipPopup()
+        protected override bool StepPopupAnimation(float dt)
         {
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
-            SetTopLevel(true);
-
-            _animTimer = new System.Windows.Forms.Timer { Interval = 16 };
-            _animTimer.Tick += OnAnimTick;
-        }
-
-        private void OnAnimTick(object? sender, EventArgs e)
-        {
-            if (IsDisposed || !IsShown || !IsHandleCreated)
-            {
-                _animTimer.Stop();
-                return;
-            }
-
-            float dt = M3Anim.StepDelta(ref _lastAnimTick);
             bool moving = _floatSpring.Step(1f, stiffness: 420f, damping: 25f, dt, posEpsilon: 0.002f, velEpsilon: 0.01f);
             bool barMoving = _barSpring.Step(1f, stiffness: 340f, damping: 22f, dt, posEpsilon: 0.002f, velEpsilon: 0.01f);
             bool fading = M3Anim.StepExp(ref _alphaF, TargetAlpha, speed: 26f, dt, epsilon: 1.5f);
@@ -365,7 +343,8 @@ public sealed class M3ToolTip : Component
             if (barMoving || haloMoving || _hasAccentPulse)
                 Invalidate();
 
-            if (!moving && !barMoving && !fading && !_hasAccentPulse)
+            bool keepRunning = moving || barMoving || fading || _hasAccentPulse;
+            if (!keepRunning)
             {
                 if (_lastAppliedY != _targetY)
                 {
@@ -377,24 +356,9 @@ public sealed class M3ToolTip : Component
                     _alpha = TargetAlpha;
                     M3Style.SetWindowAlpha(Handle, _alpha);
                 }
-                _animTimer.Stop();
             }
-        }
 
-        protected override void WndProc(ref Message m)
-        {
-            if (m.Msg == WM_MOUSEACTIVATE)
-            {
-                m.Result = new nint(MA_NOACTIVATE);
-                return;
-            }
-            base.WndProc(ref m);
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            M3Style.ApplyRoundedWindow(Handle);
+            return keepRunning;
         }
 
         public void ShowFor(
@@ -456,7 +420,6 @@ public sealed class M3ToolTip : Component
             _hasAccentPulse = enableAnimation && !string.IsNullOrEmpty(entry.Title) && entry.AccentColor.HasValue;
             _haloProgress = enableAnimation ? 0f : 1f;
             _pulsePhase = 0f;
-            _lastAnimTick = 0;
 
             if (enableAnimation)
             {
@@ -483,14 +446,14 @@ public sealed class M3ToolTip : Component
             Update();
 
             if (enableAnimation)
-                _animTimer.Start();
+                StartPopupAnimation();
             else
-                _animTimer.Stop();
+                StopPopupAnimation();
         }
 
         public void HidePopup()
         {
-            _animTimer.Stop();
+            StopPopupAnimation();
             IsShown = false;
             _alpha = 0;
             _alphaF = 0f;
@@ -661,16 +624,6 @@ public sealed class M3ToolTip : Component
                 sf.LineAlignment = StringAlignment.Center;
                 g.DrawString(_entry.Caption, M3Palette.Font95Regular, bodyBrush, new RectangleF(textLeft, 0f, availW, Height), sf);
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                _animTimer.Stop();
-                _animTimer.Dispose();
-            }
-            base.Dispose(disposing);
         }
     }
 }

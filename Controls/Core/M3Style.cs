@@ -91,6 +91,28 @@ public static partial class M3Style
         }
     }
 
+    /// <summary>為無框視窗統一掛載 Windows 11 圓角、High DPI 自適應與可選標題列底部分隔線。</summary>
+    public static void ApplyFramelessChrome(Form form, Control? headerPanel = null, bool fitOnShown = false)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+
+        if (form.IsHandleCreated)
+            ApplyRoundedWindow(form);
+        form.HandleCreated += (_, _) => ApplyRoundedWindow(form);
+
+        if (fitOnShown)
+            form.Shown += (_, _) => FitToWorkingArea(form);
+
+        form.DpiChanged += (_, _) =>
+        {
+            FitToWorkingArea(form);
+            form.Invalidate(true);
+        };
+
+        if (headerPanel is not null)
+            headerPanel.Paint += (_, e) => DrawBottomDivider(e.Graphics, headerPanel);
+    }
+
     /// <summary>繪製標題列底部的 M3 細分隔線。</summary>
     public static void DrawBottomDivider(Graphics g, Control control)
     {

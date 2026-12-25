@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
@@ -413,15 +412,7 @@ public class M3ComboBox : M3AnimatedControl
         {
             var clipState = g.Save();
             g.SetClip(path);
-            float easeR = 1f - MathF.Pow(1f - _rippleProgress, 2.2f);
-            float maxR = MathF.Max(rect.Width, rect.Height) * 0.85f;
-            float r = maxR * easeR;
-            int alpha = Math.Clamp((int)(MathF.Pow(1f - _rippleProgress, 1.8f) * 34f), 0, 255);
-            if (alpha > 0 && r > 0.5f)
-            {
-                using var rippleBrush = new SolidBrush(Color.FromArgb(alpha, ActiveBorderColor));
-                g.FillEllipse(rippleBrush, _rippleOrigin.X - r, _rippleOrigin.Y - r, r * 2f, r * 2f);
-            }
+            M3DrawHelper.DrawRipple(g, _rippleOrigin, _rippleProgress, MathF.Max(rect.Width, rect.Height) * 0.85f, ActiveBorderColor, maxAlpha: 34f);
             g.Restore(clipState);
         }
 
@@ -504,10 +495,8 @@ public class M3ComboBox : M3AnimatedControl
     /// 自繪非焦點 M3 下拉彈出選單：
     /// 採用 WS_POPUP + WS_EX_NOACTIVATE 避免搶奪主視窗／模態視窗焦點，並透過 IMessageFilter 處理外部點擊、滾輪與鍵盤操作。
     /// </summary>
-    private sealed class M3DropDownPopup : Control, IMessageFilter
+    private sealed class M3DropDownPopup : M3NoActivatePopup, IMessageFilter
     {
-        private const int WM_MOUSEACTIVATE = 0x0021;
-        private const int MA_NOACTIVATE = 3;
         private const int WM_LBUTTONDOWN = 0x0201;
         private const int WM_RBUTTONDOWN = 0x0204;
         private const int WM_MBUTTONDOWN = 0x0207;
@@ -517,8 +506,6 @@ public class M3ComboBox : M3AnimatedControl
         private const int WM_KEYDOWN = 0x0100;
 
         private readonly M3ComboBox _owner;
-        private readonly System.Windows.Forms.Timer _animTimer;
-        private long _lastTimestamp;
 
         private IReadOnlyList<string> _items = [];
         private int _selectedIndex = -1;
@@ -548,46 +535,16 @@ public class M3ComboBox : M3AnimatedControl
         private Form? _ownerForm;
 
         public bool IsShowing => _isShowing;
+        protected override bool IsPopupActive => _isShowing;
         public event Action<int>? ItemSelected;
         public event Action? PopupClosed;
 
-        public M3DropDownPopup(M3ComboBox owner)
+        public M3DropDownPopup(M3ComboBox owner) : base(timerIntervalMs: 15)
         {
             _owner = owner;
-            SetTopLevel(true);
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
             Visible = false;
             BackColor = M3Palette.Card;
             Cursor = Cursors.Hand;
-
-            _animTimer = new System.Windows.Forms.Timer { Interval = 15 };
-            _animTimer.Tick += OnAnimationTick;
-        }
-
-        protected override CreateParams CreateParams
-        {
-            get
-            {
-                const int WS_POPUP = unchecked((int)0x80000000);
-                const int WS_EX_TOPMOST = 0x00000008;
-                const int WS_EX_TOOLWINDOW = 0x00000080;
-                const int WS_EX_NOACTIVATE = 0x08000000;
-                const int WS_EX_LAYERED = 0x00080000;
-                var cp = base.CreateParams;
-                cp.Style = WS_POPUP;
-                cp.ExStyle |= WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED;
-                return cp;
-            }
-        }
-
-        protected override void WndProc(ref Message m)
-        {
-            if (m.Msg == WM_MOUSEACTIVATE)
-            {
-                m.Result = (nint)MA_NOACTIVATE;
-                return;
-            }
-            base.WndProc(ref m);
         }
 
         public void ShowFor(
@@ -649,7 +606,7 @@ public class M3ComboBox : M3AnimatedControl
             M3Style.ShowTopMostNoActivate(Handle, _targetX, _targetY + (enableAnimation ? _slideStartOffset : 0), menuW, menuH);
 
             AttachDismissHooks();
-            if (enableAnimation) StartAnimation();
+            if (enableAnimation) StartPopupAnimation();
             Invalidate();
         }
 
@@ -657,7 +614,7 @@ public class M3ComboBox : M3AnimatedControl
         {
             if (!_isShowing) return;
             _isShowing = false;
-            _animTimer.Stop();
+            StopPopupAnimation();
             DetachDismissHooks();
 
             if (IsHandleCreated && !IsDisposed)
@@ -777,25 +734,8 @@ public class M3ComboBox : M3AnimatedControl
             return false;
         }
 
-        private void StartAnimation()
+        protected override bool StepPopupAnimation(float dt)
         {
-            if (IsDisposed || !_enableAnimation) return;
-            if (!_animTimer.Enabled)
-            {
-                _lastTimestamp = Stopwatch.GetTimestamp();
-                _animTimer.Start();
-            }
-        }
-
-        private void OnAnimationTick(object? sender, EventArgs e)
-        {
-            if (!_isShowing || IsDisposed)
-            {
-                _animTimer.Stop();
-                return;
-            }
-
-            float dt = M3Anim.StepDelta(ref _lastTimestamp);
             bool keepRunning = false;
 
             if (_enterProgress < 1f)
@@ -830,10 +770,8 @@ public class M3ComboBox : M3AnimatedControl
                 }
             }
 
-            if (!keepRunning)
-                _animTimer.Stop();
-
             Invalidate();
+            return keepRunning;
         }
 
         private void SetHoveredIndex(int idx)
@@ -848,7 +786,7 @@ public class M3ComboBox : M3AnimatedControl
             _hoveredIndex = idx;
             if (_enableAnimation)
             {
-                StartAnimation();
+                StartPopupAnimation();
             }
             else if (visIdx >= 0 && visIdx < _visibleCount)
             {
@@ -942,11 +880,7 @@ public class M3ComboBox : M3AnimatedControl
         protected override void Dispose(bool disposing)
         {
             if (disposing)
-            {
                 DetachDismissHooks();
-                _animTimer.Stop();
-                _animTimer.Dispose();
-            }
             base.Dispose(disposing);
         }
     }
