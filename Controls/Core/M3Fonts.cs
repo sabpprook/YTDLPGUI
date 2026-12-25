@@ -168,6 +168,7 @@ public static class M3Fonts
         UpdatePadding();
         container.HandleCreated += (_, _) => UpdatePadding();
         container.SizeChanged += (_, _) => UpdatePadding();
+        container.DpiChangedAfterParent += (_, _) => UpdatePadding();
         textBox.FontChanged += (_, _) => UpdatePadding();
     }
 

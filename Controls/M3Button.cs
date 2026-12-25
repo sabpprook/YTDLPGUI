@@ -12,8 +12,16 @@ public enum M3ButtonStyle
     Outlined
 }
 
+public enum M3VectorIcon
+{
+    None,
+    Update,
+    Console
+}
+
 /// <summary>M3 Expressive 膠囊按鈕，支援四種樣式、按壓形變回饋、圖示染色與新版本翠綠脈衝圓點提示。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(Button))]
 [DefaultProperty(nameof(Text))]
 [DefaultEvent(nameof(Click))]
 public class M3Button : M3AnimatedControl
@@ -39,6 +47,24 @@ public class M3Button : M3AnimatedControl
         get;
         set { field = value; Invalidate(); }
     }
+
+    [Category("M3 Expressive"), Description("內建向量圖示種類（優先於一般點陣 Icon，不需外部圖片資源）。"), DefaultValue(M3VectorIcon.None)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public M3VectorIcon VectorIcon
+    {
+        get;
+        set { if (field == value) return; field = value; Invalidate(); }
+    } = M3VectorIcon.None;
+
+    [Category("M3 Expressive"), Description("右上角狀態提示小圓點顏色（Empty 代表不顯示）。")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public Color BadgeColor
+    {
+        get;
+        set { if (field == value) return; field = value; Invalidate(); }
+    } = Color.Empty;
+    private bool ShouldSerializeBadgeColor() => !BadgeColor.IsEmpty;
+    private void ResetBadgeColor() => BadgeColor = Color.Empty;
 
     [Category("M3 Expressive"), Description("按鈕圖示尺寸 (96 DPI 邏輯像素)。"), DefaultValue(16)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -144,10 +170,10 @@ public class M3Button : M3AnimatedControl
     private void ResetPulseDotColor() => PulseDotColor = DefaultPulseDotColor;
 
     protected override Size DefaultSize => new(110, 38);
+    protected override Cursor DefaultCursor => Cursors.Hand;
 
     public M3Button() : base(supportsTransparent: true)
     {
-        Cursor = Cursors.Hand;
         Font = M3Fonts.GetUi(9.5F, FontStyle.Bold);
     }
 
@@ -169,11 +195,14 @@ public class M3Button : M3AnimatedControl
 
         Size textSize = string.IsNullOrEmpty(Text) ? Size.Empty : TextRenderer.MeasureText(Text, Font);
         bool showPulseDot = HighlightPulse && Enabled;
+        bool hasIcon = !showPulseDot && (VectorIcon != M3VectorIcon.None || Icon is not null);
         int extraW = showPulseDot
             ? this.ScalePx(8) + (string.IsNullOrEmpty(Text) ? 0 : this.ScalePx(7))
-            : (Icon is not null ? this.ScalePx(IconSize) + (string.IsNullOrEmpty(Text) ? 0 : this.ScalePx(IconSpacing)) : 0);
+            : (hasIcon ? this.ScalePx(IconSize) + (string.IsNullOrEmpty(Text) ? 0 : this.ScalePx(IconSpacing)) : 0);
 
-        int contentW = textSize.Width + extraW + this.ScalePx(28);
+        int contentW = string.IsNullOrEmpty(Text) && hasIcon
+            ? Math.Max(this.ScalePx(36), extraW + this.ScalePx(16))
+            : textSize.Width + extraW + this.ScalePx(28);
         int contentH = textSize.Height + this.ScalePx(12);
         return new Size(Math.Max(Width, contentW), Math.Max(Height, contentH));
     }
@@ -259,10 +288,13 @@ public class M3Button : M3AnimatedControl
         SizeF measured = string.IsNullOrEmpty(Text) ? SizeF.Empty : g.MeasureString(Text, Font, PointF.Empty, sf);
         float dotSize = showPulseDot ? 8f * s : 0f;
         float dotGap = showPulseDot && !string.IsNullOrEmpty(Text) ? 7f * s : 0f;
-        int iconSize = !showPulseDot && Icon is not null ? this.ScalePx(IconSize) : 0;
-        int iconGap = !showPulseDot && Icon is not null && !string.IsNullOrEmpty(Text) ? this.ScalePx(IconSpacing) : 0;
+        bool hasVisualIcon = !showPulseDot && (VectorIcon != M3VectorIcon.None || Icon is not null);
+        int iconSize = hasVisualIcon ? this.ScalePx(IconSize) : 0;
+        int iconGap = hasVisualIcon && !string.IsNullOrEmpty(Text) ? this.ScalePx(IconSpacing) : 0;
         float totalWidth = dotSize + dotGap + iconSize + iconGap + measured.Width;
-        float startX = Math.Max(rect.X + 8f * s, rect.X + (rect.Width - totalWidth) / 2f);
+        float startX = string.IsNullOrEmpty(Text)
+            ? rect.X + (rect.Width - totalWidth) / 2f
+            : Math.Max(rect.X + 8f * s, rect.X + (rect.Width - totalWidth) / 2f);
         float centerY = rect.Top + rect.Height / 2f;
 
         if (showPulseDot)
@@ -291,6 +323,11 @@ public class M3Button : M3AnimatedControl
 
             startX += dotSize + dotGap;
         }
+        else if (VectorIcon != M3VectorIcon.None)
+        {
+            DrawVectorIcon(g, VectorIcon, startX + iconSize / 2f, centerY, iconSize, fg, s);
+            startX += iconSize + iconGap;
+        }
         else if (Icon is not null)
         {
             int iconY = (int)MathF.Round(centerY - iconSize / 2f);
@@ -304,5 +341,73 @@ public class M3Button : M3AnimatedControl
             using var textBrush = new SolidBrush(fg);
             g.DrawString(Text, Font, textBrush, new RectangleF(startX, rect.Top, Math.Max(0f, rect.Right - startX), rect.Height), sf);
         }
+
+        if (!BadgeColor.IsEmpty && Enabled && !showPulseDot)
+        {
+            float badgeDia = 7.5f * s;
+            float ringPad = 1.6f * s;
+            float bx = rect.Right - badgeDia * 0.72f;
+            float by = rect.Top + badgeDia * 0.72f;
+            using (var ringBrush = new SolidBrush(M3Palette.Card))
+            {
+                g.FillEllipse(ringBrush, bx - badgeDia / 2f - ringPad, by - badgeDia / 2f - ringPad, badgeDia + ringPad * 2f, badgeDia + ringPad * 2f);
+            }
+            using var badgeBrush = new SolidBrush(BadgeColor);
+            g.FillEllipse(badgeBrush, bx - badgeDia / 2f, by - badgeDia / 2f, badgeDia, badgeDia);
+        }
+    }
+
+    private static void DrawVectorIcon(Graphics g, M3VectorIcon kind, float cx, float cy, float size, Color color, float s)
+    {
+        using var pen = new Pen(color, 1.75f * s)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+            LineJoin = LineJoin.Round
+        };
+
+        switch (kind)
+        {
+            case M3VectorIcon.Update:
+            {
+                // 模擬 Windows Update 雙向循環更新弧線與箭頭
+                float r = size * 0.41f;
+                var arcRect = new RectangleF(cx - r, cy - r, r * 2f, r * 2f);
+                g.DrawArc(pen, arcRect, 208f, 136f);
+                g.DrawArc(pen, arcRect, 28f, 136f);
+
+                DrawArcArrowHead(g, pen, cx, cy, r, endDeg: 344f, wingLen: 3.1f * s);
+                DrawArcArrowHead(g, pen, cx, cy, r, endDeg: 164f, wingLen: 3.1f * s);
+                break;
+            }
+            case M3VectorIcon.Console:
+            {
+                // 終端機提示字元 >_
+                float w = size * 0.38f;
+                float h = size * 0.25f;
+                g.DrawLines(pen,
+                [
+                    new PointF(cx - w, cy - h),
+                    new PointF(cx - w * 0.12f, cy),
+                    new PointF(cx - w, cy + h)
+                ]);
+                g.DrawLine(pen, cx + w * 0.12f, cy + h, cx + w, cy + h);
+                break;
+            }
+        }
+    }
+
+    private static void DrawArcArrowHead(Graphics g, Pen pen, float cx, float cy, float r, float endDeg, float wingLen)
+    {
+        float rad = endDeg * (MathF.PI / 180f);
+        float tx = cx + r * MathF.Cos(rad);
+        float ty = cy + r * MathF.Sin(rad);
+
+        // 順時針切線方向為 rad + 90°，箭頭雙翼向後張開 ±38°
+        float tangent = rad + MathF.PI / 2f;
+        float wing1 = tangent - MathF.PI + 0.62f;
+        float wing2 = tangent - MathF.PI - 0.85f;
+        g.DrawLine(pen, tx, ty, tx + wingLen * MathF.Cos(wing1), ty + wingLen * MathF.Sin(wing1));
+        g.DrawLine(pen, tx, ty, tx + wingLen * MathF.Cos(wing2), ty + wingLen * MathF.Sin(wing2));
     }
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 
 namespace YTDLPGUI.Controls;
@@ -7,6 +8,7 @@ namespace YTDLPGUI.Controls;
 /// M3 Expressive 切換開關：支援彈簧物理回彈、液態拉伸、按壓橫向擴張與 Hover 柔和光暈。
 /// </summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(CheckBox))]
 [DefaultProperty(nameof(Checked))]
 [DefaultEvent(nameof(CheckedChanged))]
 public class M3ToggleSwitch : M3AnimatedControl
@@ -17,7 +19,18 @@ public class M3ToggleSwitch : M3AnimatedControl
     private bool _pressed;
     private float _pressAmount;
 
+    [Category("Action"), Description("開關切換狀態變更時觸發。")]
     public event EventHandler? CheckedChanged;
+
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set => base.Text = value ?? string.Empty;
+    }
 
     [Category("M3 Expressive"), Description("開關開啟／關閉狀態。"), DefaultValue(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -77,10 +90,10 @@ public class M3ToggleSwitch : M3AnimatedControl
 
     protected override Size DefaultSize => new(48, 28);
     protected override Size DefaultMinimumSize => new(48, 28);
+    protected override Cursor DefaultCursor => Cursors.Hand;
 
     public M3ToggleSwitch() : base(supportsTransparent: true)
     {
-        Cursor = Cursors.Hand;
     }
 
     protected override void OnEnableAnimationChanged()
@@ -105,6 +118,13 @@ public class M3ToggleSwitch : M3AnimatedControl
         keepRunning |= M3Anim.StepExp(ref _hoverAmount, _hovered && Enabled ? 1f : 0f, speed: 18f, dt);
         keepRunning |= M3Anim.StepExp(ref _pressAmount, _pressed && Enabled ? 1f : 0f, speed: 26f, dt);
         return keepRunning;
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (!DesignMode)
+            MinimumSize = new Size(this.ScalePx(48), this.ScalePx(28));
     }
 
     protected override void RescaleConstantsForDpi(int deviceDpiOld, int deviceDpiNew)

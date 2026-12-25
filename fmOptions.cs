@@ -90,8 +90,10 @@ public partial class fmOptions : Form
             return;
 
         string preservedDownloadPath = _config.DownloadPath;
+        string preservedLogTheme = _config.LogTheme;
         _config = YTDLPConfig.CreateDefault();
         _config.DownloadPath = preservedDownloadPath;
+        _config.LogTheme = preservedLogTheme;
         try
         {
             _config.Save();

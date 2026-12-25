@@ -10,8 +10,11 @@ namespace YTDLPGUI.Controls;
 /// 底層採用獨立非焦點透明穿透彈窗（WS_EX_NOACTIVATE | WS_EX_TRANSPARENT），不會觸發主視窗 Deactivate。
 /// </summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(ToolTip))]
 [DefaultProperty(nameof(InitialDelay))]
-public sealed class M3ToolTip : Component
+[ProvideProperty("ToolTip", typeof(Control))]
+[ProvideProperty("ToolTipTitle", typeof(Control))]
+public sealed class M3ToolTip : Component, IExtenderProvider
 {
     private const long ReshowWindowMs = 600;
     private static readonly Color DefaultSurfaceEnd = Color.FromArgb(255, 244, 246); // #FFF4F6
@@ -98,8 +101,41 @@ public sealed class M3ToolTip : Component
         _showTimer.Tick += OnShowTimerTick;
     }
 
-    public void SetToolTip(Control control, string? caption) =>
-        SetToolTip(control, caption, title: null, accentColor: null);
+    public bool CanExtend(object extendee) => extendee is Control and not Form;
+
+    [DefaultValue("")]
+    [Localizable(true)]
+    [Category("M3 Expressive")]
+    [Description("滑鼠停駐於此控制項時顯示的 M3 提示內文。")]
+    public string GetToolTip(Control control)
+    {
+        ArgumentNullException.ThrowIfNull(control);
+        return _entries.TryGetValue(control, out Entry? entry) ? entry.Caption : string.Empty;
+    }
+
+    public void SetToolTip(Control control, string? caption)
+    {
+        ArgumentNullException.ThrowIfNull(control);
+        _entries.TryGetValue(control, out Entry? existing);
+        SetToolTip(control, caption, existing?.Title, existing?.AccentColor);
+    }
+
+    [DefaultValue("")]
+    [Localizable(true)]
+    [Category("M3 Expressive")]
+    [Description("滑鼠停駐於此控制項時顯示的 Rich Tooltip 標題（留空則為一般精簡提示）。")]
+    public string GetToolTipTitle(Control control)
+    {
+        ArgumentNullException.ThrowIfNull(control);
+        return _entries.TryGetValue(control, out Entry? entry) ? entry.Title ?? string.Empty : string.Empty;
+    }
+
+    public void SetToolTipTitle(Control control, string? title)
+    {
+        ArgumentNullException.ThrowIfNull(control);
+        _entries.TryGetValue(control, out Entry? existing);
+        SetToolTip(control, existing?.Caption, title, existing?.AccentColor);
+    }
 
     /// <summary>一次為多個關聯控制項（例如標籤與輸入控制項）套用相同的提示文字。</summary>
     public void SetToolTip(string? caption, string? title, params ReadOnlySpan<Control> controls) =>
@@ -125,7 +161,7 @@ public sealed class M3ToolTip : Component
         bool isNew = !_entries.ContainsKey(control);
         _entries[control] = new Entry(caption ?? string.Empty, string.IsNullOrWhiteSpace(title) ? null : title, accentColor);
 
-        if (isNew)
+        if (isNew && !DesignMode)
         {
             control.MouseEnter += OnControlMouseEnter;
             control.MouseLeave += OnControlHideTrigger;
@@ -134,7 +170,7 @@ public sealed class M3ToolTip : Component
             control.Disposed += OnControlDisposed;
         }
 
-        if (_activeControl == control && _popup is { IsDisposed: false, IsShown: true })
+        if (!DesignMode && _activeControl == control && _popup is { IsDisposed: false, IsShown: true })
             ShowForControl(control);
     }
 
@@ -483,7 +519,7 @@ public sealed class M3ToolTip : Component
             if (isRich)
             {
                 float dotExtra = entry.AccentColor.HasValue ? 14f * s : 0f;
-                SizeF titleSize = g.MeasureString(entry.Title, M3Fonts.GetUi(10.5F, FontStyle.Bold), new SizeF(Math.Max(48f, maxTextW - dotExtra), 200f * s), sf);
+                SizeF titleSize = g.MeasureString(entry.Title, M3Fonts.GetUi(10.5F, FontStyle.Bold), new SizeF(Math.Max(48f * s, maxTextW - dotExtra), 200f * s), sf);
                 contentW = Math.Max(contentW, titleSize.Width + dotExtra);
                 contentH += titleSize.Height;
 
@@ -595,14 +631,14 @@ public sealed class M3ToolTip : Component
 
                 using (var titleBrush = new SolidBrush(_textColor))
                 {
-                    g.DrawString(_entry.Title, titleFont, titleBrush, new RectangleF(titleX, padY, Math.Max(1f, Width - titleX - padRight), titleSize.Height + 2f), sf);
+                    g.DrawString(_entry.Title, titleFont, titleBrush, new RectangleF(titleX, padY, Math.Max(1f, Width - titleX - padRight), titleSize.Height + 2f * s), sf);
                 }
 
                 if (!string.IsNullOrEmpty(_entry.Caption))
                 {
                     float bodyY = padY + titleSize.Height + 5f * s;
                     using var bodyBrush = new SolidBrush(_subTextColor);
-                    g.DrawString(_entry.Caption, M3Fonts.GetUi(9.5F), bodyBrush, new RectangleF(textLeft, bodyY, availW, Math.Max(1f, Height - bodyY - padY + 2f)), sf);
+                    g.DrawString(_entry.Caption, M3Fonts.GetUi(9.5F), bodyBrush, new RectangleF(textLeft, bodyY, availW, Math.Max(1f, Height - bodyY - padY + 2f * s)), sf);
                 }
             }
             else

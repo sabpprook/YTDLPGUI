@@ -47,7 +47,18 @@ public partial class fmBinary : Form
 
     private async void fmBinary_Load(object sender, EventArgs e)
     {
-        this.FitToWorkingArea(recenter: true);
+        if (Owner is { IsDisposed: false })
+        {
+            Location = new Point(
+                Owner.Left + (Owner.Width - Width) / 2,
+                Owner.Top + (Owner.Height - Height) / 2);
+            this.FitToWorkingArea();
+        }
+        else
+        {
+            this.FitToWorkingArea(recenter: true);
+        }
+        Activate();
 
         if (IsAllBinariesPresent())
         {

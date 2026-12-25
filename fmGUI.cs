@@ -17,8 +17,12 @@ public partial class fmGUI : Form
     private readonly System.Windows.Forms.Timer _progressIdleTimer;
     private CancellationTokenSource? _downloadCts;
     private CancellationTokenSource? _updateCheckCts;
+    private fmLog? _logForm;
+    private LogKind _unreadLogAlert;
     private bool? _appUpdateAvailable;
     private bool _isDownloading;
+    private bool _urlBoxHovered;
+    private bool _updatingUrlScrollBar;
     private bool _progressIndicatorsVisible;
     private ProgressStage _currentProgressStage = ProgressStage.Download;
     private int _lastContentTabIndex;
@@ -115,24 +119,20 @@ public partial class fmGUI : Form
         label_Title.MouseClick += (_, _) =>
         {
             string? tag = label_Title.Tag?.ToString();
-            if (string.IsNullOrEmpty(tag)) return;
-
-            try
-            {
-                Helper.OpenWithShell(tag);
-            }
-            catch (Exception ex)
-            {
-                M3MessageBox.Show(this, $"無法開啟影片網址：\n\n{ex.Message}", "開啟失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            if (!string.IsNullOrEmpty(tag))
+                OpenUrlInBrowser(tag);
         };
 
         // 網址／路徑與純英數規格選項套用系統解析之等寬字型（含中文項自動退回 UI 字型）
         M3Fonts.ApplyMono(10F, FontStyle.Regular, tabSelector);
         M3Fonts.ApplyMono(9.5F, FontStyle.Regular, tb_URL, tb_DownloadPath);
         M3Fonts.EnableMonoCombo(combo_MaxRes, combo_VCodec, combo_ACodec, combo_ConvertCodec, combo_ConvertBitrate);
+        ConfigureUrlInputBox();
+        M3ContextMenu.AttachTo(tb_URL, BuildUrlContextMenu);
 
         // 僅為專業選項與需補充說明的控制項設定 M3ToolTip（同步綁定左側標籤與右側控制項）
+        _toolTip.SetToolTip(btn_TopUpdate, "檢查 UI 主程式與核心執行檔更新", "檢查更新");
+        _toolTip.SetToolTip(btn_Console, "檢視 yt-dlp 與 FFmpeg 即時輸出紀錄", "主控台紀錄");
         _toolTip.SetToolTip("AVC：相容性最高\nVP9：支援 4K／HDR\nAV1：體積最小，需硬體解碼", "Video 編碼", label4, combo_VCodec);
         _toolTip.SetToolTip("mp4a (AAC)：相容性最高\nopus：壓縮效率佳（多配 MKV）", "Audio 編碼", label9, combo_ACodec);
         _toolTip.SetToolTip("相容所有畫質、音訊編碼與字幕格式，\n適合完整保存原始串流", "MKV 封裝", lblUseMkv, sw_UseMkv);
@@ -140,6 +140,9 @@ public partial class fmGUI : Form
         _toolTip.SetToolTip("M4A 高於原檔位元率時自動免重轉；\nMP3 與響度正規化依此位元率輸出", "轉檔音質", label11, combo_ConvertBitrate);
         _toolTip.SetToolTip("依影片時間軸章節切分為獨立音檔，\n並自動存於同名子資料夾", "按章節分割", lblSplitChapters, sw_SplitChapters);
         _toolTip.SetToolTip("依 EBU R128 (-14 LUFS) 平衡音量，\n勾選時一律重新編碼（BEST 停用）", "響度正規化", lblNormalizeLoudness, sw_NormalizeLoudness);
+
+        ProcessLog.EntryAdded += OnProcessLogEntryAdded;
+        ProcessLog.ActiveProcessChanged += OnProcessLogActivityChanged;
     }
 
     // ─── 生命週期 ────────────────────────────────────────────
@@ -198,6 +201,7 @@ public partial class fmGUI : Form
         combo_ConvertCodec.SelectedIndex = 0;
         combo_ConvertBitrate.SelectedIndex = 2;
         UpdateAudioControlsState();
+        UpdateUrlScrollBars();
 
         // 背景非同步比對遠端主程式 SHA-256
         _ = CheckForAppUpdateAsync();
@@ -220,6 +224,14 @@ public partial class fmGUI : Form
             }
         }
 
+        ProcessLog.EntryAdded -= OnProcessLogEntryAdded;
+        ProcessLog.ActiveProcessChanged -= OnProcessLogActivityChanged;
+        if (_logForm is { IsDisposed: false })
+        {
+            _logForm.Close();
+            _logForm = null;
+        }
+
         _progressIdleTimer.Stop();
         _progressIdleTimer.Dispose();
         _updateCheckCts?.Cancel();
@@ -239,16 +251,366 @@ public partial class fmGUI : Form
     private void headerPanel_Paint(object? sender, PaintEventArgs e) =>
         M3Style.DrawBottomDivider(e.Graphics, headerPanel);
 
-    private void btn_Paste_Click(object? sender, EventArgs e)
+    private void btn_Console_Click(object? sender, EventArgs e)
     {
-        if (!Clipboard.ContainsText()) return;
-        string text = Clipboard.GetText().Trim();
-        if (string.IsNullOrEmpty(text)) return;
+        _unreadLogAlert = LogKind.Normal;
+        RefreshConsoleBadge();
 
-        if (string.IsNullOrWhiteSpace(tb_URL.Text))
-            tb_URL.Text = text;
+        if (_logForm is { IsDisposed: false })
+        {
+            if (_logForm.WindowState == FormWindowState.Minimized)
+                _logForm.WindowState = FormWindowState.Normal;
+            _logForm.Activate();
+            return;
+        }
+
+        _logForm = new fmLog();
+        _logForm.FormClosed += (_, _) => _logForm = null;
+        _logForm.Show(this);
+    }
+
+    private void OnProcessLogEntryAdded(LogEntry entry)
+    {
+        bool logVisible = _logForm is { IsDisposed: false, Visible: true };
+        if (!logVisible)
+        {
+            if (entry.Kind == LogKind.Error)
+                _unreadLogAlert = LogKind.Error;
+            else if (entry.Kind == LogKind.Warning && _unreadLogAlert != LogKind.Error)
+                _unreadLogAlert = LogKind.Warning;
+        }
+
+        this.RunOnUiThread(RefreshConsoleBadge);
+    }
+
+    private void OnProcessLogActivityChanged(string? _) =>
+        this.RunOnUiThread(RefreshConsoleBadge);
+
+    private void RefreshConsoleBadge()
+    {
+        if (IsDisposed) return;
+
+        btn_Console.BadgeColor = _unreadLogAlert switch
+        {
+            LogKind.Error => M3Palette.Primary,
+            LogKind.Warning => M3Palette.Amber,
+            _ when !string.IsNullOrEmpty(ProcessLog.ActiveProcess) => Color.FromArgb(16, 185, 129),
+            _ => Color.Empty
+        };
+    }
+
+    /// <summary>強化 tb_URL 網址輸入體驗：滑鼠懸停外框、雙擊選整行、右鍵精準定位、智慧捲軸與 Ctrl+點擊開啟。</summary>
+    private void ConfigureUrlInputBox()
+    {
+        tb_URL.HideSelection = false;
+
+        void SetUrlHover(bool hovered)
+        {
+            if (_urlBoxHovered == hovered) return;
+            _urlBoxHovered = hovered;
+            UpdateUrlBoxVisualState();
+        }
+
+        tb_URL.MouseEnter += (_, _) => SetUrlHover(true);
+        urlInputBox.MouseEnter += (_, _) => SetUrlHover(true);
+        tb_URL.MouseLeave += (_, _) =>
+        {
+            tb_URL.Cursor = Cursors.IBeam;
+            Point pt = urlInputBox.PointToClient(Cursor.Position);
+            SetUrlHover(urlInputBox.ClientRectangle.Contains(pt));
+        };
+        urlInputBox.MouseLeave += (_, _) =>
+        {
+            Point pt = urlInputBox.PointToClient(Cursor.Position);
+            SetUrlHover(tb_URL.Bounds.Contains(pt));
+        };
+        Deactivate += (_, _) => SetUrlHover(false);
+        urlInputBox.MouseDown += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left)
+                tb_URL.Focus();
+        };
+
+        // 智慧顯示垂直捲軸（以 Win32 ShowScrollBar 切換，避免觸發 RecreateHandle）
+        tb_URL.HandleCreated += (_, _) => UpdateUrlScrollBars();
+        tb_URL.TextChanged += (_, _) => UpdateUrlScrollBars();
+        tb_URL.SizeChanged += (_, _) => UpdateUrlScrollBars();
+        tb_URL.FontChanged += (_, _) => UpdateUrlScrollBars();
+
+        // 右鍵點擊未反白區域時，先將游標移至點擊行以利「在瀏覽器開啟」與「提取為影片」精準命中
+        tb_URL.MouseDown += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Right || tb_URL.TextLength == 0) return;
+
+            int clickIdx = tb_URL.GetCharIndexFromPosition(e.Location);
+            int selStart = tb_URL.SelectionStart;
+            int selEnd = selStart + tb_URL.SelectionLength;
+            if (tb_URL.SelectionLength == 0 || clickIdx < selStart || clickIdx > selEnd)
+            {
+                tb_URL.SelectionStart = clickIdx;
+                tb_URL.SelectionLength = 0;
+            }
+        };
+
+        // 雙擊直接選取該行完整網址（透過 BeginInvoke 避開 Win32 EDIT 預設斷詞選取覆蓋）
+        tb_URL.MouseDoubleClick += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Left || tb_URL.TextLength == 0) return;
+            int clickIdx = tb_URL.GetCharIndexFromPosition(e.Location);
+            tb_URL.BeginInvoke(() => SelectTrimmedLineAt(clickIdx));
+        };
+
+        // Ctrl + 左鍵點擊直接於瀏覽器開啟該行網址
+        tb_URL.MouseClick += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Left ||
+                (ModifierKeys & Keys.Control) != Keys.Control ||
+                tb_URL.SelectionLength > 0)
+            {
+                return;
+            }
+
+            int clickIdx = tb_URL.GetCharIndexFromPosition(e.Location);
+            string? url = GetUrlAtCharIndex(clickIdx);
+            if (url is not null)
+                OpenUrlInBrowser(url);
+        };
+
+        // 按住 Ctrl 移至有效網址行上方時切換為手形游標提示可點擊開啟
+        tb_URL.MouseMove += (_, e) => UpdateUrlHoverCursor(e.Location);
+        tb_URL.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.ControlKey)
+                UpdateUrlHoverCursor(tb_URL.PointToClient(Cursor.Position));
+        };
+        tb_URL.KeyUp += (_, e) =>
+        {
+            if (e.KeyCode == Keys.ControlKey)
+                tb_URL.Cursor = Cursors.IBeam;
+        };
+
+        UpdateUrlBoxVisualState();
+    }
+
+    private void UpdateUrlBoxVisualState()
+    {
+        if (IsDisposed) return;
+
+        Color bg = _urlBoxHovered ? M3Palette.Card : M3Palette.InputBg;
+        Color border = _urlBoxHovered ? M3Palette.Primary : M3Palette.Border;
+        float borderW = _urlBoxHovered ? 1.5f : 1f;
+
+        if (urlInputBox.CardBackColor != bg)
+            urlInputBox.CardBackColor = bg;
+        if (tb_URL.BackColor != bg)
+            tb_URL.BackColor = bg;
+        if (urlInputBox.BorderColor != border)
+            urlInputBox.BorderColor = border;
+        if (Math.Abs(urlInputBox.BorderWidth - borderW) > 0.01f)
+            urlInputBox.BorderWidth = borderW;
+    }
+
+    private void UpdateUrlScrollBars()
+    {
+        if (_updatingUrlScrollBar || IsDisposed || !tb_URL.IsHandleCreated) return;
+
+        _updatingUrlScrollBar = true;
+        try
+        {
+            int lineHeight = Math.Max(1, tb_URL.Font.Height);
+            int visibleLines = Math.Max(1, tb_URL.ClientSize.Height / lineHeight);
+            int totalLines = tb_URL.TextLength == 0 ? 1 : tb_URL.GetLineFromCharIndex(tb_URL.TextLength) + 1;
+            M3Style.SetVerticalScrollBarVisible(tb_URL.Handle, totalLines > visibleLines);
+        }
+        finally
+        {
+            _updatingUrlScrollBar = false;
+        }
+    }
+
+    private void UpdateUrlHoverCursor(Point clientPos)
+    {
+        bool showHand = (ModifierKeys & Keys.Control) == Keys.Control &&
+                        tb_URL.ClientRectangle.Contains(clientPos) &&
+                        GetUrlAtCharIndex(tb_URL.GetCharIndexFromPosition(clientPos)) is not null;
+        Cursor desired = showHand ? Cursors.Hand : Cursors.IBeam;
+        if (tb_URL.Cursor != desired)
+            tb_URL.Cursor = desired;
+    }
+
+    private void SelectTrimmedLineAt(int charIndex)
+    {
+        if (IsDisposed || tb_URL.TextLength == 0) return;
+        if (!TryGetTrimmedLineRange(charIndex, out int start, out int length))
+            return;
+
+        tb_URL.Select(start, length);
+    }
+
+    private bool TryGetTrimmedLineRange(int charIndex, out int start, out int length)
+    {
+        start = 0;
+        length = 0;
+        string text = tb_URL.Text;
+        if (string.IsNullOrEmpty(text)) return false;
+
+        int clamped = Math.Clamp(charIndex, 0, text.Length);
+        int lineIdx = tb_URL.GetLineFromCharIndex(clamped);
+        int lineStart = tb_URL.GetFirstCharIndexFromLine(lineIdx);
+        if (lineStart < 0 || lineStart >= text.Length) return false;
+
+        int lineEnd = lineStart;
+        while (lineEnd < text.Length && text[lineEnd] is not ('\r' or '\n'))
+            lineEnd++;
+
+        while (lineStart < lineEnd && char.IsWhiteSpace(text[lineStart]))
+            lineStart++;
+        while (lineEnd > lineStart && char.IsWhiteSpace(text[lineEnd - 1]))
+            lineEnd--;
+
+        if (lineEnd <= lineStart) return false;
+
+        start = lineStart;
+        length = lineEnd - lineStart;
+        return true;
+    }
+
+    private string? GetUrlAtCharIndex(int charIndex)
+    {
+        if (!TryGetTrimmedLineRange(charIndex, out int start, out int length))
+            return null;
+
+        ReadOnlySpan<char> slice = tb_URL.Text.AsSpan(start, length);
+        return slice.IsHttpUrl() ? slice.ToString() : null;
+    }
+
+    private void ReplaceLineWithText(int charIndex, string replacement)
+    {
+        if (!TryGetTrimmedLineRange(charIndex, out int start, out int length))
+            return;
+
+        tb_URL.Select(start, length);
+        tb_URL.SelectedText = replacement;
+        tb_URL.Select(start, replacement.Length);
+    }
+
+    /// <summary>動態組裝網址輸入框的 M3 Expressive 右鍵選單（依剪貼簿與游標狀態顯示智慧貼上與開啟項目）。</summary>
+    private IReadOnlyList<M3ContextMenuItem> BuildUrlContextMenu()
+    {
+        bool hasSelection = tb_URL.SelectionLength > 0;
+        bool hasText = !string.IsNullOrWhiteSpace(tb_URL.Text);
+        string? clipboardText = TryGetClipboardText();
+        bool hasClipboardText = !string.IsNullOrEmpty(clipboardText);
+        YouTubeUrlSet ytClipboard = hasClipboardText ? clipboardText!.ExtractYouTubeUrls() : YouTubeUrlSet.Empty;
+
+        int activeCharIndex = tb_URL.SelectionStart;
+        string? activeUrl = GetActiveUrlFromInput();
+        string? extractableVideoUrl = null;
+        if (TryGetTrimmedLineRange(activeCharIndex, out int lineStart, out int lineLen))
+        {
+            ReadOnlySpan<char> lineSpan = tb_URL.Text.AsSpan(lineStart, lineLen);
+            if (lineSpan.TryParseYouTubeUrl(out string? vidUrl, out string? listUrl) &&
+                vidUrl is not null && listUrl is not null)
+            {
+                extractableVideoUrl = vidUrl;
+            }
+        }
+
+        List<M3ContextMenuItem> items =
+        [
+            new("剪下", () => tb_URL.Cut(), "Ctrl+X", Enabled: hasSelection),
+            new("複製", () => tb_URL.Copy(), "Ctrl+C", Enabled: hasSelection),
+            new("貼上", () => tb_URL.Paste(), "Ctrl+V", Enabled: hasClipboardText),
+        ];
+
+        if (ytClipboard.HasVideos || ytClipboard.HasPlaylists)
+        {
+            items.Add(M3ContextMenuItem.Separator);
+            if (ytClipboard.HasVideos)
+            {
+                string label = ytClipboard.Videos.Count > 1
+                    ? $"貼上影片 ({ytClipboard.Videos.Count})"
+                    : "貼上影片";
+                items.Add(new(label, () => InsertOrAppendUrls(ytClipboard.Videos)));
+            }
+            if (ytClipboard.HasPlaylists)
+            {
+                string label = ytClipboard.Playlists.Count > 1
+                    ? $"貼上播放清單 ({ytClipboard.Playlists.Count})"
+                    : "貼上播放清單";
+                items.Add(new(label, () => InsertOrAppendUrls(ytClipboard.Playlists)));
+            }
+        }
+
+        items.Add(M3ContextMenuItem.Separator);
+        if (extractableVideoUrl is not null)
+        {
+            string targetVideoUrl = extractableVideoUrl;
+            items.Add(new("提取為影片", () => ReplaceLineWithText(activeCharIndex, targetVideoUrl)));
+        }
+        items.Add(new("在瀏覽器開啟", () => OpenUrlInBrowser(activeUrl!), "Ctrl+Click", Enabled: activeUrl is not null));
+        items.Add(new("清空全部", () => tb_URL.Clear(), Enabled: hasText, IsDanger: true));
+
+        return items;
+    }
+
+    private static string? TryGetClipboardText()
+    {
+        try
+        {
+            return Clipboard.ContainsText() ? Clipboard.GetText() : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private void InsertOrAppendUrls(IReadOnlyList<string> urls)
+    {
+        string joined = string.Join(Environment.NewLine, urls);
+        if (tb_URL.SelectionLength > 0)
+            tb_URL.SelectedText = joined;
         else
-            tb_URL.AppendText(Environment.NewLine + text);
+            AppendUrlText(joined);
+    }
+
+    private void AppendUrlText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(tb_URL.Text))
+        {
+            tb_URL.Text = text;
+            tb_URL.SelectionStart = tb_URL.TextLength;
+        }
+        else
+        {
+            string prefix = tb_URL.Text.EndsWith('\n') ? string.Empty : Environment.NewLine;
+            tb_URL.AppendText(prefix + text);
+        }
+    }
+
+    private string? GetActiveUrlFromInput()
+    {
+        if (tb_URL.SelectionLength > 0)
+        {
+            ReadOnlySpan<char> sel = tb_URL.SelectedText.AsSpan().Trim();
+            if (sel.IsHttpUrl())
+                return sel.ToString();
+        }
+
+        return GetUrlAtCharIndex(tb_URL.SelectionStart);
+    }
+
+    private void OpenUrlInBrowser(string url)
+    {
+        try
+        {
+            Helper.OpenWithShell(url);
+        }
+        catch (Exception ex)
+        {
+            M3MessageBox.Show(this, $"無法開啟影片網址：\n\n{ex.Message}", "開啟失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void tb_DownloadPath_MouseClick(object? sender, MouseEventArgs e) =>
@@ -275,6 +637,12 @@ public partial class fmGUI : Form
 
         using var fm = new fmUpdate(_appUpdateAvailable);
         fm.ShowDialog(this);
+        if (fm.PendingCoreUpdate)
+        {
+            using var binForm = new fmBinary { StartPosition = FormStartPosition.CenterParent };
+            if (binForm.ShowDialog(this) == DialogResult.OK)
+                ProcessLog.AppendSystem("核心執行檔已就地更新完成（免重啟）。", LogKind.Success);
+        }
     }
 
     private async void btn_Download_Click(object? sender, EventArgs e)
@@ -501,6 +869,7 @@ public partial class fmGUI : Form
         await InvokeAsync(() =>
         {
             if (IsDisposed) return;
+            btn_TopUpdate.Size = new Size(this.ScalePx(108), this.ScalePx(36));
             btn_TopUpdate.Text = "有新版本";
             btn_TopUpdate.HighlightPulse = true;
             _toolTip.SetToolTip(

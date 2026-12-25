@@ -279,6 +279,8 @@ internal static class FFmpeg
 
             ProgressStage stage = normalize ? ProgressStage.Normalize : ProgressStage.Transcode;
             string stageLabel = normalize ? "正規化" : "轉檔";
+            ProcessLog.SetActiveProcess("ffmpeg");
+            ProcessLog.Append(LogStream.Stdout, "ffmpeg", $"[ffmpeg] 開始{stageLabel}：{Path.GetFileName(finalPath)} ({targetFormat.ToUpperInvariant()}{(targetFormat is "m4a" or "mp3" ? $" {targetBitrate}" : string.Empty)}{(normalize ? " · loudnorm" : string.Empty)})");
             progress?.Report(new DownloadProgress(
                 Progress: $"{stageLabel} 0.0%",
                 Size: "0 B",
@@ -304,7 +306,11 @@ internal static class FFmpeg
 
                     state.ConsumeLine(line);
                 },
-                onStderrLine: line => Debug.WriteLine($"[ffmpeg] {line}"),
+                onStderrLine: line =>
+                {
+                    Debug.WriteLine($"[ffmpeg] {line}");
+                    ProcessLog.Append(LogStream.Stderr, "ffmpeg", line);
+                },
                 cancellationToken).ConfigureAwait(false);
 
             if (exitCode != 0)
@@ -319,6 +325,7 @@ internal static class FFmpeg
             if (!string.Equals(sourcePath, finalPath, StringComparison.OrdinalIgnoreCase))
                 Helper.TryDeleteFile(sourcePath);
 
+            ProcessLog.Append(LogStream.Stdout, "ffmpeg", $"[ffmpeg] {stageLabel}完成：{Path.GetFileName(finalPath)}");
             // 轉檔完成並落盤後，以實際磁碟大小更新 UI 檔案大小（不覆蓋外部已設的「完成」狀態）
             Helper.ReportFinalFileSize(finalPath, !string.IsNullOrEmpty(state.Speed) ? state.Speed : state.Bitrate, progress, stage);
         }

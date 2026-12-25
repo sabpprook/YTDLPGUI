@@ -1,10 +1,12 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 
 namespace YTDLPGUI.Controls;
 
 /// <summary>M3 Expressive 圓角表面卡片容器，支援可選取模式與右上角勾選徽章。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(Panel))]
 [DefaultProperty(nameof(CornerRadius))]
 [DefaultEvent(nameof(Click))]
 public class M3Card : Panel
@@ -113,6 +115,19 @@ public class M3Card : Panel
             Invalidate();
         }
     }
+
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set => base.Text = value ?? string.Empty;
+    }
+
+    private bool ShouldSerializeBackColor() => BackColor != Color.Transparent;
+    public override void ResetBackColor() => BackColor = Color.Transparent;
 
     public M3Card()
     {

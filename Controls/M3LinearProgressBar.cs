@@ -1,13 +1,24 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 
 namespace YTDLPGUI.Controls;
 
 /// <summary>M3 圓角線性進度條，支援平滑插值推進、下載中流光掃描與垂直膠囊厚度膨脹浮現／收合動畫。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(ProgressBar))]
 [DefaultProperty(nameof(Value))]
 public class M3LinearProgressBar : M3AnimatedControl
 {
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set => base.Text = value ?? string.Empty;
+    }
     private M3RevealAnimator _reveal = M3RevealAnimator.CreateRevealed();
     private float _displayValue;
     private float _shimmerPhase;

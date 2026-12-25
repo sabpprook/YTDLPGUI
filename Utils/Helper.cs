@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -11,12 +12,22 @@ using YTDLPGUI.Controls;
 
 namespace YTDLPGUI.Utils;
 
-/// <summary>共用 HTTP 用戶端、受控子行程執行器、暫存目錄與安全刪檔、位元組大小解析／格式化輔助類別。</summary>
+/// <summary>由文字內容解析出的 YouTube 淨化影片與播放清單網址集合。</summary>
+internal readonly record struct YouTubeUrlSet(IReadOnlyList<string> Videos, IReadOnlyList<string> Playlists)
+{
+    public static YouTubeUrlSet Empty { get; } = new([], []);
+    public bool HasVideos => Videos is { Count: > 0 };
+    public bool HasPlaylists => Playlists is { Count: > 0 };
+}
+
+/// <summary>共用 HTTP 用戶端、受控子行程執行器、暫存目錄與安全刪檔、網址解析與位元組大小格式化輔助類別。</summary>
 internal static class Helper
 {
     public const string TempDirName = ".ytdlp_tmp";
 
     private static readonly ConcurrentDictionary<int, Process> ActiveProcesses = new();
+    private static readonly SearchValues<char> UrlIdChars =
+        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
 
     /// <summary>產生 7 碼短隨機識別碼（供暫存檔命名避免碰撞）。</summary>
     public static string ShortId() => Guid.NewGuid().ToString("N")[..7];
@@ -324,6 +335,145 @@ internal static class Helper
 
             return (long)(number * multiplier);
         }
+
+        /// <summary>判斷字串是否為合法的 http 或 https 絕對網址。</summary>
+        public bool IsHttpUrl()
+        {
+            ReadOnlySpan<char> trimmed = value.Trim();
+            if (!(trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                  trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
+            {
+                return false;
+            }
+
+            return Uri.TryCreate(trimmed.ToString(), UriKind.Absolute, out Uri? uri) &&
+                   (uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+                    uri.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// 以零配置 Span 掃描單行或多行文字，抽取並去重所有 YouTube 影片網址與播放清單網址：
+        /// 相容 watch?v=、youtu.be/、shorts/、live/、embed/、playlist?list= 與 music.youtube.com。
+        /// </summary>
+        public YouTubeUrlSet ExtractYouTubeUrls()
+        {
+            if (value.IsEmpty)
+                return YouTubeUrlSet.Empty;
+
+            List<string>? videos = null;
+            List<string>? playlists = null;
+            HashSet<string>? seenVideos = null;
+            HashSet<string>? seenPlaylists = null;
+
+            foreach (ReadOnlySpan<char> rawLine in value.EnumerateLines())
+            {
+                if (!rawLine.TryParseYouTubeUrl(out string? videoUrl, out string? playlistUrl))
+                    continue;
+
+                if (videoUrl is not null && (seenVideos ??= new(StringComparer.OrdinalIgnoreCase)).Add(videoUrl))
+                    (videos ??= []).Add(videoUrl);
+
+                if (playlistUrl is not null && (seenPlaylists ??= new(StringComparer.OrdinalIgnoreCase)).Add(playlistUrl))
+                    (playlists ??= []).Add(playlistUrl);
+            }
+
+            return videos is null && playlists is null
+                ? YouTubeUrlSet.Empty
+                : new YouTubeUrlSet(videos ?? [], playlists ?? []);
+        }
+
+        /// <summary>解析單一 YouTube 網址，分別輸出淨化後的單片網址與播放清單網址。</summary>
+        public bool TryParseYouTubeUrl(out string? videoUrl, out string? playlistUrl)
+        {
+            videoUrl = null;
+            playlistUrl = null;
+
+            ReadOnlySpan<char> trimmed = value.Trim();
+            if (!(trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                  trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
+            {
+                return false;
+            }
+
+            if (!Uri.TryCreate(trimmed.ToString(), UriKind.Absolute, out Uri? uri))
+                return false;
+
+            ReadOnlySpan<char> host = uri.Host;
+            bool isShortHost = host.Equals("youtu.be", StringComparison.OrdinalIgnoreCase);
+            bool isMusicHost = host.Equals("music.youtube.com", StringComparison.OrdinalIgnoreCase);
+            bool isStandardHost = isMusicHost ||
+                                  host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase) ||
+                                  host.Equals("youtube.com", StringComparison.OrdinalIgnoreCase) ||
+                                  host.Equals("m.youtube.com", StringComparison.OrdinalIgnoreCase);
+            if (!isShortHost && !isStandardHost)
+                return false;
+
+            ReadOnlySpan<char> videoId = default;
+            ReadOnlySpan<char> listId = default;
+
+            ReadOnlySpan<char> query = uri.Query;
+            if (query.StartsWith('?'))
+                query = query[1..];
+
+            foreach (Range partRange in query.Split('&'))
+            {
+                ReadOnlySpan<char> part = query[partRange];
+                int eq = part.IndexOf('=');
+                if (eq <= 0) continue;
+
+                ReadOnlySpan<char> key = part[..eq];
+                ReadOnlySpan<char> val = part[(eq + 1)..];
+                if (val.IsEmpty) continue;
+
+                if (videoId.IsEmpty && key.Equals("v", StringComparison.OrdinalIgnoreCase))
+                    videoId = val;
+                else if (listId.IsEmpty && key.Equals("list", StringComparison.OrdinalIgnoreCase))
+                    listId = val;
+            }
+
+            if (videoId.IsEmpty)
+            {
+                ReadOnlySpan<char> path = uri.AbsolutePath.AsSpan().Trim('/');
+                if (isShortHost)
+                {
+                    int slash = path.IndexOf('/');
+                    videoId = slash >= 0 ? path[..slash] : path;
+                }
+                else if (TryReadPathSegmentAfter(path, "shorts", out ReadOnlySpan<char> seg) ||
+                         TryReadPathSegmentAfter(path, "live", out seg) ||
+                         TryReadPathSegmentAfter(path, "embed", out seg) ||
+                         TryReadPathSegmentAfter(path, "v", out seg))
+                {
+                    videoId = seg;
+                }
+            }
+
+            string canonicalHost = isMusicHost ? "music.youtube.com" : "www.youtube.com";
+
+            if (!videoId.IsEmpty && !videoId.ContainsAnyExcept(UrlIdChars))
+                videoUrl = $"https://{canonicalHost}/watch?v={videoId}";
+
+            if (!listId.IsEmpty && !listId.ContainsAnyExcept(UrlIdChars))
+                playlistUrl = $"https://{canonicalHost}/playlist?list={listId}";
+
+            return videoUrl is not null || playlistUrl is not null;
+        }
+    }
+
+    private static bool TryReadPathSegmentAfter(ReadOnlySpan<char> path, ReadOnlySpan<char> prefix, out ReadOnlySpan<char> segment)
+    {
+        if (path.Length > prefix.Length + 1 &&
+            path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+            path[prefix.Length] == '/')
+        {
+            ReadOnlySpan<char> rest = path[(prefix.Length + 1)..];
+            int slash = rest.IndexOf('/');
+            segment = slash >= 0 ? rest[..slash] : rest;
+            return !segment.IsEmpty;
+        }
+
+        segment = default;
+        return false;
     }
 
     /// <summary>讀取已落盤檔案的實際磁碟大小並回報至進度顯示。</summary>

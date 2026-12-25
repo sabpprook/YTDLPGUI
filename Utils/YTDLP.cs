@@ -191,6 +191,9 @@ internal static partial class YTDLP
 
         try
         {
+            ProcessLog.SetActiveProcess("yt-dlp");
+            ProcessLog.AppendSystem($"開始下載：{url}", LogKind.Tag);
+
             var (exitCode, stderr) = await Helper.RunManagedProcessAsync(
                 YtDlpPath,
                 args,
@@ -224,6 +227,7 @@ internal static partial class YTDLP
                         return;
                     }
 
+                    ProcessLog.Append(LogStream.Stdout, "yt-dlp", line);
                     recentStageLines.Enqueue(line);
                     while (recentStageLines.Count > 8)
                         recentStageLines.TryDequeue(out _);
@@ -238,21 +242,31 @@ internal static partial class YTDLP
                         hasUnexpectedError = true;
 
                     if (TryParseProgress(line, ref liveAudio, ref liveVideo, streamSizes, out var parsed))
+                    {
                         progress?.Report(parsed);
+                        return;
+                    }
+
+                    ProcessLog.Append(LogStream.Stderr, "yt-dlp", line);
                 },
                 cancellationToken).ConfigureAwait(false);
 
-            if (exitCode != 0 && !IsNormalLiveStreamEnd(sawNoLongerLive, hasUnexpectedError, startedItems, downloadedFiles))
+            if (exitCode != 0)
             {
-                string stages = string.Join(Environment.NewLine, recentStageLines);
-                string details = (string.IsNullOrWhiteSpace(stderr), string.IsNullOrWhiteSpace(stages)) switch
+                if (!IsNormalLiveStreamEnd(sawNoLongerLive, hasUnexpectedError, startedItems, downloadedFiles))
                 {
-                    (false, false) => $"{stderr}{Environment.NewLine}{Environment.NewLine}最近執行階段：{Environment.NewLine}{stages}",
-                    (false, true) => stderr,
-                    (true, false) => stages,
-                    _ => $"yt-dlp 執行失敗 (ExitCode: {exitCode})。"
-                };
-                throw new InvalidOperationException(details);
+                    string stages = string.Join(Environment.NewLine, recentStageLines);
+                    string details = (string.IsNullOrWhiteSpace(stderr), string.IsNullOrWhiteSpace(stages)) switch
+                    {
+                        (false, false) => $"{stderr}{Environment.NewLine}{Environment.NewLine}最近執行階段：{Environment.NewLine}{stages}",
+                        (false, true) => stderr,
+                        (true, false) => stages,
+                        _ => $"yt-dlp 執行失敗 (ExitCode: {exitCode})。"
+                    };
+                    throw new InvalidOperationException(details);
+                }
+
+                ProcessLog.AppendSystem("直播已正常結束並完成合併落盤，視為正常完成。", LogKind.Success);
             }
 
             // AUDIO 模式統一由 FFmpeg 進行位元率探測、格式轉換（m4a/mp3/flac）與響度正規化
@@ -264,9 +278,12 @@ internal static partial class YTDLP
             // 直播從頭下載成功完成後清理暫存分片目錄（失敗或中止時保留未完成分片以利續傳）
             if (!string.IsNullOrEmpty(liveTempDirectory))
                 Helper.TryDeleteDirectory(liveTempDirectory);
+
+            ProcessLog.AppendSystem("作業完成。", LogKind.Success);
         }
         finally
         {
+            ProcessLog.SetActiveProcess(null);
             Helper.TryDeleteEmptyDirectory(tempDirectory);
         }
     }

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 
 namespace YTDLPGUI.Controls;
@@ -11,12 +12,23 @@ public enum M3WindowButtonKind
 
 /// <summary>無框視窗自繪圓形控制鈕（縮小／關閉）。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(Button))]
 [DefaultProperty(nameof(Kind))]
 [DefaultEvent(nameof(Click))]
 public class M3WindowButton : Control
 {
     private bool _hovered;
     private bool _pressed;
+
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set => base.Text = value ?? string.Empty;
+    }
 
     [Category("M3 Expressive"), Description("視窗控制按鈕類型（Minimize 縮小 / Close 關閉）。"), DefaultValue(M3WindowButtonKind.Close)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -67,12 +79,15 @@ public class M3WindowButton : Control
     private void ResetHoverIconColor() => HoverIconColor = Color.Empty;
 
     protected override Size DefaultSize => new(36, 36);
+    protected override Cursor DefaultCursor => Cursors.Hand;
+
+    private bool ShouldSerializeBackColor() => BackColor != Color.Transparent;
+    public override void ResetBackColor() => BackColor = Color.Transparent;
 
     public M3WindowButton()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
-        Cursor = Cursors.Hand;
     }
 
     public override Size GetPreferredSize(Size proposedSize)

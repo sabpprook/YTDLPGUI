@@ -12,8 +12,15 @@ public abstract class M3AnimatedControl : Control
     private static System.Windows.Forms.Timer? _sharedTimer;
     private static readonly List<M3AnimatedControl> _activeControls = [];
 
+    private readonly bool _supportsTransparent;
     private bool _isAnimating;
     private long _lastTimestamp;
+
+    /// <summary>控制項預設底色（供 Visual Studio 屬性編輯器判斷是否需序列化 BackColor）。</summary>
+    protected virtual Color DefaultM3BackColor => _supportsTransparent ? Color.Transparent : M3Palette.Card;
+
+    private bool ShouldSerializeBackColor() => BackColor != DefaultM3BackColor;
+    public override void ResetBackColor() => BackColor = DefaultM3BackColor;
 
     [Category("M3 Expressive"), Description("是否啟用控制項動態與過渡動畫效果。"), DefaultValue(true)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -39,6 +46,7 @@ public abstract class M3AnimatedControl : Control
 
     protected M3AnimatedControl(bool supportsTransparent = true)
     {
+        _supportsTransparent = supportsTransparent;
         var styles = ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.ResizeRedraw |

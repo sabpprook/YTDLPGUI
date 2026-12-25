@@ -6,7 +6,11 @@ namespace YTDLPGUI.Controls;
 public static partial class M3Style
 {
     private const int WM_NCLBUTTONDOWN = 0xA1;
+    private const int WM_HSCROLL = 0x0114;
+    private const int WM_VSCROLL = 0x0115;
+    private const int WM_THEMECHANGED = 0x031A;
     private const int HTCAPTION = 0x2;
+    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     private const int DWMWCP_ROUND = 2;
     private const uint SWP_NOSIZE = 0x0001;
@@ -14,6 +18,9 @@ public static partial class M3Style
     private const uint SWP_NOACTIVATE = 0x0010;
     private const uint SWP_SHOWWINDOW = 0x0040;
     private const int SW_HIDE = 0;
+    private const int SB_VERT = 1;
+    private const int SB_LEFT = 6;
+    private const int SB_BOTTOM = 7;
     private const uint LWA_ALPHA = 0x02;
 
     [LibraryImport("user32.dll")]
@@ -33,10 +40,17 @@ public static partial class M3Style
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ShowScrollBar(nint hWnd, int wBar, [MarshalAs(UnmanagedType.Bool)] bool bShow);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SetLayeredWindowAttributes(nint hwnd, uint crKey, byte bAlpha, uint dwFlags);
 
     [LibraryImport("dwmapi.dll")]
     private static partial int DwmSetWindowAttribute(nint hwnd, int attr, ref int attrValue, int attrSize);
+
+    [LibraryImport("uxtheme.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int SetWindowTheme(nint hWnd, string? pszSubAppName, string? pszSubIdList);
 
     /// <summary>以最上層顯示但不搶奪焦點（供 ToolTip 與下拉選單使用）。</summary>
     internal static void ShowTopMostNoActivate(nint hWnd, int x, int y, int width, int height) =>
@@ -54,6 +68,21 @@ public static partial class M3Style
     internal static void SetWindowAlpha(nint hWnd, byte alpha) =>
         SetLayeredWindowAttributes(hWnd, 0, alpha, LWA_ALPHA);
 
+    /// <summary>直接透過 Win32 ShowScrollBar 顯示或隱藏垂直捲軸（避免修改 TextBox.ScrollBars 觸發 RecreateHandle）。</summary>
+    internal static void SetVerticalScrollBarVisible(nint hWnd, bool visible)
+    {
+        if (hWnd != 0)
+            ShowScrollBar(hWnd, SB_VERT, visible);
+    }
+
+    /// <summary>捲動 RichTextBox／多行編輯框至最底部並重設水平捲軸回最左側，避免最後一行被水平捲軸半截。</summary>
+    internal static void ScrollToBottom(nint hWnd)
+    {
+        if (hWnd == 0) return;
+        SendMessage(hWnd, WM_VSCROLL, SB_BOTTOM, 0);
+        SendMessage(hWnd, WM_HSCROLL, SB_LEFT, 0);
+    }
+
     internal static void ApplyRoundedWindow(nint hWnd)
     {
         if (hWnd == 0) return;
@@ -65,6 +94,36 @@ public static partial class M3Style
         catch
         {
             // 舊版 Windows 不支援 DWM 圓角屬性時安靜略過
+        }
+    }
+
+    /// <summary>為深色視窗啟用 Windows 10/11 原生沉浸式深色邊框與陰影。</summary>
+    internal static void ApplyDarkMode(nint hWnd)
+    {
+        if (hWnd == 0) return;
+        try
+        {
+            int enabled = 1;
+            DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref enabled, sizeof(int));
+        }
+        catch
+        {
+            // 舊版 Windows 不支援深色 DWM 屬性時安靜略過
+        }
+    }
+
+    /// <summary>為 Win32 控制項（如 RichTextBox / ScrollableControl）套用 Windows 原生深色捲軸樣式。</summary>
+    internal static void ApplyDarkScrollBar(nint hWnd)
+    {
+        if (hWnd == 0) return;
+        try
+        {
+            _ = SetWindowTheme(hWnd, "DarkMode_Explorer", null);
+            SendMessage(hWnd, WM_THEMECHANGED, 0, 0);
+        }
+        catch
+        {
+            // 舊版 Windows 不支援 DarkMode_Explorer 主題時安靜略過
         }
     }
 
@@ -84,6 +143,15 @@ public static partial class M3Style
         {
             if (form is null || !form.IsHandleCreated) return;
             ApplyRoundedWindow(form.Handle);
+        }
+
+        /// <summary>為深色視窗套用 Windows 原生沉浸式深色模式（並於重建 Handle 時自動續套）。</summary>
+        public void EnableDarkMode()
+        {
+            ArgumentNullException.ThrowIfNull(form);
+            if (form.IsHandleCreated)
+                ApplyDarkMode(form.Handle);
+            form.HandleCreated += (_, _) => ApplyDarkMode(form.Handle);
         }
 
         /// <summary>為指定的控制項啟用滑鼠左鍵拖曳移動視窗。</summary>
@@ -180,6 +248,15 @@ public static partial class M3Style
 
         /// <summary>將 96 DPI 邏輯整數像素依目前 DeviceDpi 等比縮放。</summary>
         public int ScalePx(int logicalPx) => (int)MathF.Round(logicalPx * (control.DeviceDpi / 96f));
+
+        /// <summary>為控制項啟用 Windows 原生深色捲軸主題（並於 Handle 建立／重建時自動套用）。</summary>
+        public void EnableDarkScrollBar()
+        {
+            ArgumentNullException.ThrowIfNull(control);
+            if (control.IsHandleCreated)
+                ApplyDarkScrollBar(control.Handle);
+            control.HandleCreated += (_, _) => ApplyDarkScrollBar(control.Handle);
+        }
 
         /// <summary>安全於 UI 執行緒執行動作，若控制項已釋放或未建立 Handle 則略過。</summary>
         public void RunOnUiThread(Action action)

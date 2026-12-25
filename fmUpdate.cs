@@ -4,7 +4,7 @@ using YTDLPGUI.Utils;
 
 namespace YTDLPGUI;
 
-/// <summary>主程式與核心執行檔更新視窗（含遠端 SHA-256 比對與完整性驗證）。</summary>
+/// <summary>主程式與核心執行檔更新視窗（支援獨立勾選 UI / yt-dlp / FFmpeg / Deno，僅更新核心檔時免重啟）。</summary>
 public partial class fmUpdate : Form
 {
     private const string AppUpdateUrl = "https://github.com/sabpprook/YTDLPGUI/releases/latest/download/YTDLPGUI.exe";
@@ -17,6 +17,9 @@ public partial class fmUpdate : Form
     private CancellationTokenSource? _cts;
     private bool _isUpdating;
 
+    /// <summary>僅更新核心執行檔時設為 true，由呼叫端於關閉本視窗後立刻開啟並聚焦 fmBinary。</summary>
+    public bool PendingCoreUpdate { get; private set; }
+
     public fmUpdate() : this(null)
     {
     }
@@ -27,8 +30,15 @@ public partial class fmUpdate : Form
         this.ApplyFramelessChrome(fitOnShown: true);
         this.EnableWindowDrag(headerPanel, headerGrid, iconBadge, lblTitle);
 
-        _toolTip.SetToolTip("從 GitHub Releases 下載最新主程式，\n驗證 SHA-256 完整性後自動重啟", "更新主程式", lblUpdateApp, sw_UpdateApp);
-        _toolTip.SetToolTip("移除舊版 yt-dlp、FFmpeg、Deno，\n重啟後自動下載最新版本", "更新核心執行檔", lblUpdateCore, sw_UpdateCore);
+        _toolTip.SetToolTip("從 GitHub Releases 下載最新主程式，\n驗證 SHA-256 完整性後自動重啟", "更新 UI 主程式", lblUpdateApp, sw_UpdateApp);
+        _toolTip.SetToolTip("更新 yt-dlp.exe（約 15 MB），\n僅更新核心檔時免重啟程式", "更新 yt-dlp", lblUpdateYtDlp, sw_UpdateYtDlp);
+        _toolTip.SetToolTip("更新 ffmpeg.exe 與 ffprobe.exe（約 100 MB），\n平時無需頻繁更新", "更新 FFmpeg", lblUpdateFfmpeg, sw_UpdateFfmpeg);
+        _toolTip.SetToolTip("更新 deno.exe（YouTube JS 解析執行階段）", "更新 Deno", lblUpdateDeno, sw_UpdateDeno);
+
+        // 預設只勾選 yt-dlp；偵測到新版 UI 主程式時同步勾選
+        sw_UpdateYtDlp.Checked = true;
+        sw_UpdateFfmpeg.Checked = false;
+        sw_UpdateDeno.Checked = false;
 
         if (appUpdateAvailable == true)
         {
@@ -38,7 +48,12 @@ public partial class fmUpdate : Form
         else if (appUpdateAvailable == false)
         {
             sw_UpdateApp.Checked = false;
-            lblStatus.Text = "主程式已是最新版本，可選擇僅更新核心執行檔。";
+            lblStatus.Text = "主程式已是最新版本，可單獨更新核心檔（免重啟）。";
+        }
+        else
+        {
+            sw_UpdateApp.Checked = false;
+            lblStatus.Text = "請選擇要更新的項目（僅更新核心檔免重啟程式）。";
         }
     }
 
@@ -119,16 +134,20 @@ public partial class fmUpdate : Form
     {
         if (_isUpdating) return;
 
-        if (!sw_UpdateApp.Checked && !sw_UpdateCore.Checked)
+        bool updateApp = sw_UpdateApp.Checked;
+        bool updateYtDlp = sw_UpdateYtDlp.Checked;
+        bool updateFfmpeg = sw_UpdateFfmpeg.Checked;
+        bool updateDeno = sw_UpdateDeno.Checked;
+        bool updateAnyCore = updateYtDlp || updateFfmpeg || updateDeno;
+
+        if (!updateApp && !updateAnyCore)
         {
             SetStatus("請至少選擇一個更新項目。", isError: true);
             return;
         }
 
         _isUpdating = true;
-        btnStart.Enabled = false;
-        sw_UpdateApp.Enabled = false;
-        sw_UpdateCore.Enabled = false;
+        SetControlsEnabled(false);
         progressBar.Value = 0;
 
         _cts?.Dispose();
@@ -141,7 +160,7 @@ public partial class fmUpdate : Form
 
         try
         {
-            if (sw_UpdateApp.Checked)
+            if (updateApp)
             {
                 SetStatus("正在下載新版主程式...", isError: false);
                 var progress = new Progress<int>(pct =>
@@ -168,19 +187,35 @@ public partial class fmUpdate : Form
                 File.Move(tmpPath, exePath, overwrite: true);
             }
 
-            if (sw_UpdateCore.Checked)
+            if (updateAnyCore)
             {
-                SetStatus("正在清除舊版核心檔案...", isError: false);
-                foreach (string file in fmBinary.RequiredFiles)
-                    Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, file));
+                SetStatus("正在清除所選舊版核心檔案...", isError: false);
+                if (updateYtDlp)
+                    Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "yt-dlp.exe"));
+                if (updateFfmpeg)
+                {
+                    Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "ffmpeg.exe"));
+                    Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "ffprobe.exe"));
+                }
+                if (updateDeno)
+                    Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "deno.exe"));
             }
 
-            progressBar.Value = 100;
-            SetStatus("更新完成，正在重新啟動...", isError: false);
-            await Task.Delay(300, ct);
+            if (updateApp)
+            {
+                progressBar.Value = 100;
+                SetStatus("更新完成，正在重新啟動...", isError: false);
+                await Task.Delay(300, ct);
 
+                DialogResult = DialogResult.OK;
+                Application.Restart();
+                return;
+            }
+
+            // 僅更新核心檔時免重啟主程式：立即關閉本視窗，由主視窗開啟並聚焦 fmBinary
+            PendingCoreUpdate = true;
             DialogResult = DialogResult.OK;
-            Application.Restart();
+            Close();
         }
         catch (OperationCanceledException)
         {
@@ -226,12 +261,19 @@ public partial class fmUpdate : Form
         lblStatus.Text = text;
     }
 
+    private void SetControlsEnabled(bool enabled)
+    {
+        if (IsDisposed) return;
+        btnStart.Enabled = enabled;
+        sw_UpdateApp.Enabled = enabled;
+        sw_UpdateYtDlp.Enabled = enabled;
+        sw_UpdateFfmpeg.Enabled = enabled;
+        sw_UpdateDeno.Enabled = enabled;
+    }
+
     private void ResetControls()
     {
         _isUpdating = false;
-        if (IsDisposed) return;
-        btnStart.Enabled = true;
-        sw_UpdateApp.Enabled = true;
-        sw_UpdateCore.Enabled = true;
+        SetControlsEnabled(true);
     }
 }

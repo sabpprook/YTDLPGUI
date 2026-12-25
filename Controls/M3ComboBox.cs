@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
@@ -9,6 +10,7 @@ namespace YTDLPGUI.Controls;
 /// 支援 180° 平滑旋轉箭頭、選項切換微捲動、點擊漣漪，以及自繪非焦點圓角彈出清單。
 /// </summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(ComboBox))]
 [DefaultProperty(nameof(ComboItems))]
 [DefaultEvent(nameof(SelectedIndexChanged))]
 public class M3ComboBox : M3AnimatedControl
@@ -33,7 +35,18 @@ public class M3ComboBox : M3AnimatedControl
     private Font? _menuRegularFont;
     private Font? _menuBoldFont;
 
+    [Category("Action"), Description("下拉選單的選取項目索引變更時觸發。")]
     public event EventHandler? SelectedIndexChanged;
+
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set => base.Text = value ?? string.Empty;
+    }
 
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -44,12 +57,16 @@ public class M3ComboBox : M3AnimatedControl
     public IReadOnlyList<string> Items => _items;
 
     [Category("M3 Expressive"), Description("下拉選單項目清單。")]
+    [Localizable(true)]
+    [RefreshProperties(RefreshProperties.All)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string[] ComboItems
     {
         get => [.. _items];
         set => SetItems(value ?? []);
     }
+    private bool ShouldSerializeComboItems() => _items.Count > 0;
+    private void ResetComboItems() => SetItems([]);
 
     [Category("M3 Expressive"), Description("目前選取的項目索引。"), DefaultValue(-1)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -83,6 +100,7 @@ public class M3ComboBox : M3AnimatedControl
     } = -1;
 
     [Category("M3 Expressive"), Description("未選取任何項目時顯示的提示文字。"), DefaultValue("")]
+    [Localizable(true)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string PlaceholderText
     {
@@ -174,11 +192,11 @@ public class M3ComboBox : M3AnimatedControl
 
     protected override Size DefaultSize => new(280, 40);
     protected override Size DefaultMinimumSize => new(100, 36);
+    protected override Cursor DefaultCursor => Cursors.Hand;
 
     public M3ComboBox() : base(supportsTransparent: true)
     {
         Font = M3Fonts.GetUi(9.5F, FontStyle.Bold);
-        Cursor = Cursors.Hand;
     }
 
     protected override void OnEnableAnimationChanged()
@@ -232,6 +250,13 @@ public class M3ComboBox : M3AnimatedControl
         return keepRunning;
     }
 
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (!DesignMode)
+            MinimumSize = new Size(this.ScalePx(100), this.ScalePx(36));
+    }
+
     protected override void RescaleConstantsForDpi(int deviceDpiOld, int deviceDpiNew)
     {
         base.RescaleConstantsForDpi(deviceDpiOld, deviceDpiNew);
@@ -279,7 +304,7 @@ public class M3ComboBox : M3AnimatedControl
     }
 
     public override Size GetPreferredSize(Size proposedSize) =>
-        DesignMode ? Size : new(Math.Max(Width, MinimumSize.Width), Math.Max(Height, MinimumSize.Height));
+        DesignMode ? Size : new(Math.Max(Width, this.ScalePx(100)), Math.Max(Height, this.ScalePx(36)));
 
     public void SetItems(IEnumerable<string> items)
     {
@@ -606,9 +631,11 @@ public class M3ComboBox : M3AnimatedControl
             Point above = _owner.PointToScreen(new Point(0, -menuH - (int)MathF.Round(5f * dpiScale)));
             Rectangle wa = Screen.FromControl(_owner).WorkingArea;
 
-            bool openUpward = below.Y + menuH > wa.Bottom - 6 && above.Y >= wa.Top + 6;
-            _targetX = Math.Clamp(below.X, wa.Left + 4, Math.Max(wa.Left + 4, wa.Right - menuW - 4));
-            _targetY = openUpward ? above.Y : Math.Clamp(below.Y, wa.Top + 4, Math.Max(wa.Top + 4, wa.Bottom - menuH - 4));
+            int edgePad = (int)MathF.Round(4f * dpiScale);
+            int flipMargin = (int)MathF.Round(6f * dpiScale);
+            bool openUpward = below.Y + menuH > wa.Bottom - flipMargin && above.Y >= wa.Top + flipMargin;
+            _targetX = Math.Clamp(below.X, wa.Left + edgePad, Math.Max(wa.Left + edgePad, wa.Right - menuW - edgePad));
+            _targetY = openUpward ? above.Y : Math.Clamp(below.Y, wa.Top + edgePad, Math.Max(wa.Top + edgePad, wa.Bottom - menuH - edgePad));
             _slideStartOffset = (int)MathF.Round((openUpward ? 8f : -8f) * dpiScale);
 
             if (!IsHandleCreated)
@@ -894,8 +921,10 @@ public class M3ComboBox : M3AnimatedControl
                 g.DrawString(_items[i], font, textBrush, itemRect, sf);
             }
 
-            using var borderPen = new Pen(M3Palette.Border, Math.Max(1f, s));
-            g.DrawRectangle(borderPen, 0.5f, 0.5f, Width - 1f, Height - 1f);
+            float borderW = Math.Max(1f, s);
+            float borderHalf = borderW / 2f;
+            using var borderPen = new Pen(M3Palette.Border, borderW);
+            g.DrawRectangle(borderPen, borderHalf, borderHalf, Math.Max(1f, Width - borderW), Math.Max(1f, Height - borderW));
         }
 
         protected override void Dispose(bool disposing)

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
@@ -6,11 +7,23 @@ namespace YTDLPGUI.Controls;
 
 /// <summary>M3 圓形符號徽章控制項（如資訊提示圖示）。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(PictureBox))]
 [DefaultProperty(nameof(Glyph))]
 [DefaultEvent(nameof(Click))]
 public class M3IconBadge : Control
 {
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set => base.Text = value ?? string.Empty;
+    }
+
     [Category("M3 Expressive"), Description("徽章中央顯示的符號文字（如 i、!、?）。"), DefaultValue("i")]
+    [Localizable(true)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string Glyph
     {
@@ -57,6 +70,9 @@ public class M3IconBadge : Control
     } = 0f;
 
     protected override Size DefaultSize => new(32, 32);
+
+    private bool ShouldSerializeBackColor() => BackColor != Color.Transparent;
+    public override void ResetBackColor() => BackColor = Color.Transparent;
 
     public M3IconBadge()
     {

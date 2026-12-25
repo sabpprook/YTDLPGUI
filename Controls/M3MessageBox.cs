@@ -294,8 +294,8 @@ public static class M3MessageBox
             _buttons = buttons;
             (_acceptResult, _cancelResult) = GetDefaultResults(buttons);
 
-            AutoScaleDimensions = new SizeF(96F, 96F);
-            AutoScaleMode = AutoScaleMode.Dpi;
+            SuspendLayout();
+
             BackColor = M3Palette.Border;
             ControlBox = false;
             Font = M3Fonts.GetUi(9.5F);
@@ -315,34 +315,41 @@ public static class M3MessageBox
                 Dock = DockStyle.Fill,
                 Margin = Padding.Empty
             };
+            _shellLayout.SuspendLayout();
             _shellLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _shellLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F));
+            _shellLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _shellLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            _shellLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66F));
+            _shellLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             // 標題列
             _headerPanel = new Panel
             {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 BackColor = M3Palette.Card,
                 Dock = DockStyle.Fill,
                 Margin = Padding.Empty,
-                Padding = new Padding(12, 0, 12, 1)
+                Padding = new Padding(12, 7, 12, 8)
             };
+            _headerPanel.SuspendLayout();
             _headerPanel.Paint += (_, e) => M3Style.DrawBottomDivider(e.Graphics, _headerPanel);
 
             bool hasIcon = icon != MessageBoxIcon.None;
             _headerGrid = new TableLayoutPanel
             {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 BackColor = Color.Transparent,
                 ColumnCount = 3,
                 RowCount = 1,
                 Dock = DockStyle.Fill,
                 Margin = Padding.Empty
             };
-            _headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, hasIcon ? 46F : 4F));
+            _headerGrid.SuspendLayout();
+            _headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             _headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             _headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            _headerGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _headerGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             var (badgeBg, glyphColor) = GetIconVisuals(icon);
             _iconBadge = new M3AnimatedBadge
@@ -351,7 +358,7 @@ public static class M3MessageBox
                 IconKind = icon,
                 BadgeBackColor = badgeBg,
                 GlyphColor = glyphColor,
-                Margin = Padding.Empty,
+                Margin = new Padding(0, 0, hasIcon ? 4 : 0, 0),
                 Size = new Size(44, 44),
                 Visible = hasIcon
             };
@@ -360,10 +367,11 @@ public static class M3MessageBox
             {
                 Anchor = AnchorStyles.Left | AnchorStyles.Right,
                 AutoEllipsis = true,
+                AutoSize = true,
                 BackColor = Color.Transparent,
                 Font = M3Fonts.GetUi(11.5F, FontStyle.Bold),
                 ForeColor = M3Palette.TextPrimary,
-                Margin = new Padding(hasIcon ? 2 : 0, 0, 8, 0),
+                Margin = new Padding(hasIcon ? 0 : 4, 0, 8, 0),
                 Text = string.IsNullOrWhiteSpace(caption) ? "提示" : caption,
                 TextAlign = ContentAlignment.MiddleLeft
             };
@@ -390,6 +398,7 @@ public static class M3MessageBox
                 Margin = new Padding(16, 14, 16, 4),
                 Padding = new Padding(18, 14, 14, 14)
             };
+            _bodyCard.SuspendLayout();
 
             _tbMessage = new TextBox
             {
@@ -410,6 +419,8 @@ public static class M3MessageBox
             // 底部操作列
             _footerGrid = new TableLayoutPanel
             {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 BackColor = Color.Transparent,
                 ColumnCount = 2,
                 RowCount = 1,
@@ -417,9 +428,10 @@ public static class M3MessageBox
                 Margin = Padding.Empty,
                 Padding = new Padding(16, 10, 16, 14)
             };
+            _footerGrid.SuspendLayout();
             _footerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             _footerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _footerGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _footerGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             _btnCopy = new M3Button
             {
@@ -445,11 +457,13 @@ public static class M3MessageBox
             {
                 Anchor = AnchorStyles.Right,
                 AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 BackColor = Color.Transparent,
                 FlowDirection = FlowDirection.RightToLeft,
                 Margin = Padding.Empty,
                 WrapContents = false
             };
+            _actionsFlow.SuspendLayout();
             BuildActionButtons();
 
             _footerGrid.Controls.Add(_btnCopy, 0, 0);
@@ -459,6 +473,22 @@ public static class M3MessageBox
             _shellLayout.Controls.Add(_bodyCard, 0, 1);
             _shellLayout.Controls.Add(_footerGrid, 0, 2);
             Controls.Add(_shellLayout);
+
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+
+            _actionsFlow.ResumeLayout(false);
+            _actionsFlow.PerformLayout();
+            _footerGrid.ResumeLayout(false);
+            _footerGrid.PerformLayout();
+            _bodyCard.ResumeLayout(false);
+            _headerGrid.ResumeLayout(false);
+            _headerGrid.PerformLayout();
+            _headerPanel.ResumeLayout(false);
+            _headerPanel.PerformLayout();
+            _shellLayout.ResumeLayout(false);
+            _shellLayout.PerformLayout();
+            ResumeLayout(false);
 
             _animTimer = new System.Windows.Forms.Timer { Interval = 15 };
             _animTimer.Tick += OnAnimationTick;
@@ -808,9 +838,9 @@ public static class M3MessageBox
 
             Size wrapped = MeasureWrappedText(_normalizedText, _tbMessage.Font, textAvailW);
 
-            int headerH = this.ScalePx(58);
-            int footerH = this.ScalePx(66);
-            int bodyChromeH = this.ScalePx(14 + 4 + 14 + 14 + 2);
+            int headerH = Math.Max(_headerPanel.GetPreferredSize(Size.Empty).Height, this.ScalePx(58));
+            int footerH = Math.Max(_footerGrid.GetPreferredSize(Size.Empty).Height, this.ScalePx(66));
+            int bodyChromeH = _bodyCard.Margin.Vertical + _bodyCard.Padding.Vertical + Padding.Vertical;
             int minBodyTextH = this.ScalePx(44);
             int maxDialogH = Math.Max(this.ScalePx(260), Math.Min(this.ScalePx(560), workArea.Height - this.ScalePx(64)));
             int maxBodyTextH = Math.Max(minBodyTextH, maxDialogH - headerH - footerH - bodyChromeH);

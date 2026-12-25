@@ -6,6 +6,7 @@ namespace YTDLPGUI.Controls;
 
 /// <summary>M3 區段標題（含左側強調色條與底部分隔線）。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(Label))]
 [DefaultProperty(nameof(Text))]
 public class M3SectionHeader : Control
 {
@@ -55,13 +56,20 @@ public class M3SectionHeader : Control
         set { field = value; Invalidate(); }
     } = true;
 
+    protected override Size DefaultSize => new(200, 36);
+
+    private bool ShouldSerializeBackColor() => BackColor != Color.Transparent;
+    public override void ResetBackColor() => BackColor = Color.Transparent;
+
     public M3SectionHeader()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
         Font = M3Fonts.GetUi(12.5F, FontStyle.Bold);
-        Size = new Size(200, 36);
     }
+
+    public override Size GetPreferredSize(Size proposedSize) =>
+        DesignMode ? Size : new(Math.Max(Width, this.ScalePx(160)), Math.Max(Height, this.ScalePx(36)));
 
     protected override void OnTextChanged(EventArgs e)
     {

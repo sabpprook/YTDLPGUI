@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
@@ -9,10 +10,12 @@ namespace YTDLPGUI.Controls;
 /// 支援彈簧物理回彈、液態拉伸、掃描反白文字、平滑 Hover 膠囊、按壓微縮與雙層點擊漣漪。
 /// </summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(TabControl))]
 [DefaultProperty(nameof(Items))]
 [DefaultEvent(nameof(SelectedIndexChanged))]
 public class M3SegmentedTabs : M3AnimatedControl
 {
+    private static readonly string[] DefaultItems = ["VIDEO", "AUDIO", "OPTION"];
     private M3Spring _pillSpring;
     private int _hoveredIndex = -1;
     private float _hoverPos;
@@ -25,15 +28,42 @@ public class M3SegmentedTabs : M3AnimatedControl
     private bool _rippleActive;
     private float _sheenPos = 2f;
 
+    [Category("Action"), Description("選中的分頁索引變更時觸發。")]
     public event EventHandler? SelectedIndexChanged;
 
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set => base.Text = value ?? string.Empty;
+    }
+
     [Category("M3 Expressive"), Description("分頁標籤文字陣列。")]
+    [Localizable(true)]
+    [RefreshProperties(RefreshProperties.All)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string[] Items
     {
         get;
-        set { field = value ?? []; Invalidate(); }
-    } = ["VIDEO", "AUDIO", "OPTION"];
+        set
+        {
+            field = value ?? [];
+            if (field.Length == 0)
+            {
+                SelectedIndex = 0;
+            }
+            else if (SelectedIndex >= field.Length)
+            {
+                SelectedIndex = field.Length - 1;
+            }
+            Invalidate();
+        }
+    } = [.. DefaultItems];
+    private bool ShouldSerializeItems() => !Items.AsSpan().SequenceEqual(DefaultItems);
+    private void ResetItems() => Items = [.. DefaultItems];
 
     [Category("M3 Expressive"), Description("目前選中的分頁索引。"), DefaultValue(0)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -129,11 +159,11 @@ public class M3SegmentedTabs : M3AnimatedControl
 
     protected override Size DefaultSize => new(330, 42);
     protected override Size DefaultMinimumSize => new(260, 38);
+    protected override Cursor DefaultCursor => Cursors.Hand;
 
     public M3SegmentedTabs() : base(supportsTransparent: true)
     {
         Font = M3Fonts.GetMono(9.5F, FontStyle.Regular);
-        Cursor = Cursors.Hand;
     }
 
     protected override void OnEnableAnimationChanged()
@@ -206,6 +236,13 @@ public class M3SegmentedTabs : M3AnimatedControl
         return keepRunning;
     }
 
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (!DesignMode)
+            MinimumSize = new Size(this.ScalePx(260), this.ScalePx(38));
+    }
+
     protected override void RescaleConstantsForDpi(int deviceDpiOld, int deviceDpiNew)
     {
         base.RescaleConstantsForDpi(deviceDpiOld, deviceDpiNew);
@@ -213,7 +250,7 @@ public class M3SegmentedTabs : M3AnimatedControl
     }
 
     public override Size GetPreferredSize(Size proposedSize) =>
-        DesignMode ? Size : new(Math.Max(Width, MinimumSize.Width), Math.Max(Height, MinimumSize.Height));
+        DesignMode ? Size : new(Math.Max(Width, this.ScalePx(260)), Math.Max(Height, this.ScalePx(38)));
 
     protected override void OnMouseMove(MouseEventArgs e)
     {

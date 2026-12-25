@@ -38,6 +38,7 @@ namespace YTDLPGUI
             tabSelector = new YTDLPGUI.Controls.M3SegmentedTabs();
             rightHeaderFlow = new FlowLayoutPanel();
             btn_TopUpdate = new YTDLPGUI.Controls.M3Button();
+            btn_Console = new YTDLPGUI.Controls.M3Button();
             btn_Minimize = new YTDLPGUI.Controls.M3WindowButton();
             btn_Close = new YTDLPGUI.Controls.M3WindowButton();
             contentLayout = new TableLayoutPanel();
@@ -47,7 +48,6 @@ namespace YTDLPGUI
             urlCardLayout = new TableLayoutPanel();
             urlHeaderLayout = new TableLayoutPanel();
             label1 = new Label();
-            btn_Paste = new YTDLPGUI.Controls.M3Button();
             urlInputBox = new YTDLPGUI.Controls.M3Card();
             tb_URL = new TextBox();
             cardPath = new YTDLPGUI.Controls.M3Card();
@@ -237,8 +237,7 @@ namespace YTDLPGUI
             // tabSelector
             // 
             tabSelector.Anchor = AnchorStyles.None;
-            tabSelector.BackColor = Color.Transparent;
-            tabSelector.Font = new Font("Cascadia Mono SemiBold", 9.5F, FontStyle.Regular);
+            tabSelector.Font = new Font("Consolas", 9.5F, FontStyle.Regular);
             tabSelector.Items = new string[]
     {
     "VIDEO",
@@ -254,13 +253,15 @@ namespace YTDLPGUI
             // 
             rightHeaderFlow.Anchor = AnchorStyles.Right;
             rightHeaderFlow.AutoSize = true;
+            rightHeaderFlow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             rightHeaderFlow.BackColor = Color.Transparent;
             rightHeaderFlow.Controls.Add(btn_TopUpdate);
+            rightHeaderFlow.Controls.Add(btn_Console);
             rightHeaderFlow.Controls.Add(btn_Minimize);
             rightHeaderFlow.Controls.Add(btn_Close);
-            rightHeaderFlow.Location = new Point(839, 13);
+            rightHeaderFlow.Location = new Point(869, 13);
             rightHeaderFlow.Name = "rightHeaderFlow";
-            rightHeaderFlow.Size = new Size(196, 36);
+            rightHeaderFlow.Size = new Size(166, 36);
             rightHeaderFlow.TabIndex = 2;
             rightHeaderFlow.WrapContents = false;
             // 
@@ -270,31 +271,46 @@ namespace YTDLPGUI
             btn_TopUpdate.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.NeutralTonal;
             btn_TopUpdate.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
             btn_TopUpdate.Location = new Point(0, 0);
-            btn_TopUpdate.Margin = new Padding(0, 0, 10, 0);
+            btn_TopUpdate.Margin = new Padding(0, 0, 6, 0);
             btn_TopUpdate.Name = "btn_TopUpdate";
-            btn_TopUpdate.Size = new Size(108, 36);
+            btn_TopUpdate.Size = new Size(36, 36);
             btn_TopUpdate.TabIndex = 0;
-            btn_TopUpdate.Text = "檢查更新";
+            btn_TopUpdate.Text = "";
+            btn_TopUpdate.VectorIcon = YTDLPGUI.Controls.M3VectorIcon.Update;
             btn_TopUpdate.Click += btn_Update_Click;
+            // 
+            // btn_Console
+            // 
+            btn_Console.BackColor = Color.Transparent;
+            btn_Console.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.NeutralTonal;
+            btn_Console.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            btn_Console.Location = new Point(42, 0);
+            btn_Console.Margin = new Padding(0, 0, 10, 0);
+            btn_Console.Name = "btn_Console";
+            btn_Console.Size = new Size(36, 36);
+            btn_Console.TabIndex = 1;
+            btn_Console.Text = "";
+            btn_Console.VectorIcon = YTDLPGUI.Controls.M3VectorIcon.Console;
+            btn_Console.Click += btn_Console_Click;
             // 
             // btn_Minimize
             // 
             btn_Minimize.BackColor = Color.Transparent;
             btn_Minimize.Kind = YTDLPGUI.Controls.M3WindowButtonKind.Minimize;
-            btn_Minimize.Location = new Point(118, 0);
+            btn_Minimize.Location = new Point(88, 0);
             btn_Minimize.Margin = new Padding(0, 0, 6, 0);
             btn_Minimize.Name = "btn_Minimize";
             btn_Minimize.Size = new Size(36, 36);
-            btn_Minimize.TabIndex = 1;
+            btn_Minimize.TabIndex = 2;
             // 
             // btn_Close
             // 
             btn_Close.BackColor = Color.Transparent;
-            btn_Close.Location = new Point(160, 0);
+            btn_Close.Location = new Point(130, 0);
             btn_Close.Margin = new Padding(0);
             btn_Close.Name = "btn_Close";
             btn_Close.Size = new Size(36, 36);
-            btn_Close.TabIndex = 2;
+            btn_Close.TabIndex = 3;
             // 
             // contentLayout
             // 
@@ -368,21 +384,19 @@ namespace YTDLPGUI
             urlCardLayout.Location = new Point(16, 12);
             urlCardLayout.Name = "urlCardLayout";
             urlCardLayout.RowCount = 2;
-            urlCardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+            urlCardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
             urlCardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             urlCardLayout.Size = new Size(511, 172);
             urlCardLayout.TabIndex = 0;
             // 
             // urlHeaderLayout
             // 
-            urlHeaderLayout.ColumnCount = 2;
+            urlHeaderLayout.ColumnCount = 1;
             urlHeaderLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            urlHeaderLayout.ColumnStyles.Add(new ColumnStyle());
             urlHeaderLayout.Controls.Add(label1, 0, 0);
-            urlHeaderLayout.Controls.Add(btn_Paste, 1, 0);
             urlHeaderLayout.Dock = DockStyle.Fill;
             urlHeaderLayout.Location = new Point(0, 0);
-            urlHeaderLayout.Margin = new Padding(0, 0, 0, 6);
+            urlHeaderLayout.Margin = new Padding(0);
             urlHeaderLayout.Name = "urlHeaderLayout";
             urlHeaderLayout.RowCount = 1;
             urlHeaderLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
@@ -402,31 +416,17 @@ namespace YTDLPGUI
             label1.TabIndex = 0;
             label1.Text = "網址 (URL)";
             // 
-            // btn_Paste
-            // 
-            btn_Paste.Anchor = AnchorStyles.Right;
-            btn_Paste.BackColor = Color.Transparent;
-            btn_Paste.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.Tonal;
-            btn_Paste.Font = new Font("Microsoft JhengHei UI", 8.5F, FontStyle.Bold);
-            btn_Paste.Location = new Point(402, 3);
-            btn_Paste.Name = "btn_Paste";
-            btn_Paste.Size = new Size(106, 22);
-            btn_Paste.TabIndex = 1;
-            btn_Paste.Text = "貼上 (Paste)";
-            btn_Paste.Click += btn_Paste_Click;
-            // 
             // urlInputBox
             // 
-            urlInputBox.BackColor = Color.Transparent;
             urlInputBox.CardBackColor = Color.FromArgb(246, 242, 244);
             urlInputBox.Controls.Add(tb_URL);
             urlInputBox.CornerRadius = 10;
             urlInputBox.Dock = DockStyle.Fill;
-            urlInputBox.Location = new Point(0, 38);
-            urlInputBox.Margin = new Padding(0, 4, 0, 0);
+            urlInputBox.Location = new Point(0, 34);
+            urlInputBox.Margin = new Padding(0, 6, 0, 0);
             urlInputBox.Name = "urlInputBox";
             urlInputBox.Padding = new Padding(10, 8, 10, 8);
-            urlInputBox.Size = new Size(511, 134);
+            urlInputBox.Size = new Size(511, 138);
             urlInputBox.TabIndex = 1;
             // 
             // tb_URL
@@ -1301,6 +1301,7 @@ namespace YTDLPGUI
         private YTDLPGUI.Controls.M3SegmentedTabs tabSelector;
         private FlowLayoutPanel rightHeaderFlow;
         private YTDLPGUI.Controls.M3Button btn_TopUpdate;
+        private YTDLPGUI.Controls.M3Button btn_Console;
         private YTDLPGUI.Controls.M3WindowButton btn_Minimize;
         private YTDLPGUI.Controls.M3WindowButton btn_Close;
         private TableLayoutPanel contentLayout;
@@ -1310,7 +1311,6 @@ namespace YTDLPGUI
         private TableLayoutPanel urlCardLayout;
         private TableLayoutPanel urlHeaderLayout;
         private Label label1;
-        private YTDLPGUI.Controls.M3Button btn_Paste;
         private YTDLPGUI.Controls.M3Card urlInputBox;
         private TextBox tb_URL;
         private YTDLPGUI.Controls.M3Card cardPath;

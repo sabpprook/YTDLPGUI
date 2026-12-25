@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
@@ -7,6 +8,7 @@ namespace YTDLPGUI.Controls;
 
 /// <summary>下載狀態統計小卡（支援數值變動脈衝、多卡同步波浪流光與 M3 Expressive 彈簧浮起／隱藏動畫）。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(Label))]
 [DefaultProperty(nameof(ValueText))]
 [DefaultEvent(nameof(Click))]
 public class M3StatCard : M3AnimatedControl
@@ -23,12 +25,24 @@ public class M3StatCard : M3AnimatedControl
     private float _waveStrength;
     private float _wavePulse;
     private float _waveSheenPos = 1.5f;
+    private Font? _captionFont;
 
     /// <summary>重置所有統計小卡共用的波浪基準時鐘，讓新任務一律從最左側小卡起波。</summary>
     public static void ResetWaveClock() =>
         Volatile.Write(ref _waveOriginTimestamp, Stopwatch.GetTimestamp());
 
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set => base.Text = value ?? string.Empty;
+    }
+
     [Category("M3 Expressive"), Description("上方小標題文字。"), DefaultValue("")]
+    [Localizable(true)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string Caption
     {
@@ -43,6 +57,7 @@ public class M3StatCard : M3AnimatedControl
     } = string.Empty;
 
     [Category("M3 Expressive"), Description("下方顯示的數值文字。"), DefaultValue("")]
+    [Localizable(true)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string ValueText
     {
@@ -206,10 +221,40 @@ public class M3StatCard : M3AnimatedControl
         set { if (field == value) return; field = value; Invalidate(); }
     } = true;
 
+    protected override Size DefaultSize => new(140, 52);
+
     public M3StatCard() : base(supportsTransparent: false)
     {
         BackColor = M3Palette.Card;
-        Size = new Size(140, 52);
+        Font = M3Fonts.GetUi(10.5F, FontStyle.Bold);
+    }
+
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        _captionFont?.Dispose();
+        _captionFont = null;
+        Invalidate();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _captionFont?.Dispose();
+            _captionFont = null;
+        }
+        base.Dispose(disposing);
+    }
+
+    private Font GetCaptionFont()
+    {
+        float capSize = Math.Max(6.5f, Font.Size - 2.5f);
+        if (ReferenceEquals(Font, M3Fonts.GetUi(Font.Size, Font.Style)))
+            return M3Fonts.GetUi(capSize, FontStyle.Bold);
+
+        _captionFont ??= new Font(Font.FontFamily, capSize, FontStyle.Bold, Font.Unit);
+        return _captionFont;
     }
 
     protected override bool HasPendingAnimation() =>
@@ -380,8 +425,10 @@ public class M3StatCard : M3AnimatedControl
         float padX = 12f * s;
         float padY = 5f * s;
         float halfH = Math.Max(1f, (Height - padY * 2) / 2f);
-        g.DrawString(Caption, M3Fonts.GetUi(8F, FontStyle.Bold), captionBrush, new RectangleF(padX, padY, Width - padX * 2, halfH), sf);
-        Font valueFont = M3Fonts.GetForText(ValueText, 10.5F, FontStyle.Bold, preferMono: UseMonoValueFont);
+        g.DrawString(Caption, GetCaptionFont(), captionBrush, new RectangleF(padX, padY, Width - padX * 2, halfH), sf);
+        Font valueFont = UseMonoValueFont
+            ? M3Fonts.GetForText(ValueText, Font.Size, Font.Style, preferMono: true)
+            : Font;
         g.DrawString(ValueText, valueFont, valueBrush, new RectangleF(padX, padY + halfH, Width - padX * 2, halfH), sf);
 
         if (transformState is not null)

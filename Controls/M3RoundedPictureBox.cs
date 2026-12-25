@@ -6,6 +6,7 @@ namespace YTDLPGUI.Controls;
 
 /// <summary>圓角裁切縮圖預覽框（採 Center-Crop 滿版填滿並繪製細外框）。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(PictureBox))]
 [DefaultProperty(nameof(Image))]
 public class M3RoundedPictureBox : PictureBox
 {
@@ -18,6 +19,7 @@ public class M3RoundedPictureBox : PictureBox
     } = 16;
 
     [Category("M3 Expressive"), Description("尚未載入縮圖時的佔位提示文字。"), DefaultValue("預覽縮圖")]
+    [Localizable(true)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string PlaceholderText
     {
@@ -63,10 +65,14 @@ public class M3RoundedPictureBox : PictureBox
         set { field = Math.Max(0f, value); Invalidate(); }
     } = 1.2f;
 
+    private bool ShouldSerializeBackColor() => BackColor != M3Palette.Card;
+    public override void ResetBackColor() => BackColor = M3Palette.Card;
+
     public M3RoundedPictureBox()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
         BackColor = M3Palette.Card;
+        Font = M3Fonts.GetUi(9.5F);
         SizeMode = PictureBoxSizeMode.Zoom;
     }
 
@@ -108,7 +114,7 @@ public class M3RoundedPictureBox : PictureBox
         else if (!string.IsNullOrEmpty(PlaceholderText))
         {
             using var brush = new SolidBrush(PlaceholderTextColor);
-            g.DrawString(PlaceholderText, M3Fonts.GetUi(9.5F), brush, rect, M3Palette.GetTypographicFormat(StringAlignment.Center));
+            g.DrawString(PlaceholderText, Font, brush, rect, M3Palette.GetTypographicFormat(StringAlignment.Center));
         }
 
         g.Restore(clipState);

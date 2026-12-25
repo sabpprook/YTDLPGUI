@@ -5,11 +5,15 @@ namespace YTDLPGUI.Controls;
 
 /// <summary>附帶主標與副標的可選取 M3 卡片（供 Default / Custom 模式切換使用）。</summary>
 [ToolboxItem(true)]
+[ToolboxBitmap(typeof(RadioButton))]
 [DefaultProperty(nameof(Title))]
 [DefaultEvent(nameof(Click))]
 public class M3OptionCard : M3Card
 {
+    private Font? _subtitleFont;
+
     [Category("M3 Expressive"), Description("選項卡主標題文字。"), DefaultValue("")]
+    [Localizable(true)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string Title
     {
@@ -18,6 +22,7 @@ public class M3OptionCard : M3Card
     } = string.Empty;
 
     [Category("M3 Expressive"), Description("選項卡副標題說明文字。"), DefaultValue("")]
+    [Localizable(true)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string Subtitle
     {
@@ -45,11 +50,42 @@ public class M3OptionCard : M3Card
     private bool ShouldSerializeSubtitleColor() => SubtitleColor != M3Palette.TextSecondary;
     private void ResetSubtitleColor() => SubtitleColor = M3Palette.TextSecondary;
 
+    protected override Size DefaultSize => new(160, 68);
+    protected override Cursor DefaultCursor => Cursors.Hand;
+
     public M3OptionCard()
     {
         IsSelectable = true;
         CornerRadius = 16;
-        Size = new Size(160, 68);
+        Font = M3Fonts.GetUi(10.5F, FontStyle.Bold);
+    }
+
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        _subtitleFont?.Dispose();
+        _subtitleFont = null;
+        Invalidate();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _subtitleFont?.Dispose();
+            _subtitleFont = null;
+        }
+        base.Dispose(disposing);
+    }
+
+    private Font GetSubtitleFont()
+    {
+        float subSize = Math.Max(6.5f, Font.Size - 2f);
+        if (ReferenceEquals(Font, M3Fonts.GetUi(Font.Size, Font.Style)))
+            return M3Fonts.GetUi(subSize);
+
+        _subtitleFont ??= new Font(Font.FontFamily, subSize, FontStyle.Regular, Font.Unit);
+        return _subtitleFont;
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -67,7 +103,7 @@ public class M3OptionCard : M3Card
         float padY = 8f * s;
         float availW = Width - padX * 2 - (ShowCheckBadge ? 22f * s : 0f);
         float innerH = Math.Max(1f, Height - padY * 2);
-        g.DrawString(Title, M3Fonts.GetUi(10.5F, FontStyle.Bold), titleBrush, new RectangleF(padX, padY, availW, innerH * 0.55f), sf);
-        g.DrawString(Subtitle, M3Fonts.GetUi(8.5F), subBrush, new RectangleF(padX, padY + innerH * 0.52f, Width - padX * 2, innerH * 0.48f), sf);
+        g.DrawString(Title, Font, titleBrush, new RectangleF(padX, padY, availW, innerH * 0.55f), sf);
+        g.DrawString(Subtitle, GetSubtitleFont(), subBrush, new RectangleF(padX, padY + innerH * 0.52f, Width - padX * 2, innerH * 0.48f), sf);
     }
 }
