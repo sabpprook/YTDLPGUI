@@ -19,6 +19,7 @@ public partial class fmOptions : Form
     public fmOptions()
     {
         InitializeComponent();
+        M3Style.ApplyFramelessChrome(this, fitOnShown: true);
         M3Style.EnableWindowDrag(this, headerPanel, headerGrid, iconBadge, lblTitle);
         _presetButtons = [btnTplDefault, btnTplArchive, btnTplPlaylist, btnTplAlbum, btnTplSingle];
 
@@ -34,25 +35,6 @@ public partial class fmOptions : Form
     }
 
     // ─── 生命週期 ────────────────────────────────────────────
-
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        M3Style.ApplyRoundedWindow(this);
-    }
-
-    protected override void OnShown(EventArgs e)
-    {
-        base.OnShown(e);
-        M3Style.FitToWorkingArea(this);
-    }
-
-    protected override void OnDpiChanged(DpiChangedEventArgs e)
-    {
-        base.OnDpiChanged(e);
-        M3Style.FitToWorkingArea(this);
-        Invalidate(true);
-    }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -149,9 +131,9 @@ public partial class fmOptions : Form
 
     private void SetupTooltips()
     {
-        SetPairedToolTip(lblCookies, sw_Cookies, "需為 Netscape 格式，建議用瀏覽器插件\n（如 Get cookies.txt LOCALLY）\n匯出並放於程式目錄", "cookies.txt 格式說明");
-        SetPairedToolTip(lblYtMusicHq, sw_YtMusicHq, "需搭配 cookies.txt，透過 web_music\n用戶端取得 256K 高音質音軌", "YT Music 高音質");
-        SetPairedToolTip(lblFragments, combo_Fragments, "同時下載的分段數（建議 3～5）；\n設太高可能觸發網站限流", "下載併發分片數");
+        _toolTip.SetToolTip("需為 Netscape 格式，建議用瀏覽器插件\n（如 Get cookies.txt LOCALLY）\n匯出並放於程式目錄", "cookies.txt 格式說明", lblCookies, sw_Cookies);
+        _toolTip.SetToolTip("需搭配 cookies.txt，透過 web_music\n用戶端取得 256K 高音質音軌", "YT Music 高音質", lblYtMusicHq, sw_YtMusicHq);
+        _toolTip.SetToolTip("同時下載的分段數（建議 3～5）；\n設太高可能觸發網站限流", "下載併發分片數", lblFragments, combo_Fragments);
 
         _toolTip.SetToolTip(btnTplDefault, "影片標題.mp4", "一般下載");
         _toolTip.SetToolTip(btnTplArchive, "[2026-12-22] 影片標題 [頻道名稱].mp4", "頻道＋日期歸檔");
@@ -159,19 +141,13 @@ public partial class fmOptions : Form
         _toolTip.SetToolTip(btnTplAlbum, "演出者/專輯名稱/01 - 歌名.m4a", "音樂專輯");
         _toolTip.SetToolTip(btnTplSingle, "演出者 - 歌名.mp3", "音樂單曲");
 
-        SetPairedToolTip(lblPlaylistItems, tb_PlaylistItems, "指定下載編號範圍（空白代表全部）\n範例：1:5 或 1:3,7,9:12", "選取範圍語法");
-        SetPairedToolTip(lblLive, sw_LiveFromStart, "僅支援 YouTube，從直播開頭下載\n暫存於 .ytdlp_temp，完成後自動清理", "從頭下載直播");
-        SetPairedToolTip(lblWriteSubs, sw_WriteSubs, "將字幕另存為外掛檔案；\nAUDIO 模式自動轉為 .lrc 同步歌詞", "下載字幕檔案");
-        SetPairedToolTip(lblEmbedSubs, sw_EmbedSubs, "僅支援影片容器（MP4／MKV）；\nAUDIO 模式改輸出外掛 .lrc 歌詞檔", "影片內嵌字幕");
-        SetPairedToolTip(lblSubFormat, combo_SubFormat, "下載字幕後轉換為指定格式\n（none 為保留原始格式）", "字幕轉換格式");
-        SetPairedToolTip(lblSubLangs, tb_SubLangs, "逗號分隔語言代碼，前加 - 表示排除\n範例：en,ja,zh-Hant,-live_chat", "字幕語言代碼");
-        SetPairedToolTip(lblEmbedThumbnail, sw_EmbedThumbnail, "自動轉為最高品質 JPG 後內嵌封面，\n確保各播放器相容顯示", "內嵌縮圖封面");
-    }
-
-    private void SetPairedToolTip(Control label, Control control, string caption, string title)
-    {
-        _toolTip.SetToolTip(label, caption, title);
-        _toolTip.SetToolTip(control, caption, title);
+        _toolTip.SetToolTip("指定下載編號範圍（空白代表全部）\n範例：1:5 或 1:3,7,9:12", "選取範圍語法", lblPlaylistItems, tb_PlaylistItems);
+        _toolTip.SetToolTip("僅支援 YouTube，從直播開頭下載\n暫存於 .ytdlp_temp，完成後自動清理", "從頭下載直播", lblLive, sw_LiveFromStart);
+        _toolTip.SetToolTip("將字幕另存為外掛檔案；\nAUDIO 模式自動轉為 .lrc 同步歌詞", "下載字幕檔案", lblWriteSubs, sw_WriteSubs);
+        _toolTip.SetToolTip("僅支援影片容器（MP4／MKV）；\nAUDIO 模式改輸出外掛 .lrc 歌詞檔", "影片內嵌字幕", lblEmbedSubs, sw_EmbedSubs);
+        _toolTip.SetToolTip("下載字幕後轉換為指定格式\n（none 為保留原始格式）", "字幕轉換格式", lblSubFormat, combo_SubFormat);
+        _toolTip.SetToolTip("逗號分隔語言代碼，前加 - 表示排除\n範例：en,ja,zh-Hant,-live_chat", "字幕語言代碼", lblSubLangs, tb_SubLangs);
+        _toolTip.SetToolTip("自動轉為最高品質 JPG 後內嵌封面，\n確保各播放器相容顯示", "內嵌縮圖封面", lblEmbedThumbnail, sw_EmbedThumbnail);
     }
 
     private void BindAutoSave()

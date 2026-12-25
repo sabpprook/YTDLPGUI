@@ -41,7 +41,8 @@ public partial class fmGUI : Form
             iconBadgePic.Image = badgeIcon.ToBitmap();
         }
 
-        // 無框視窗按鈕與標題列拖曳
+        // 無框視窗樣式、按鈕與標題列拖曳
+        M3Style.ApplyFramelessChrome(this);
         btn_Minimize.Click += (_, _) => WindowState = FormWindowState.Minimized;
         btn_Close.Click += (_, _) => Close();
         M3Style.EnableWindowDrag(this, headerPanel, headerLayout, brandRow, iconBadge, iconBadgePic, labelAppTitle);
@@ -118,41 +119,22 @@ public partial class fmGUI : Form
         };
 
         // 僅為專業選項與需補充說明的控制項設定 M3ToolTip（同步綁定左側標籤與右側控制項）
-        SetPairedToolTip(label4, combo_VCodec, "AVC：相容性最高\nVP9：支援 4K／HDR\nAV1：體積最小，需硬體解碼", "Video 編碼");
-        SetPairedToolTip(label9, combo_ACodec, "mp4a (AAC)：相容性最高\nopus：壓縮效率佳（多配 MKV）", "Audio 編碼");
-        SetPairedToolTip(lblUseMkv, sw_UseMkv, "相容所有畫質、音訊編碼與字幕格式，\n適合完整保存原始串流", "MKV 封裝");
-        SetPairedToolTip(label10, combo_ConvertCodec, "BEST：保留原音軌不轉檔\nM4A：音質高於原檔時免重轉\nMP3／FLAC：以 FFmpeg 轉檔", "輸出格式");
-        SetPairedToolTip(label11, combo_ConvertBitrate, "M4A 高於原檔位元率時自動免重轉；\nMP3 與響度正規化依此位元率輸出", "轉檔音質");
-        SetPairedToolTip(lblSplitChapters, sw_SplitChapters, "依影片時間軸章節切分為獨立音檔，\n並自動存於同名子資料夾", "按章節分割");
-        SetPairedToolTip(lblNormalizeLoudness, sw_NormalizeLoudness, "依 EBU R128 (-14 LUFS) 平衡音量，\n勾選時一律重新編碼（BEST 停用）", "響度正規化");
-    }
-
-    private void SetPairedToolTip(Control label, Control control, string caption, string title)
-    {
-        _toolTip.SetToolTip(label, caption, title);
-        _toolTip.SetToolTip(control, caption, title);
+        _toolTip.SetToolTip("AVC：相容性最高\nVP9：支援 4K／HDR\nAV1：體積最小，需硬體解碼", "Video 編碼", label4, combo_VCodec);
+        _toolTip.SetToolTip("mp4a (AAC)：相容性最高\nopus：壓縮效率佳（多配 MKV）", "Audio 編碼", label9, combo_ACodec);
+        _toolTip.SetToolTip("相容所有畫質、音訊編碼與字幕格式，\n適合完整保存原始串流", "MKV 封裝", lblUseMkv, sw_UseMkv);
+        _toolTip.SetToolTip("BEST：保留原音軌不轉檔\nM4A：音質高於原檔時免重轉\nMP3／FLAC：以 FFmpeg 轉檔", "輸出格式", label10, combo_ConvertCodec);
+        _toolTip.SetToolTip("M4A 高於原檔位元率時自動免重轉；\nMP3 與響度正規化依此位元率輸出", "轉檔音質", label11, combo_ConvertBitrate);
+        _toolTip.SetToolTip("依影片時間軸章節切分為獨立音檔，\n並自動存於同名子資料夾", "按章節分割", lblSplitChapters, sw_SplitChapters);
+        _toolTip.SetToolTip("依 EBU R128 (-14 LUFS) 平衡音量，\n勾選時一律重新編碼（BEST 停用）", "響度正規化", lblNormalizeLoudness, sw_NormalizeLoudness);
     }
 
     // ─── 生命週期 ────────────────────────────────────────────
-
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        M3Style.ApplyRoundedWindow(this);
-    }
 
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
         if (!IsDisposed)
             Helper.EnsureWindowsLongPathsEnabled(this);
-    }
-
-    protected override void OnDpiChanged(DpiChangedEventArgs e)
-    {
-        base.OnDpiChanged(e);
-        M3Style.FitToWorkingArea(this);
-        Invalidate(true);
     }
 
     private void fmGUI_Load(object? sender, EventArgs e)
@@ -475,8 +457,6 @@ public partial class fmGUI : Form
         if (Debugger.IsAttached)
             return;
 #endif
-        _progressIdleTimer.Stop();
-        _progressIdleTimer.Dispose();
         _updateCheckCts?.Cancel();
         _updateCheckCts?.Dispose();
         _updateCheckCts = new CancellationTokenSource();
@@ -582,10 +562,9 @@ public partial class fmGUI : Form
 
         _progressIndicatorsVisible = true;
         progressBarDownload.SetRevealed(true, delayMs: 0);
-        statSize.SetRevealed(true, delayMs: 160);
-        statSpeed.SetRevealed(true, delayMs: 290);
-        statProgress.SetRevealed(true, delayMs: 420);
-        statEta.SetRevealed(true, delayMs: 550);
+        ReadOnlySpan<M3StatCard> cards = [statSize, statSpeed, statProgress, statEta];
+        for (int i = 0; i < cards.Length; i++)
+            cards[i].SetRevealed(true, delayMs: 160 + i * 130);
     }
 
     /// <summary>隱藏進度條與 4 張小卡（退場時小卡先淡出下沉，160ms 後進度條收合）。</summary>
@@ -598,21 +577,9 @@ public partial class fmGUI : Form
             return;
 
         _progressIndicatorsVisible = false;
-        if (immediate)
-        {
-            statSize.SetRevealed(false, immediate: true);
-            statSpeed.SetRevealed(false, immediate: true);
-            statProgress.SetRevealed(false, immediate: true);
-            statEta.SetRevealed(false, immediate: true);
-            progressBarDownload.SetRevealed(false, immediate: true);
-            return;
-        }
-
-        statSize.SetRevealed(false, delayMs: 0);
-        statSpeed.SetRevealed(false, delayMs: 0);
-        statProgress.SetRevealed(false, delayMs: 0);
-        statEta.SetRevealed(false, delayMs: 0);
-        progressBarDownload.SetRevealed(false, delayMs: 160);
+        foreach (M3StatCard card in (ReadOnlySpan<M3StatCard>)[statSize, statSpeed, statProgress, statEta])
+            card.SetRevealed(false, delayMs: 0, immediate: immediate);
+        progressBarDownload.SetRevealed(false, delayMs: immediate ? 0 : 160, immediate: immediate);
     }
 
     /// <summary>依目前階段（yt-dlp 下載 vs. FFmpeg 轉檔／正規化）切換進度條與 4 張小卡的配色與說明文字。</summary>
@@ -651,10 +618,6 @@ public partial class fmGUI : Form
         }
     }
 
-    /// <summary>從任意執行緒更新下載狀態小卡與進度條。</summary>
-    public void UpdateProgress(string progress = "", string size = "", string speed = "", string eta = "", bool preserveMissing = false) =>
-        this.RunOnUiThread(() => ApplyProgressUi(progress, size, speed, eta, preserveMissing, reveal: true));
-
     private void ApplyProgressUi(
         string progress,
         string size,
@@ -666,26 +629,19 @@ public partial class fmGUI : Form
     {
         ApplyProgressStageTheme(stage);
 
-        if (!string.IsNullOrEmpty(progress))
-            statProgress.ValueText = progress;
-        else if (!preserveMissing)
-            statProgress.ValueText = "-";
+        void ApplyCard(M3StatCard card, string value)
+        {
+            if (!string.IsNullOrEmpty(value))
+                card.ValueText = value;
+            else if (!preserveMissing)
+                card.ValueText = "-";
+        }
 
-        if (!string.IsNullOrEmpty(size))
-            statSize.ValueText = size;
-        else if (!preserveMissing)
-            statSize.ValueText = "-";
-
-        // yt-dlp 切換串流或分片間隙可能短暫回報 Unknown B/s / NA，此時保留上一筆有效速度避免閃爍成 "-"
-        if (!string.IsNullOrEmpty(speed))
-            statSpeed.ValueText = speed;
-        else if (!preserveMissing)
-            statSpeed.ValueText = "-";
-
-        if (!string.IsNullOrEmpty(eta))
-            statEta.ValueText = eta;
-        else if (!preserveMissing)
-            statEta.ValueText = "-";
+        // yt-dlp 切換串流或分片間隙可能短暫回報空值，preserveMissing 為 true 時保留上一筆有效值避免閃爍成 "-"
+        ApplyCard(statProgress, progress);
+        ApplyCard(statSize, size);
+        ApplyCard(statSpeed, speed);
+        ApplyCard(statEta, eta);
 
         if (progress.EndsWith('%'))
         {

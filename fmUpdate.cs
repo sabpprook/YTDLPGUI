@@ -25,15 +25,11 @@ public partial class fmUpdate : Form
     public fmUpdate(bool? appUpdateAvailable)
     {
         InitializeComponent();
+        M3Style.ApplyFramelessChrome(this, fitOnShown: true);
         M3Style.EnableWindowDrag(this, headerPanel, headerGrid, iconBadge, lblTitle);
 
-        const string updateAppTip = "從 GitHub Releases 下載最新主程式，\n驗證 SHA-256 完整性後自動重啟";
-        _toolTip.SetToolTip(lblUpdateApp, updateAppTip, "更新主程式");
-        _toolTip.SetToolTip(sw_UpdateApp, updateAppTip, "更新主程式");
-
-        const string updateCoreTip = "移除舊版 yt-dlp、FFmpeg、Deno，\n重啟後自動下載最新版本";
-        _toolTip.SetToolTip(lblUpdateCore, updateCoreTip, "更新核心執行檔");
-        _toolTip.SetToolTip(sw_UpdateCore, updateCoreTip, "更新核心執行檔");
+        _toolTip.SetToolTip("從 GitHub Releases 下載最新主程式，\n驗證 SHA-256 完整性後自動重啟", "更新主程式", lblUpdateApp, sw_UpdateApp);
+        _toolTip.SetToolTip("移除舊版 yt-dlp、FFmpeg、Deno，\n重啟後自動下載最新版本", "更新核心執行檔", lblUpdateCore, sw_UpdateCore);
 
         if (appUpdateAvailable == true)
         {
@@ -110,25 +106,6 @@ public partial class fmUpdate : Form
     }
 
     // ─── 生命週期 ────────────────────────────────────────────
-
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        M3Style.ApplyRoundedWindow(this);
-    }
-
-    protected override void OnShown(EventArgs e)
-    {
-        base.OnShown(e);
-        M3Style.FitToWorkingArea(this);
-    }
-
-    protected override void OnDpiChanged(DpiChangedEventArgs e)
-    {
-        base.OnDpiChanged(e);
-        M3Style.FitToWorkingArea(this);
-        Invalidate(true);
-    }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {

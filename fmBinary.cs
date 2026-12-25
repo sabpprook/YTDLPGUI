@@ -1,4 +1,4 @@
-﻿using System.IO.Compression;
+using System.IO.Compression;
 using YTDLPGUI.Controls;
 using YTDLPGUI.Utils;
 
@@ -22,6 +22,7 @@ public partial class fmBinary : Form
     public fmBinary()
     {
         InitializeComponent();
+        M3Style.ApplyFramelessChrome(this);
         M3Style.EnableWindowDrag(this, panelTitle, titleLayout, label4);
     }
 
@@ -30,19 +31,6 @@ public partial class fmBinary : Form
         RequiredFiles.All(file => File.Exists(Path.Combine(BinDirectory, file)));
 
     // ─── 生命週期與事件 ──────────────────────────────────────
-
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        M3Style.ApplyRoundedWindow(this);
-    }
-
-    protected override void OnDpiChanged(DpiChangedEventArgs e)
-    {
-        base.OnDpiChanged(e);
-        M3Style.FitToWorkingArea(this);
-        Invalidate(true);
-    }
 
     private void panelTitle_Paint(object? sender, PaintEventArgs e) =>
         M3Style.DrawBottomDivider(e.Graphics, panelTitle);
@@ -128,7 +116,7 @@ public partial class fmBinary : Form
 
         SetProgress(item.ProgressBar, item.PercentLabel, 0);
 
-        string tempDownloadPath = Path.Combine(BinDirectory, $"{item.Name}_{Guid.NewGuid():N}.tmp");
+        string tempDownloadPath = Path.Combine(BinDirectory, $"{item.Name}_{Guid.NewGuid().ToString("N")[..7]}.tmp");
         List<string> tempExtractedPaths = [];
 
         try
@@ -160,7 +148,7 @@ public partial class fmBinary : Form
 
                         if (matchedTarget is not null && !extractedMap.ContainsKey(matchedTarget))
                         {
-                            string tempExtractPath = Path.Combine(BinDirectory, $"{matchedTarget}.{Guid.NewGuid():N}.tmp");
+                            string tempExtractPath = Path.Combine(BinDirectory, $"{matchedTarget}.{Guid.NewGuid().ToString("N")[..7]}.tmp");
                             tempExtractedPaths.Add(tempExtractPath);
                             entry.ExtractToFile(tempExtractPath, overwrite: true);
                             extractedMap[matchedTarget] = tempExtractPath;
