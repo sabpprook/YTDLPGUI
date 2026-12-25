@@ -93,7 +93,7 @@ public partial class fmGUI : Form
 
             try
             {
-                Process.Start("explorer.exe", folder);
+                Helper.OpenWithShell(folder);
             }
             catch (Exception ex)
             {
@@ -110,7 +110,7 @@ public partial class fmGUI : Form
 
             try
             {
-                Process.Start(new ProcessStartInfo(tag) { UseShellExecute = true });
+                Helper.OpenWithShell(tag);
             }
             catch (Exception ex)
             {

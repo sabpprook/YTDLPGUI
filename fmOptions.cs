@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using YTDLPGUI.Controls;
 using YTDLPGUI.Utils;
 
@@ -110,16 +108,7 @@ public partial class fmOptions : Form
             if (_isDirty)
                 SaveCurrentConfig();
             YTDLPConfig.EnsureAndLoad();
-
-            try
-            {
-                Process.Start(new ProcessStartInfo(YTDLPConfig.ConfigPath) { UseShellExecute = true });
-            }
-            catch (Win32Exception)
-            {
-                // 系統未關聯 .conf 副檔名時自動改以記事本開啟
-                Process.Start("notepad.exe", $"\"{YTDLPConfig.ConfigPath}\"");
-            }
+            Helper.OpenWithShell(YTDLPConfig.ConfigPath, fallbackToNotepad: true);
         }
         catch (Exception ex)
         {

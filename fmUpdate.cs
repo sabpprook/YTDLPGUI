@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using YTDLPGUI.Controls;
 using YTDLPGUI.Utils;
@@ -60,7 +59,7 @@ public partial class fmUpdate : Form
                 return null;
 
             var remoteTask = FetchRemoteSha256Async(cancellationToken);
-            var localTask = ComputeFileSha256Async(exePath, cancellationToken);
+            var localTask = Helper.ComputeFileSha256Async(exePath, cancellationToken);
 
             await Task.WhenAll((Task)remoteTask, localTask).ConfigureAwait(false);
 
@@ -90,19 +89,6 @@ public partial class fmUpdate : Form
         {
             return null;
         }
-    }
-
-    private static async Task<string> ComputeFileSha256Async(string filePath, CancellationToken cancellationToken)
-    {
-        await using var fs = new FileStream(
-            filePath,
-            FileMode.Open,
-            FileAccess.Read,
-            FileShare.ReadWrite | FileShare.Delete,
-            bufferSize: 81920,
-            useAsync: true);
-        byte[] hash = await SHA256.HashDataAsync(fs, cancellationToken).ConfigureAwait(false);
-        return Convert.ToHexString(hash);
     }
 
     // ─── 生命週期 ────────────────────────────────────────────
@@ -171,7 +157,7 @@ public partial class fmUpdate : Form
                 string? expectedHash = await FetchRemoteSha256Async(ct);
                 if (!string.IsNullOrEmpty(expectedHash))
                 {
-                    string actualHash = await ComputeFileSha256Async(tmpPath, ct);
+                    string actualHash = await Helper.ComputeFileSha256Async(tmpPath, ct);
                     if (!string.Equals(expectedHash, actualHash, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("主程式 SHA-256 驗證失敗，已取消替換。");
                 }

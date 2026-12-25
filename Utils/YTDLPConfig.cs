@@ -19,6 +19,30 @@ internal sealed class YTDLPConfig
 
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
+    private static readonly string[] ManagedDefaultLines =
+    [
+        "--ignore-config",
+        "--encoding \"UTF-8\"",
+        "--retries 10",
+        "--fragment-retries 10",
+        "--retry-sleep 5",
+        "--retry-sleep fragment:10",
+        "--windows-filenames",
+        "--parse-metadata \":(?P<meta_synopsis>)\"",
+        "--parse-metadata \":(?P<meta_purl>)\""
+    ];
+
+    private static readonly string[] ManagedDefaultPrefixes =
+    [
+        "--convert-thumbnails ",
+        "--ppa \"ThumbnailsConvertor:",
+        "--parse-metadata \":(?P<meta_",
+        "--encoding ",
+        "--retries ",
+        "--fragment-retries ",
+        "--retry-sleep "
+    ];
+
     public static readonly IReadOnlyList<OutputTemplatePreset> OutputPresets =
     [
         new("一般下載", DefaultOutputTemplate),
@@ -261,15 +285,8 @@ internal sealed class YTDLPConfig
         sb.AppendLine();
 
         // 基礎穩定性與編碼設定（--ignore-config 阻斷外部全域設定檔覆寫）
-        sb.AppendLine("--ignore-config");
-        sb.AppendLine("--encoding \"UTF-8\"");
-        sb.AppendLine("--retries 10");
-        sb.AppendLine("--fragment-retries 10");
-        sb.AppendLine("--retry-sleep 5");
-        sb.AppendLine("--retry-sleep fragment:10");
-        sb.AppendLine("--windows-filenames");
-        sb.AppendLine("--parse-metadata \":(?P<meta_synopsis>)\"");
-        sb.AppendLine("--parse-metadata \":(?P<meta_purl>)\"");
+        foreach (string line in ManagedDefaultLines)
+            sb.AppendLine(line);
 
         // 輸出檔名模版
         string outTemplate = string.IsNullOrWhiteSpace(OutputTemplate) ? DefaultOutputTemplate : OutputTemplate.Trim();
@@ -342,16 +359,20 @@ internal sealed class YTDLPConfig
         File.WriteAllText(ConfigPath, sb.ToString(), Utf8NoBom);
     }
 
-    private static bool IsManagedDefaultLine(ReadOnlySpan<char> line) =>
-        line.Equals("--ignore-config", StringComparison.OrdinalIgnoreCase) ||
-        line.StartsWith("--convert-thumbnails ", StringComparison.OrdinalIgnoreCase) ||
-        line.StartsWith("--ppa \"ThumbnailsConvertor:", StringComparison.OrdinalIgnoreCase) ||
-        line.StartsWith("--parse-metadata \":(?P<meta_", StringComparison.OrdinalIgnoreCase) ||
-        line.StartsWith("--encoding ", StringComparison.OrdinalIgnoreCase) ||
-        line.StartsWith("--retries ", StringComparison.OrdinalIgnoreCase) ||
-        line.StartsWith("--fragment-retries ", StringComparison.OrdinalIgnoreCase) ||
-        line.StartsWith("--retry-sleep ", StringComparison.OrdinalIgnoreCase) ||
-        line.Equals("--windows-filenames", StringComparison.OrdinalIgnoreCase);
+    private static bool IsManagedDefaultLine(ReadOnlySpan<char> line)
+    {
+        if (line.Equals("--ignore-config", StringComparison.OrdinalIgnoreCase) ||
+            line.Equals("--windows-filenames", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        foreach (string prefix in ManagedDefaultPrefixes)
+        {
+            if (line.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
 
     private static bool TryReadOptionValue(ReadOnlySpan<char> line, ReadOnlySpan<char> optionName, out string value)
     {

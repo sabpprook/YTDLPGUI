@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
+using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32;
@@ -242,6 +243,33 @@ internal static class Helper
         catch
         {
             // 清理空暫存目錄失敗時不中斷主流程
+        }
+    }
+
+    /// <summary>非同步計算指定檔案的 SHA-256 十六進位雜湊字串。</summary>
+    public static async Task<string> ComputeFileSha256Async(string filePath, CancellationToken cancellationToken = default)
+    {
+        await using var fs = new FileStream(
+            filePath,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete,
+            bufferSize: 81920,
+            useAsync: true);
+        byte[] hash = await SHA256.HashDataAsync(fs, cancellationToken).ConfigureAwait(false);
+        return Convert.ToHexString(hash);
+    }
+
+    /// <summary>透過系統預設程式開啟網址、資料夾或檔案；必要時於無關聯應用程式時改以記事本開啟。</summary>
+    public static void OpenWithShell(string target, bool fallbackToNotepad = false)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+        }
+        catch (Win32Exception) when (fallbackToNotepad)
+        {
+            Process.Start("notepad.exe", $"\"{target}\"");
         }
     }
 
