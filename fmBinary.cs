@@ -116,7 +116,7 @@ public partial class fmBinary : Form
 
         SetProgress(item.ProgressBar, item.PercentLabel, 0);
 
-        string tempDownloadPath = Path.Combine(BinDirectory, $"{item.Name}_{Guid.NewGuid().ToString("N")[..7]}.tmp");
+        string tempDownloadPath = Path.Combine(BinDirectory, $"{item.Name}_{Helper.ShortId()}.tmp");
         List<string> tempExtractedPaths = [];
 
         try
@@ -148,7 +148,7 @@ public partial class fmBinary : Form
 
                         if (matchedTarget is not null && !extractedMap.ContainsKey(matchedTarget))
                         {
-                            string tempExtractPath = Path.Combine(BinDirectory, $"{matchedTarget}.{Guid.NewGuid().ToString("N")[..7]}.tmp");
+                            string tempExtractPath = Path.Combine(BinDirectory, $"{matchedTarget}.{Helper.ShortId()}.tmp");
                             tempExtractedPaths.Add(tempExtractPath);
                             entry.ExtractToFile(tempExtractPath, overwrite: true);
                             extractedMap[matchedTarget] = tempExtractPath;

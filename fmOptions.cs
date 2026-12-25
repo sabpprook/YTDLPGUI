@@ -142,7 +142,7 @@ public partial class fmOptions : Form
         _toolTip.SetToolTip(btnTplSingle, "演出者 - 歌名.mp3", "音樂單曲");
 
         _toolTip.SetToolTip("指定下載編號範圍（空白代表全部）\n範例：1:5 或 1:3,7,9:12", "選取範圍語法", lblPlaylistItems, tb_PlaylistItems);
-        _toolTip.SetToolTip("僅支援 YouTube，從直播開頭下載\n暫存於 .ytdlp_temp，完成後自動清理", "從頭下載直播", lblLive, sw_LiveFromStart);
+        _toolTip.SetToolTip("僅支援 YouTube，從直播開頭下載\n暫存於 .ytdlp_tmp，完成後自動清理", "從頭下載直播", lblLive, sw_LiveFromStart);
         _toolTip.SetToolTip("將字幕另存為外掛檔案；\nAUDIO 模式自動轉為 .lrc 同步歌詞", "下載字幕檔案", lblWriteSubs, sw_WriteSubs);
         _toolTip.SetToolTip("僅支援影片容器（MP4／MKV）；\nAUDIO 模式改輸出外掛 .lrc 歌詞檔", "影片內嵌字幕", lblEmbedSubs, sw_EmbedSubs);
         _toolTip.SetToolTip("下載字幕後轉換為指定格式\n（none 為保留原始格式）", "字幕轉換格式", lblSubFormat, combo_SubFormat);

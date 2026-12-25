@@ -1,16 +1,130 @@
-﻿using System.ComponentModel;
+using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Security.Principal;
+using System.Text;
 using Microsoft.Win32;
 using YTDLPGUI.Controls;
 
 namespace YTDLPGUI.Utils;
 
-/// <summary>共用 HTTP 用戶端、安全刪檔與位元組大小解析／格式化輔助類別。</summary>
+/// <summary>共用 HTTP 用戶端、受控子行程執行器、暫存目錄與安全刪檔、位元組大小解析／格式化輔助類別。</summary>
 internal static class Helper
 {
+    public const string TempDirName = ".ytdlp_tmp";
+
+    private static readonly ConcurrentDictionary<int, Process> ActiveProcesses = new();
+
+    /// <summary>產生 7 碼短隨機識別碼（供暫存檔命名避免碰撞）。</summary>
+    public static string ShortId() => Guid.NewGuid().ToString("N")[..7];
+
+    /// <summary>取得指定下載資料夾底下的統一暫存目錄路徑（.ytdlp_tmp）。</summary>
+    public static string GetTempDirectory(string downloadPath) => Path.Combine(downloadPath, TempDirName);
+
+    /// <summary>強制中止所有執行中的受控子行程樹（yt-dlp、ffprobe、ffmpeg）。</summary>
+    public static void AbortAllProcesses()
+    {
+        foreach (var (_, process) in ActiveProcesses)
+            TryKillProcess(process);
+    }
+
+    /// <summary>執行受控外部子行程，支援即時串流讀取 stdout/stderr、保留最新錯誤訊息與取消時整棵行程樹中止。</summary>
+    public static async Task<(int ExitCode, string Stderr)> RunManagedProcessAsync(
+        string fileName,
+        IReadOnlyList<string> arguments,
+        bool redirectStdout,
+        bool redirectStderr,
+        Action<string>? onStdoutLine,
+        Action<string>? onStderrLine,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = fileName,
+            WorkingDirectory = fmBinary.BinDirectory,
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = redirectStdout,
+            RedirectStandardError = redirectStderr,
+        };
+
+        if (redirectStdout)
+            startInfo.StandardOutputEncoding = Encoding.UTF8;
+        if (redirectStderr)
+            startInfo.StandardErrorEncoding = Encoding.UTF8;
+
+        foreach (string arg in arguments)
+            startInfo.ArgumentList.Add(arg);
+
+        var errorLines = new ConcurrentQueue<string>();
+        using var process = new Process { StartInfo = startInfo };
+
+        if (redirectStdout)
+        {
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (!string.IsNullOrEmpty(e.Data))
+                    onStdoutLine?.Invoke(e.Data);
+            };
+        }
+
+        if (redirectStderr)
+        {
+            process.ErrorDataReceived += (_, e) =>
+            {
+                if (string.IsNullOrEmpty(e.Data)) return;
+                onStderrLine?.Invoke(e.Data);
+                errorLines.Enqueue(e.Data);
+                while (errorLines.Count > 20)
+                    errorLines.TryDequeue(out string? _);
+            };
+        }
+
+        process.Start();
+        int pid = process.Id;
+        ActiveProcesses[pid] = process;
+        using var reg = cancellationToken.Register(() => TryKillProcess(process));
+
+        try
+        {
+            if (redirectStdout)
+                process.BeginOutputReadLine();
+            if (redirectStderr)
+                process.BeginErrorReadLine();
+
+            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+            // 確保所有非同步 OutputDataReceived / ErrorDataReceived 事件皆已沖刷完畢
+            process.WaitForExit();
+
+            return (process.ExitCode, string.Join(Environment.NewLine, errorLines));
+        }
+        catch (OperationCanceledException)
+        {
+            TryKillProcess(process);
+            throw;
+        }
+        finally
+        {
+            ActiveProcesses.TryRemove(pid, out _);
+        }
+    }
+
+    private static void TryKillProcess(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+                process.Kill(entireProcessTree: true);
+        }
+        catch
+        {
+            // 行程可能已自然結束或已釋放
+        }
+    }
     /// <summary>共用 HttpClient（具 DNS 輪替與連線池管理），供縮圖載入與版本檢查使用。</summary>
     public static HttpClient SharedHttpClient { get; } = CreateSharedHttpClient();
 
@@ -113,6 +227,61 @@ internal static class Helper
         catch
         {
             // 清理暫存目錄失敗時不中斷主流程
+        }
+    }
+
+    /// <summary>僅當指定目錄存在且完全為空時安全刪除（避免誤刪直播續傳分片）。</summary>
+    public static void TryDeleteEmptyDirectory(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return;
+        try
+        {
+            if (Directory.Exists(path) && !Directory.EnumerateFileSystemEntries(path).Any())
+                Directory.Delete(path, recursive: false);
+        }
+        catch
+        {
+            // 清理空暫存目錄失敗時不中斷主流程
+        }
+    }
+
+    /// <summary>清理外部工具輸出的無效欄位佔位字串（NA / N/A / None / Unknown...）。</summary>
+    public static ReadOnlySpan<char> CleanFieldSpan(ReadOnlySpan<char> value)
+    {
+        ReadOnlySpan<char> trimmed = value.Trim();
+        if (trimmed.IsEmpty ||
+            trimmed is "NA" or "N/A" or "None" or "-" or "---" ||
+            trimmed.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase))
+        {
+            return default;
+        }
+        return trimmed;
+    }
+
+    /// <summary>讀取已落盤檔案的實際磁碟大小並回報至進度顯示。</summary>
+    public static void ReportFinalFileSize(
+        string filePath,
+        string? speed,
+        IProgress<DownloadProgress>? progress,
+        ProgressStage stage = ProgressStage.Download)
+    {
+        if (progress is null) return;
+        try
+        {
+            var info = new FileInfo(filePath);
+            if (info.Exists)
+            {
+                progress.Report(new DownloadProgress(
+                    Progress: string.Empty,
+                    Size: FormatSize(info.Length),
+                    Speed: speed ?? string.Empty,
+                    Eta: "00:00",
+                    Stage: stage));
+            }
+        }
+        catch
+        {
+            // 讀取最終檔案大小失敗不中斷主流程
         }
     }
 

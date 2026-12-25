@@ -96,7 +96,7 @@ internal sealed class YTDLPConfig
 
     /// <summary>
     /// 組裝下載共用基礎參數：引用 yt-dlp.gui.conf、單次執行即時輸出影片中繼資料（ITEM|）與結構化進度（PROG|）。
-    /// 若啟用 --live-from-start，額外指定 .ytdlp_temp 集中暫存大量分片（下載成功後由 YTDLP 自動清理）。
+    /// 若啟用 --live-from-start，額外指定 .ytdlp_tmp 集中暫存大量分片（下載成功後由 YTDLP 自動清理）。
     /// </summary>
     public static List<string> BuildBaseDownloadArguments(
         string url,
@@ -121,7 +121,7 @@ internal sealed class YTDLPConfig
 
             if (config.LiveFromStart)
             {
-                tempDirectory = Path.Combine(downloadPath, ".ytdlp_temp");
+                tempDirectory = Helper.GetTempDirectory(downloadPath);
                 args.Add("-P");
                 args.Add($"temp:{tempDirectory}");
             }

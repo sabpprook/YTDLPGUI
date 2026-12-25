@@ -169,11 +169,13 @@ public partial class fmGUI : Form
                 MessageBoxIcon.Error);
         }
 
-        // 還原下載資料夾設定
+        // 還原下載資料夾設定並清理殘留的空白 .ytdlp_tmp
         string? downloadPath = Properties.Settings.Default.DownloadPath;
         if (string.IsNullOrEmpty(downloadPath))
             downloadPath = Path.GetDirectoryName(Environment.ProcessPath);
         tb_DownloadPath.Text = downloadPath;
+        if (!string.IsNullOrEmpty(downloadPath))
+            Helper.TryDeleteEmptyDirectory(Helper.GetTempDirectory(downloadPath));
 
         // 套用預設選項索引
         combo_MaxRes.SelectedIndex = 2;
@@ -419,7 +421,6 @@ public partial class fmGUI : Form
     private DownloadOptions GetOptions() => new(
         DownloadPath: tb_DownloadPath.Text.Trim(),
         TabIndex: _lastContentTabIndex,
-        VideoDefault: cardDefault.Selected,
         VideoCustom: cardCustom.Selected,
         VideoMaxRes: combo_MaxRes.Text.TrimEnd('P'),
         VideoCodec: combo_VCodec.Text.ToLowerInvariant(),
