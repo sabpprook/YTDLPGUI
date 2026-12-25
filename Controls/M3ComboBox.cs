@@ -175,7 +175,7 @@ public class M3ComboBox : M3AnimatedControl
     protected override Size DefaultSize => new(280, 40);
     protected override Size DefaultMinimumSize => new(100, 36);
 
-    public M3ComboBox() : base(supportsTransparent: true, timerIntervalMs: 15)
+    public M3ComboBox() : base(supportsTransparent: true)
     {
         Font = M3Fonts.GetUi(9.5F, FontStyle.Bold);
         Cursor = Cursors.Hand;

@@ -1,19 +1,32 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
 namespace YTDLPGUI.Controls;
 
-/// <summary>下載狀態統計小卡（支援數值變動脈衝底色、流光掃過與 M3 Expressive 彈簧浮起／隱藏動畫）。</summary>
+/// <summary>下載狀態統計小卡（支援數值變動脈衝、多卡同步波浪流光與 M3 Expressive 彈簧浮起／隱藏動畫）。</summary>
 [ToolboxItem(true)]
 [DefaultProperty(nameof(ValueText))]
 [DefaultEvent(nameof(Click))]
 public class M3StatCard : M3AnimatedControl
 {
+    private const double WavePeriodSeconds = 2.4;
+    private const float WaveActiveWindow = 0.44f;
+    private static readonly double InvTimestampFrequency = 1.0 / Stopwatch.Frequency;
+    private static long _waveOriginTimestamp;
+
     private M3RevealAnimator _reveal = M3RevealAnimator.CreateRevealed();
     private bool _hovered;
     private float _pulse;
     private float _sheenPos = 1.5f;
+    private float _waveStrength;
+    private float _wavePulse;
+    private float _waveSheenPos = 1.5f;
+
+    /// <summary>重置所有統計小卡共用的波浪基準時鐘，讓新任務一律從最左側小卡起波。</summary>
+    public static void ResetWaveClock() =>
+        Volatile.Write(ref _waveOriginTimestamp, Stopwatch.GetTimestamp());
 
     [Category("M3 Expressive"), Description("上方小標題文字。"), DefaultValue("")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -40,11 +53,40 @@ public class M3StatCard : M3AnimatedControl
             if (field == next) return;
             bool hadValue = !string.IsNullOrEmpty(field);
             field = next;
-            if (EnableAnimation && hadValue && IsHandleCreated && Visible && !DesignMode && _reveal.IsRevealed && _reveal.Alpha > 0.25f)
+            if (EnableAnimation && !IsWaveActive && hadValue && IsHandleCreated && Visible && !DesignMode && _reveal.IsRevealed && _reveal.Alpha > 0.25f)
                 TriggerPulse();
             Invalidate();
         }
     } = string.Empty;
+
+    [Category("M3 Expressive"), Description("是否持續播放下載／轉檔中的連動波浪動畫。"), DefaultValue(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public bool IsWaveActive
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            if (field && EnableAnimation && !DesignMode && _reveal.IsVisibleNow)
+                StartAnimation();
+            else if (!field && !EnableAnimation)
+            {
+                _waveStrength = 0f;
+                _wavePulse = 0f;
+                _waveSheenPos = 1.5f;
+            }
+            Invalidate();
+        }
+    }
+
+    [Category("M3 Expressive"), Description("多張小卡連動波浪的相位延遲（0.0~1.0）。"), DefaultValue(0f)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public float WavePhaseOffset
+    {
+        get;
+        set => field = Math.Clamp(value, 0f, 1f);
+    }
 
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -58,12 +100,15 @@ public class M3StatCard : M3AnimatedControl
         {
             _pulse = 0f;
             _sheenPos = 1.5f;
+            _waveStrength = 0f;
+            _wavePulse = 0f;
+            _waveSheenPos = 1.5f;
             StopAnimation();
             Invalidate();
             return;
         }
 
-        if (needsAnim)
+        if (needsAnim || (revealed && IsWaveActive && EnableAnimation && !DesignMode))
             StartAnimation();
         else
             Invalidate();
@@ -161,14 +206,15 @@ public class M3StatCard : M3AnimatedControl
         set { if (field == value) return; field = value; Invalidate(); }
     } = true;
 
-    public M3StatCard() : base(supportsTransparent: false, timerIntervalMs: 16)
+    public M3StatCard() : base(supportsTransparent: false)
     {
         BackColor = M3Palette.Card;
         Size = new Size(140, 52);
     }
 
     protected override bool HasPendingAnimation() =>
-        _reveal.HasPending() || (_reveal.IsVisibleNow && (_pulse > 0f || _sheenPos <= 1.4f));
+        _reveal.HasPending() ||
+        (_reveal.IsVisibleNow && (IsWaveActive || _waveStrength > 0.005f || _pulse > 0f || _sheenPos <= 1.4f));
 
     protected override bool StepAnimation(float dt)
     {
@@ -180,9 +226,50 @@ public class M3StatCard : M3AnimatedControl
             exitPosSpeed: 5.5f,
             exitAlphaSpeed: 6.0f);
 
-        // 脈衝與掃光僅在可見時推進，完全隱藏後清零避免空轉
+        // 波浪與脈衝僅在可見時推進，完全隱藏後清零避免空轉
         if (_reveal.IsVisibleNow)
         {
+            float targetWave = IsWaveActive && EnableAnimation ? 1f : 0f;
+            bool waveFading = M3Anim.StepExp(ref _waveStrength, targetWave, speed: IsWaveActive ? 10f : 7f, dt, epsilon: 0.005f);
+
+            if (_waveStrength > 0.005f)
+            {
+                long origin = Volatile.Read(ref _waveOriginTimestamp);
+                if (origin == 0)
+                {
+                    origin = Stopwatch.GetTimestamp();
+                    Volatile.Write(ref _waveOriginTimestamp, origin);
+                }
+
+                double elapsedSec = (Stopwatch.GetTimestamp() - origin) * InvTimestampFrequency;
+                float cycle = (float)((elapsedSec / WavePeriodSeconds) % 1.0);
+                float shifted = cycle - WavePhaseOffset;
+                if (shifted < 0f)
+                    shifted += 1f;
+
+                if (shifted < WaveActiveWindow)
+                {
+                    float u = shifted / WaveActiveWindow;
+                    float bell = MathF.Sin(MathF.PI * u);
+                    _wavePulse = bell * bell * _waveStrength;
+                    _waveSheenPos = -0.35f + u * 1.70f;
+                }
+                else
+                {
+                    _wavePulse = 0f;
+                    _waveSheenPos = 1.5f;
+                }
+
+                keepRunning = true;
+            }
+            else
+            {
+                _wavePulse = 0f;
+                _waveSheenPos = 1.5f;
+                if (waveFading)
+                    keepRunning = true;
+            }
+
             if (_pulse > 0f)
             {
                 _pulse = Math.Max(0f, _pulse - 3.4f * dt);
@@ -198,6 +285,9 @@ public class M3StatCard : M3AnimatedControl
         {
             _pulse = 0f;
             _sheenPos = 1.5f;
+            _waveStrength = 0f;
+            _wavePulse = 0f;
+            _waveSheenPos = 1.5f;
         }
 
         return keepRunning;
@@ -256,9 +346,10 @@ public class M3StatCard : M3AnimatedControl
         float inset = 1.5f * s;
         var rect = new RectangleF(inset, inset, Width - inset * 2 - 1f, Height - inset * 2 - 1f);
 
-        float highlight = Math.Max(_pulse, HoverEnabled && _hovered && _reveal.IsRevealed ? 0.35f : 0f);
-        Color rawFill = SurfaceColor.Blend(PulseColor, highlight * 0.65f);
-        Color rawBorder = BorderColor.Blend(AccentColor, highlight * 0.55f);
+        float waveHighlight = _wavePulse * 0.62f;
+        float highlight = Math.Max(Math.Max(_pulse, waveHighlight), HoverEnabled && _hovered && _reveal.IsRevealed ? 0.35f : 0f);
+        Color rawFill = SurfaceColor.Blend(PulseColor, highlight * 0.72f);
+        Color rawBorder = BorderColor.Blend(AccentColor, highlight * 0.65f);
 
         Color fill = alpha >= 0.995f ? rawFill : BackColor.Blend(rawFill, alpha);
         Color border = alpha >= 0.995f ? rawBorder : BackColor.Blend(rawBorder, alpha);
@@ -271,8 +362,10 @@ public class M3StatCard : M3AnimatedControl
             g.FillPath(bgBrush, path);
         }
 
-        if (_sheenPos > -0.35f && _sheenPos < 1.35f)
-            g.DrawSheen(path, rect, _sheenPos, widthRatio: 0.45f, centerAlpha: (int)Math.Round(115 * alpha));
+        if (_waveStrength > 0.005f && _waveSheenPos is > -0.35f and < 1.35f)
+            g.DrawSheen(path, rect, _waveSheenPos, widthRatio: 0.48f, centerAlpha: (int)Math.Round(100 * _waveStrength * alpha), angle: 20f);
+        else if (_sheenPos is > -0.35f and < 1.35f)
+            g.DrawSheen(path, rect, _sheenPos, widthRatio: 0.45f, centerAlpha: (int)Math.Round(115 * alpha), angle: 20f);
 
         if (BorderWidth > 0f)
         {

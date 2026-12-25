@@ -19,7 +19,7 @@ internal static class Program
         };
 
         ApplicationConfiguration.Initialize();
-        M3Fonts.InitializeForCurrentOS();
+        M3Fonts.Initialize();
         Application.Run(new fmGUI());
     }
 

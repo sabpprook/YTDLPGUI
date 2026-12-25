@@ -14,8 +14,8 @@ public sealed record M3FontOptions(
     FontStyle DefaultMonoStyle = FontStyle.Regular);
 
 /// <summary>
-/// 集中管理 UI 比例字型與等寬字型（Monospace）的作業系統字體退回偵測、快取池與批次套用：
-/// - 程式啟動於建立表單前呼叫 InitializeForCurrentOS() 或 Initialize(options) 完成初始化；
+/// 集中管理 UI 比例字型與等寬字型（Monospace）的字體退回偵測、快取池與批次套用：
+/// - 程式啟動於建立表單前呼叫 Initialize(...) 完成初始化；
 /// - 內部按 (IsMono, Size, Style) 隨需快取 GDI+ Font 句柄，避免各處寫死字體名稱、字號與粗體；
 /// - GetForText() 使用 SIMD Ascii.IsValid() 零配置判斷純英數／中文，純英數走等寬、含中文自動切回 UI 字型避免系統退回細明體／宋體。
 /// </summary>
@@ -26,12 +26,10 @@ public static class M3Fonts
     private static readonly ConcurrentDictionary<FontKey, Font> Cache = new();
     private static M3FontOptions? _options;
 
-    public static M3FontOptions CurrentOptions => _options ??= ResolveForCurrentOS();
-    public static string UiFontFamily => CurrentOptions.UiFontFamily;
-    public static string MonoFontFamily => CurrentOptions.MonoFontFamily;
+    public static M3FontOptions CurrentOptions => _options ??= ResolveInstalled();
 
-    /// <summary>依目前作業系統版本與本機已安裝字體清單完成初始化（建議於建立第一個 Form 前呼叫）。</summary>
-    public static M3FontOptions InitializeForCurrentOS(
+    /// <summary>依本機已安裝字體清單與偏好順序完成初始化（建議於建立第一個 Form 前呼叫）。</summary>
+    public static M3FontOptions Initialize(
         ReadOnlySpan<string> preferredUiFamilies = default,
         ReadOnlySpan<string> preferredMonoFamilies = default,
         float sizeScale = 1f,
@@ -39,7 +37,7 @@ public static class M3Fonts
         FontStyle defaultUiStyle = FontStyle.Regular,
         FontStyle defaultMonoStyle = FontStyle.Regular)
     {
-        var resolved = ResolveForCurrentOS(
+        var resolved = ResolveInstalled(
             preferredUiFamilies,
             preferredMonoFamilies,
             sizeScale,
@@ -173,14 +171,6 @@ public static class M3Fonts
         textBox.FontChanged += (_, _) => UpdatePadding();
     }
 
-    /// <summary>批次為多個控制項套用 UI 比例字型。</summary>
-    public static void ApplyUi(float size, FontStyle? style = null, params ReadOnlySpan<Control> controls)
-    {
-        Font font = GetUi(size, style);
-        foreach (Control ctrl in controls)
-            ctrl.Font = font;
-    }
-
     /// <summary>批次啟用多個 M3ComboBox 的等寬英數渲染模式（純英數等寬、中文項自動切回 UI 字型）。</summary>
     public static void EnableMonoCombo(params ReadOnlySpan<M3ComboBox> combos)
     {
@@ -199,7 +189,7 @@ public static class M3Fonts
         }, opts);
     }
 
-    private static M3FontOptions ResolveForCurrentOS(
+    private static M3FontOptions ResolveInstalled(
         ReadOnlySpan<string> preferredUiFamilies = default,
         ReadOnlySpan<string> preferredMonoFamilies = default,
         float sizeScale = 1f,
@@ -207,17 +197,12 @@ public static class M3Fonts
         FontStyle defaultUiStyle = FontStyle.Regular,
         FontStyle defaultMonoStyle = FontStyle.Regular)
     {
-        bool isWin11OrLater = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
-
         ReadOnlySpan<string> uiCandidates = preferredUiFamilies.IsEmpty
             ? ["Microsoft JhengHei UI", "Microsoft JhengHei", "Segoe UI"]
             : preferredUiFamilies;
 
-        // Windows 11 內建 Cascadia Mono；Windows 10 優先選系統內建且 FontLink 完整的 Consolas
         ReadOnlySpan<string> monoCandidates = preferredMonoFamilies.IsEmpty
-            ? (isWin11OrLater
-                ? ["Consolas", "Lucida Console"]
-                : ["Consolas", "Lucida Console"])
+            ? ["Consolas", "Lucida Console"]
             : preferredMonoFamilies;
 
         HashSet<string> installed = GetInstalledFamilyNames();

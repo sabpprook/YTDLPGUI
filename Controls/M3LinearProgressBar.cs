@@ -96,7 +96,7 @@ public class M3LinearProgressBar : M3AnimatedControl
 
     protected override Size DefaultSize => new(200, 10);
 
-    public M3LinearProgressBar() : base(supportsTransparent: false, timerIntervalMs: 16)
+    public M3LinearProgressBar() : base(supportsTransparent: false)
     {
         BackColor = M3Palette.Card;
     }

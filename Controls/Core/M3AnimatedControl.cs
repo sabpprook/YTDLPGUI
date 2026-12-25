@@ -37,11 +37,8 @@ public abstract class M3AnimatedControl : Control
         set => field = Math.Clamp(value, 0.2f, 3f);
     } = 1f;
 
-    protected bool IsAnimating => _isAnimating;
-
-    protected M3AnimatedControl(bool supportsTransparent = true, int timerIntervalMs = 16)
+    protected M3AnimatedControl(bool supportsTransparent = true)
     {
-        _ = timerIntervalMs;
         var styles = ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.ResizeRedraw |

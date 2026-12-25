@@ -145,7 +145,7 @@ public class M3Button : M3AnimatedControl
 
     protected override Size DefaultSize => new(110, 38);
 
-    public M3Button() : base(supportsTransparent: true, timerIntervalMs: 16)
+    public M3Button() : base(supportsTransparent: true)
     {
         Cursor = Cursors.Hand;
         Font = M3Fonts.GetUi(9.5F, FontStyle.Bold);

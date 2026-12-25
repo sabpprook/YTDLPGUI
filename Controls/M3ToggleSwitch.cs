@@ -78,7 +78,7 @@ public class M3ToggleSwitch : M3AnimatedControl
     protected override Size DefaultSize => new(48, 28);
     protected override Size DefaultMinimumSize => new(48, 28);
 
-    public M3ToggleSwitch() : base(supportsTransparent: true, timerIntervalMs: 15)
+    public M3ToggleSwitch() : base(supportsTransparent: true)
     {
         Cursor = Cursors.Hand;
     }

@@ -18,6 +18,7 @@ public partial class fmGUI : Form
     private CancellationTokenSource? _downloadCts;
     private CancellationTokenSource? _updateCheckCts;
     private bool? _appUpdateAvailable;
+    private bool _isDownloading;
     private bool _progressIndicatorsVisible;
     private ProgressStage _currentProgressStage = ProgressStage.Download;
     private int _lastContentTabIndex;
@@ -28,7 +29,13 @@ public partial class fmGUI : Form
     {
         InitializeComponent();
 
-        // 下載進度條與 4 張狀態小卡：待機預設隱藏，逾 8 秒無狀態更新自動收合
+        // 4 張狀態小卡微斜角由左到右連動波浪相位（左上 → 左下 → 右上 → 右下）
+        statSize.WavePhaseOffset = 0.00f;
+        statProgress.WavePhaseOffset = 0.06f;
+        statSpeed.WavePhaseOffset = 0.22f;
+        statEta.WavePhaseOffset = 0.28f;
+
+        // 下載進度條與 4 張狀態小卡：待機預設隱藏，下載結束逾 8 秒無活動自動收合
         _progressIdleTimer = new System.Windows.Forms.Timer { Interval = ProgressIdleHideMs };
         _progressIdleTimer.Tick += (_, _) =>
         {
@@ -319,9 +326,11 @@ public partial class fmGUI : Form
         Interlocked.Increment(ref _thumbnailGeneration);
         SetThumbnailImage(null);
         _lastProgressUiTick = 0;
-        ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: false, stage: ProgressStage.Download);
+        _isDownloading = true;
+        _progressIdleTimer.Stop();
         progressBarDownload.Value = 0;
-        HideProgressIndicators();
+        ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: true, stage: ProgressStage.Download);
+        SetCardsWaveActive(true);
 
         // Progress<T> 已自動封送至 UI 執行緒，搭配 45ms 節流避免高頻進度造成介面重繪負擔
         var progress = new Progress<DownloadProgress>(p =>
@@ -379,7 +388,7 @@ public partial class fmGUI : Form
                             else
                                 _toolTip.RemoveToolTip(label_Title);
                             progressBarDownload.Value = 0;
-                            ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: false, stage: ProgressStage.Download);
+                            ApplyProgressUi("0%", "0.0 MiB", "0.0 MiB/s", "00:00", reveal: true, stage: ProgressStage.Download);
                         });
                     },
                     ct);
@@ -400,10 +409,19 @@ public partial class fmGUI : Form
         }
         finally
         {
+            _isDownloading = false;
+            SetCardsWaveActive(false);
             _downloadCts?.Dispose();
             _downloadCts = null;
             if (!IsDisposed)
+            {
                 btn_Download.Enabled = true;
+                if (_progressIndicatorsVisible)
+                {
+                    _progressIdleTimer.Stop();
+                    _progressIdleTimer.Start();
+                }
+            }
         }
     }
 
@@ -582,13 +600,24 @@ public partial class fmGUI : Form
         old?.Dispose();
     }
 
-    /// <summary>有下載狀態更新時喚醒進度條與 4 張小卡（依序錯開進場）並重置 8 秒閒置計時器。</summary>
+    /// <summary>同步啟停 4 張狀態小卡的從左到右連續波浪動畫。</summary>
+    private void SetCardsWaveActive(bool active)
+    {
+        if (active)
+            M3StatCard.ResetWaveClock();
+
+        foreach (M3StatCard card in (ReadOnlySpan<M3StatCard>)[statSize, statSpeed, statProgress, statEta])
+            card.IsWaveActive = active;
+    }
+
+    /// <summary>有下載狀態更新時喚醒進度條與 4 張小卡（依序錯開進場）；非下載期間才啟動 8 秒閒置自動收合。</summary>
     private void NotifyProgressActivity()
     {
         if (IsDisposed) return;
 
         _progressIdleTimer.Stop();
-        _progressIdleTimer.Start();
+        if (!_isDownloading)
+            _progressIdleTimer.Start();
 
         if (_progressIndicatorsVisible)
             return;

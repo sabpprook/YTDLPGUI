@@ -130,7 +130,7 @@ public class M3SegmentedTabs : M3AnimatedControl
     protected override Size DefaultSize => new(330, 42);
     protected override Size DefaultMinimumSize => new(260, 38);
 
-    public M3SegmentedTabs() : base(supportsTransparent: true, timerIntervalMs: 15)
+    public M3SegmentedTabs() : base(supportsTransparent: true)
     {
         Font = M3Fonts.GetMono(9.5F, FontStyle.Regular);
         Cursor = Cursors.Hand;
