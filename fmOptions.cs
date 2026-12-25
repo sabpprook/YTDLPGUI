@@ -85,7 +85,9 @@ public partial class fmOptions : Form
         if (confirm != DialogResult.Yes)
             return;
 
+        string preservedDownloadPath = _config.DownloadPath;
         _config = YTDLPConfig.CreateDefault();
+        _config.DownloadPath = preservedDownloadPath;
         try
         {
             _config.Save();

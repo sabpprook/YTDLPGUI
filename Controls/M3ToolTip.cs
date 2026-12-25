@@ -475,12 +475,7 @@ public sealed class M3ToolTip : Component
 
             using var g = Graphics.FromHwnd(target.Handle);
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            using var sf = new StringFormat(StringFormat.GenericTypographic)
-            {
-                Alignment = StringAlignment.Near,
-                LineAlignment = StringAlignment.Near,
-                Trimming = StringTrimming.EllipsisWord
-            };
+            var sf = M3Palette.GetWordWrapFormat();
 
             float contentW = 0f;
             float contentH = 0f;
@@ -554,12 +549,7 @@ public sealed class M3ToolTip : Component
                 g.FillPath(barBrush, barPath);
             }
 
-            using var sf = new StringFormat(StringFormat.GenericTypographic)
-            {
-                Alignment = StringAlignment.Near,
-                LineAlignment = StringAlignment.Near,
-                Trimming = StringTrimming.EllipsisWord
-            };
+            var sf = M3Palette.GetWordWrapFormat();
 
             if (isRich)
             {
@@ -617,8 +607,7 @@ public sealed class M3ToolTip : Component
             else
             {
                 using var bodyBrush = new SolidBrush(_textColor);
-                sf.LineAlignment = StringAlignment.Center;
-                g.DrawString(_entry.Caption, M3Palette.Font95Regular, bodyBrush, new RectangleF(textLeft, 0f, availW, Height), sf);
+                g.DrawString(_entry.Caption, M3Palette.Font95Regular, bodyBrush, new RectangleF(textLeft, 0f, availW, Height), M3Palette.GetWordWrapFormat(StringAlignment.Center));
             }
         }
     }

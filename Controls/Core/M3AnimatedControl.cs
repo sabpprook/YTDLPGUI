@@ -3,12 +3,16 @@ using System.ComponentModel;
 namespace YTDLPGUI.Controls;
 
 /// <summary>
-/// 具備雙緩衝繪製、60fps 動畫計時器生命週期管理與 High DPI 自動重繪的 M3 控制項抽象基底類別。
+/// 具備雙緩衝繪製、共用單一 60fps 動畫時鐘與 High DPI 自動重繪的 M3 控制項抽象基底類別。
+/// 所有活躍中的動畫控制項共享同一個 UI Timer，待機時 0 計時器消耗。
 /// </summary>
 [ToolboxItem(false)]
 public abstract class M3AnimatedControl : Control
 {
-    private readonly System.Windows.Forms.Timer _animTimer;
+    private static System.Windows.Forms.Timer? _sharedTimer;
+    private static readonly List<M3AnimatedControl> _activeControls = [];
+
+    private bool _isAnimating;
     private long _lastTimestamp;
 
     [Category("M3 Expressive"), Description("是否啟用控制項動態與過渡動畫效果。"), DefaultValue(true)]
@@ -33,10 +37,11 @@ public abstract class M3AnimatedControl : Control
         set => field = Math.Clamp(value, 0.2f, 3f);
     } = 1f;
 
-    protected bool IsAnimating => _animTimer.Enabled;
+    protected bool IsAnimating => _isAnimating;
 
     protected M3AnimatedControl(bool supportsTransparent = true, int timerIntervalMs = 16)
     {
+        _ = timerIntervalMs;
         var styles = ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.ResizeRedraw |
@@ -47,23 +52,34 @@ public abstract class M3AnimatedControl : Control
         SetStyle(styles, true);
         if (supportsTransparent)
             BackColor = Color.Transparent;
-
-        _animTimer = new System.Windows.Forms.Timer { Interval = Math.Max(10, timerIntervalMs) };
-        _animTimer.Tick += OnAnimationTick;
     }
 
     protected void StartAnimation()
     {
         if (DesignMode || IsDisposed || !IsHandleCreated || !Visible) return;
-        if (_animTimer.Enabled) return;
+        if (_isAnimating) return;
+
+        _isAnimating = true;
         _lastTimestamp = 0;
-        _animTimer.Start();
+        _activeControls.Add(this);
+
+        if (_sharedTimer is null)
+        {
+            _sharedTimer = new System.Windows.Forms.Timer { Interval = 15 };
+            _sharedTimer.Tick += OnSharedAnimationTick;
+        }
+
+        if (!_sharedTimer.Enabled)
+            _sharedTimer.Start();
     }
 
     protected void StopAnimation()
     {
-        if (_animTimer.Enabled)
-            _animTimer.Stop();
+        if (!_isAnimating) return;
+        _isAnimating = false;
+        _activeControls.Remove(this);
+        if (_activeControls.Count == 0)
+            _sharedTimer?.Stop();
     }
 
     /// <summary>推進一幀動畫狀態，回傳 true 表示下一幀需繼續更新。</summary>
@@ -81,19 +97,38 @@ public abstract class M3AnimatedControl : Control
             StartAnimation();
     }
 
-    private void OnAnimationTick(object? sender, EventArgs e)
+    private float AdvanceDelta() => M3Anim.StepDelta(ref _lastTimestamp) * AnimationSpeed;
+
+    private static void OnSharedAnimationTick(object? sender, EventArgs e)
     {
-        if (!Visible || IsDisposed)
+        for (int i = _activeControls.Count - 1; i >= 0; i--)
         {
-            _animTimer.Stop();
-            return;
+            if (i >= _activeControls.Count)
+                continue;
+
+            M3AnimatedControl ctrl = _activeControls[i];
+            if (!ctrl.Visible || ctrl.IsDisposed || !ctrl.IsHandleCreated)
+            {
+                ctrl._isAnimating = false;
+                _activeControls.RemoveAt(i);
+                continue;
+            }
+
+            float dt = ctrl.AdvanceDelta();
+            if (!ctrl.StepAnimation(dt))
+            {
+                ctrl._isAnimating = false;
+                int idx = _activeControls.LastIndexOf(ctrl);
+                if (idx >= 0)
+                    _activeControls.RemoveAt(idx);
+            }
+
+            if (!ctrl.IsDisposed)
+                ctrl.Invalidate();
         }
 
-        float dt = M3Anim.StepDelta(ref _lastTimestamp) * AnimationSpeed;
-        if (!StepAnimation(dt))
-            _animTimer.Stop();
-
-        Invalidate();
+        if (_activeControls.Count == 0)
+            _sharedTimer?.Stop();
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -107,7 +142,7 @@ public abstract class M3AnimatedControl : Control
     {
         base.OnVisibleChanged(e);
         if (!Visible)
-            _animTimer.Stop();
+            StopAnimation();
         else if (IsHandleCreated && !DesignMode && HasPendingAnimation())
             StartAnimation();
     }
@@ -121,10 +156,7 @@ public abstract class M3AnimatedControl : Control
     protected override void Dispose(bool disposing)
     {
         if (disposing)
-        {
-            _animTimer.Stop();
-            _animTimer.Dispose();
-        }
+            StopAnimation();
         base.Dispose(disposing);
     }
 }

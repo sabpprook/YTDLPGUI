@@ -16,6 +16,7 @@ internal sealed class YTDLPConfig
     public const string ItemPrefix = "ITEM|";
     public const string FilePrefix = "FILE|";
     public const string DefaultOutputTemplate = "%(title)s.%(ext)s";
+    private const string DownloadPathCommentPrefix = "# ytdlpgui.download_path=";
 
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
@@ -54,6 +55,9 @@ internal sealed class YTDLPConfig
 
     public static string ConfigPath => Path.Combine(fmBinary.BinDirectory, "yt-dlp.gui.conf");
     public static string CookiesPath => Path.Combine(fmBinary.BinDirectory, "cookies.txt");
+
+    // GUI 下載資料夾（以註解形式保存於 yt-dlp.gui.conf，免載入 System.Configuration / XML 子系統）
+    public string DownloadPath { get; set; } = string.Empty;
 
     // 輸出檔名模版
     public string OutputTemplate { get; set; } = DefaultOutputTemplate;
@@ -181,7 +185,16 @@ internal sealed class YTDLPConfig
         foreach (string raw in File.ReadLines(ConfigPath, Encoding.UTF8))
         {
             ReadOnlySpan<char> line = raw.AsSpan().Trim();
-            if (line.IsEmpty || line[0] == '#')
+            if (line.IsEmpty)
+                continue;
+
+            if (line.StartsWith(DownloadPathCommentPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                cfg.DownloadPath = line[DownloadPathCommentPrefix.Length..].Trim().ToString();
+                continue;
+            }
+
+            if (line[0] == '#')
                 continue;
 
             if (TryReadOptionValue(line, "-o", out string outputTemplate) ||
@@ -282,6 +295,8 @@ internal sealed class YTDLPConfig
     {
         var sb = new StringBuilder(512);
         sb.AppendLine("# yt-dlp configuration managed by YTDLPGUI");
+        if (!string.IsNullOrWhiteSpace(DownloadPath))
+            sb.AppendLine($"{DownloadPathCommentPrefix}{DownloadPath.Trim()}");
         sb.AppendLine();
 
         // 基礎穩定性與編碼設定（--ignore-config 阻斷外部全域設定檔覆寫）

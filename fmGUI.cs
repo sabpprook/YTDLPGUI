@@ -1,4 +1,6 @@
 ﻿using System.Diagnostics;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Globalization;
 using YTDLPGUI.Controls;
 using YTDLPGUI.Utils;
@@ -154,10 +156,11 @@ public partial class fmGUI : Form
 
         Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "YTDLPGUI.bak"));
 
-        // 確保 yt-dlp.gui.conf 已初始化
+        // 確保 yt-dlp.gui.conf 已初始化並還原下載資料夾設定
+        YTDLPConfig? loadedConfig = null;
         try
         {
-            YTDLPConfig.EnsureAndLoad();
+            loadedConfig = YTDLPConfig.EnsureAndLoad();
         }
         catch (Exception ex)
         {
@@ -169,9 +172,8 @@ public partial class fmGUI : Form
                 MessageBoxIcon.Error);
         }
 
-        // 還原下載資料夾設定並清理殘留的空白 .ytdlp_tmp
-        string? downloadPath = Properties.Settings.Default.DownloadPath;
-        if (string.IsNullOrEmpty(downloadPath))
+        string? downloadPath = loadedConfig?.DownloadPath;
+        if (string.IsNullOrWhiteSpace(downloadPath))
             downloadPath = Path.GetDirectoryName(Environment.ProcessPath);
         tb_DownloadPath.Text = downloadPath;
         if (!string.IsNullOrEmpty(downloadPath))
@@ -359,7 +361,8 @@ public partial class fmGUI : Form
                     {
                         if (IsDisposed || ct.IsCancellationRequested) return;
                         int gen = Interlocked.Increment(ref _thumbnailGeneration);
-                        _ = LoadThumbnailAsync(info, gen, ct);
+                        Size previewSize = pictureBox1.ClientSize;
+                        _ = LoadThumbnailAsync(info, previewSize, gen, ct);
 
                         this.RunOnUiThread(() =>
                         {
@@ -442,8 +445,9 @@ public partial class fmGUI : Form
             tb_DownloadPath.Text = fbd.SelectedPath;
             try
             {
-                Properties.Settings.Default.DownloadPath = fbd.SelectedPath;
-                Properties.Settings.Default.Save();
+                var cfg = YTDLPConfig.EnsureAndLoad();
+                cfg.DownloadPath = fbd.SelectedPath;
+                cfg.Save();
             }
             catch (Exception ex)
             {
@@ -484,19 +488,22 @@ public partial class fmGUI : Form
         }, ct);
     }
 
-    /// <summary>非同步下載並顯示預覽縮圖，透過版本號防止播放清單快速換曲時舊縮圖覆蓋新縮圖。</summary>
-    private async Task LoadThumbnailAsync(YTDLP.Info info, int generation, CancellationToken ct)
+    /// <summary>非同步串流下載縮圖並於背景直接縮放至預覽框實際像素尺寸，降低常駐 GDI+ 記憶體並防止舊縮圖覆蓋新縮圖。</summary>
+    private async Task LoadThumbnailAsync(YTDLP.Info info, Size targetSize, int generation, CancellationToken ct)
     {
         List<string> candidates = [];
-        if (!string.IsNullOrWhiteSpace(info.Thumbnail) && !info.Thumbnail.Contains(".webp", StringComparison.OrdinalIgnoreCase))
-            candidates.Add(info.Thumbnail);
         if (!string.IsNullOrWhiteSpace(info.Id))
         {
             candidates.Add($"https://i.ytimg.com/vi/{info.Id}/maxresdefault.jpg");
             candidates.Add($"https://i.ytimg.com/vi/{info.Id}/hqdefault.jpg");
         }
+        if (!string.IsNullOrWhiteSpace(info.Thumbnail) && !info.Thumbnail.Contains(".webp", StringComparison.OrdinalIgnoreCase))
+            candidates.Add(info.Thumbnail);
         if (!string.IsNullOrWhiteSpace(info.Thumbnail) && !candidates.Contains(info.Thumbnail))
             candidates.Add(info.Thumbnail);
+
+        int maxW = targetSize.Width > 0 ? targetSize.Width : 480;
+        int maxH = targetSize.Height > 0 ? targetSize.Height : 270;
 
         foreach (string url in candidates)
         {
@@ -505,16 +512,32 @@ public partial class fmGUI : Form
 
             try
             {
-                byte[] bytes = await Helper.SharedHttpClient.GetByteArrayAsync(url, ct).ConfigureAwait(false);
+                await using Stream netStream = await Helper.SharedHttpClient.GetStreamAsync(url, ct).ConfigureAwait(false);
+                using var ms = new MemoryStream();
+                await netStream.CopyToAsync(ms, ct).ConfigureAwait(false);
                 if (ct.IsCancellationRequested || generation != Volatile.Read(ref _thumbnailGeneration))
                     return;
 
-                using var ms = new MemoryStream(bytes);
-                using var tempImg = Image.FromStream(ms);
+                ms.Position = 0;
+                using var srcImg = Image.FromStream(ms, useEmbeddedColorManagement: false, validateImageData: false);
+
+                // 依預覽框實際像素大小等比縮放（保留 Center-Crop 所需最小覆蓋尺寸），避免常駐數 MB 原始大圖
+                float scale = Math.Min(1f, Math.Max((float)maxW / srcImg.Width, (float)maxH / srcImg.Height));
+                int outW = Math.Max(1, (int)MathF.Round(srcImg.Width * scale));
+                int outH = Math.Max(1, (int)MathF.Round(srcImg.Height * scale));
+
                 bool transferred = false;
-                var bmp = new Bitmap(tempImg);
+                var bmp = new Bitmap(outW, outH, PixelFormat.Format32bppPArgb);
                 try
                 {
+                    using (var g = Graphics.FromImage(bmp))
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.SmoothingMode = SmoothingMode.HighQuality;
+                        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        g.DrawImage(srcImg, 0, 0, outW, outH);
+                    }
+
                     if (ct.IsCancellationRequested || IsDisposed || generation != Volatile.Read(ref _thumbnailGeneration))
                         return;
 

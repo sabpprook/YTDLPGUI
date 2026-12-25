@@ -148,7 +148,7 @@ public class M3Button : M3AnimatedControl
     public M3Button() : base(supportsTransparent: true, timerIntervalMs: 16)
     {
         Cursor = Cursors.Hand;
-        Font = M3Palette.CreateFont(9.5F, FontStyle.Bold);
+        Font = M3Palette.Font95Bold;
     }
 
     protected override bool HasPendingAnimation() => EnableAnimation && HighlightPulse;

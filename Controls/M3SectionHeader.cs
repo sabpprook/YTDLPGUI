@@ -59,7 +59,7 @@ public class M3SectionHeader : Control
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
-        Font = M3Palette.CreateFont(12.5F, FontStyle.Bold);
+        Font = M3Palette.Font125Bold;
         Size = new Size(200, 36);
     }
 

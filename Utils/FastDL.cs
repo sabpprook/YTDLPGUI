@@ -56,8 +56,6 @@ internal sealed class FastDL(string url)
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan IdleReadTimeout = TimeSpan.FromSeconds(30);
 
-    private static readonly HttpClient SharedClient = CreateHttpClient();
-
     private readonly Uri _baseUri = new(url);
 
     private static HttpClient CreateHttpClient()
@@ -84,11 +82,13 @@ internal sealed class FastDL(string url)
         return client;
     }
 
-    /// <summary>下載目標檔案；支援 Range 且大於最小分片時啟用並行分片下載，否則退回單串流。</summary>
+    /// <summary>下載目標檔案；支援 Range 且大於最小分片時啟用並行分片下載，否則退回單串流。完成後即時釋放專屬 HttpClient。</summary>
     public async Task DownloadFileAsync(string filename, CancellationToken cancellationToken = default, IProgress<int>? progress = null)
     {
+        using var client = CreateHttpClient();
+
         var (totalBytes, supportsRange) = await ExecuteWithRetryAsync(
-            ProbeOnceAsync,
+            ct => ProbeOnceAsync(client, ct),
             $"無法探測下載資源 {_baseUri}",
             cancellationToken).ConfigureAwait(false);
 
@@ -97,9 +97,9 @@ internal sealed class FastDL(string url)
         try
         {
             if (supportsRange && totalBytes > MinChunkSize)
-                await DownloadChunkedAsync(tracker, filename, cancellationToken).ConfigureAwait(false);
+                await DownloadChunkedAsync(client, tracker, filename, cancellationToken).ConfigureAwait(false);
             else
-                await DownloadSingleStreamAsync(tracker, filename, cancellationToken).ConfigureAwait(false);
+                await DownloadSingleStreamAsync(client, tracker, filename, cancellationToken).ConfigureAwait(false);
 
             tracker.ReportPercent(100);
             completed = true;
@@ -111,7 +111,7 @@ internal sealed class FastDL(string url)
         }
     }
 
-    private async Task<(long TotalBytes, bool SupportsRange)> ProbeOnceAsync(CancellationToken cancellationToken)
+    private async Task<(long TotalBytes, bool SupportsRange)> ProbeOnceAsync(HttpClient client, CancellationToken cancellationToken)
     {
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutCts.CancelAfter(IdleReadTimeout);
@@ -119,7 +119,7 @@ internal sealed class FastDL(string url)
         using var req = new HttpRequestMessage(HttpMethod.Get, _baseUri);
         req.Headers.Range = new RangeHeaderValue(0, 0);
 
-        using var resp = await SharedClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token).ConfigureAwait(false);
+        using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token).ConfigureAwait(false);
         if (resp.StatusCode == HttpStatusCode.PartialContent)
         {
             long? totalLength = resp.Content.Headers.ContentRange?.Length;
@@ -133,7 +133,7 @@ internal sealed class FastDL(string url)
         throw CreateStatusException(resp);
     }
 
-    private async Task DownloadChunkedAsync(ProgressTracker tracker, string filename, CancellationToken cancellationToken)
+    private async Task DownloadChunkedAsync(HttpClient client, ProgressTracker tracker, string filename, CancellationToken cancellationToken)
     {
         var chunks = BuildChunks(tracker.TotalBytes);
 
@@ -165,7 +165,7 @@ internal sealed class FastDL(string url)
                     using var req = new HttpRequestMessage(HttpMethod.Get, _baseUri);
                     req.Headers.Range = new RangeHeaderValue(chunk.From, chunk.To);
 
-                    using var resp = await SharedClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, idleCts.Token).ConfigureAwait(false);
+                    using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, idleCts.Token).ConfigureAwait(false);
                     if (resp.StatusCode != HttpStatusCode.PartialContent)
                         throw CreateStatusException(resp, $"區段 {chunk.From}-{chunk.To} 預期回傳 206，實際為 {(int)resp.StatusCode} {resp.ReasonPhrase}。");
 
@@ -193,14 +193,14 @@ internal sealed class FastDL(string url)
         }).ConfigureAwait(false);
     }
 
-    private Task DownloadSingleStreamAsync(ProgressTracker tracker, string filename, CancellationToken cancellationToken) =>
+    private Task DownloadSingleStreamAsync(HttpClient client, ProgressTracker tracker, string filename, CancellationToken cancellationToken) =>
         ExecuteWithRetryAsync(async attemptCt =>
         {
             using var idleCts = CancellationTokenSource.CreateLinkedTokenSource(attemptCt);
             idleCts.CancelAfter(IdleReadTimeout);
 
             using var req = new HttpRequestMessage(HttpMethod.Get, _baseUri);
-            using var resp = await SharedClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, idleCts.Token).ConfigureAwait(false);
+            using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, idleCts.Token).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode)
                 throw CreateStatusException(resp);
 

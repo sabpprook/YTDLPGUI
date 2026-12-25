@@ -169,7 +169,7 @@ public class M3ComboBox : M3AnimatedControl
 
     public M3ComboBox() : base(supportsTransparent: true, timerIntervalMs: 15)
     {
-        Font = M3Palette.CreateFont(9.5F, FontStyle.Bold);
+        Font = M3Palette.Font95Bold;
         Cursor = Cursors.Hand;
     }
 
@@ -255,6 +255,9 @@ public class M3ComboBox : M3AnimatedControl
 
     private (Font Regular, Font Bold) GetMenuFonts()
     {
+        if (ReferenceEquals(Font, M3Palette.Font95Bold))
+            return (M3Palette.Font95Regular, M3Palette.Font95Bold);
+
         _menuRegularFont ??= new Font(Font.FontFamily, Font.Size, FontStyle.Regular, Font.Unit);
         _menuBoldFont ??= new Font(Font.FontFamily, Font.Size, FontStyle.Bold, Font.Unit);
         return (_menuRegularFont, _menuBoldFont);

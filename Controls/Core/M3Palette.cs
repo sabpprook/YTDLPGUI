@@ -37,18 +37,25 @@ public static class M3Palette
     public static readonly Color TextDisabled = Color.FromArgb(164, 155, 159);      // #A49B9F
     public static readonly Color TrackOff = Color.FromArgb(210, 200, 205);          // #D2C8CD
 
-    // 共用快取字型（避免每幀重複建立 GDI+ Font）
+    // 共用快取字型（避免每控制項或每幀重複建立 GDI+ Font 句柄）
     internal static readonly Font Font8Bold = CreateFont(8F, FontStyle.Bold);
     internal static readonly Font Font85Regular = CreateFont(8.5F);
+    internal static readonly Font Font875Bold = CreateFont(8.75F, FontStyle.Bold);
     internal static readonly Font Font95Regular = CreateFont(9.5F);
     internal static readonly Font Font95Bold = CreateFont(9.5F, FontStyle.Bold);
+    internal static readonly Font Font975Regular = CreateFont(9.75F);
     internal static readonly Font Font105Bold = CreateFont(10.5F, FontStyle.Bold);
+    internal static readonly Font Font11Bold = CreateFont(11F, FontStyle.Bold);
+    internal static readonly Font Font115Bold = CreateFont(11.5F, FontStyle.Bold);
+    internal static readonly Font Font125Bold = CreateFont(12.5F, FontStyle.Bold);
 
     // 共用快取 StringFormat（UI 執行緒單執行緒繪製使用，避免 60fps 動畫每幀建立/銷毀）
     private static readonly StringFormat FormatNear = BuildTypographicFormat(StringAlignment.Near, ellipsis: false);
     private static readonly StringFormat FormatNearEllipsis = BuildTypographicFormat(StringAlignment.Near, ellipsis: true);
     private static readonly StringFormat FormatCenter = BuildTypographicFormat(StringAlignment.Center, ellipsis: false);
     private static readonly StringFormat FormatCenterEllipsis = BuildTypographicFormat(StringAlignment.Center, ellipsis: true);
+    private static readonly StringFormat FormatWordWrapNear = BuildWordWrapFormat(StringAlignment.Near);
+    private static readonly StringFormat FormatWordWrapCenter = BuildWordWrapFormat(StringAlignment.Center);
 
     public static Font CreateFont(float size, FontStyle style = FontStyle.Regular) =>
         new(FontFamily, size, style, GraphicsUnit.Point);
@@ -63,6 +70,10 @@ public static class M3Palette
             _ => FormatNear
         };
 
+    /// <summary>取得快取的多行自動換行 StringFormat（供 ToolTip 等多行文字量測與繪製共用，請勿 Dispose）。</summary>
+    internal static StringFormat GetWordWrapFormat(StringAlignment lineAlignment = StringAlignment.Near) =>
+        lineAlignment == StringAlignment.Center ? FormatWordWrapCenter : FormatWordWrapNear;
+
     private static StringFormat BuildTypographicFormat(StringAlignment alignment, bool ellipsis) =>
         new(StringFormat.GenericTypographic)
         {
@@ -70,6 +81,14 @@ public static class M3Palette
             LineAlignment = StringAlignment.Center,
             FormatFlags = StringFormatFlags.NoWrap,
             Trimming = ellipsis ? StringTrimming.EllipsisCharacter : StringTrimming.None
+        };
+
+    private static StringFormat BuildWordWrapFormat(StringAlignment lineAlignment) =>
+        new(StringFormat.GenericTypographic)
+        {
+            Alignment = StringAlignment.Near,
+            LineAlignment = lineAlignment,
+            Trimming = StringTrimming.EllipsisWord
         };
 
     extension(Color from)
