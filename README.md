@@ -1,7 +1,9 @@
 # YTDLPGUI
 
 ## 演示圖片
-![cover](https://github.com/user-attachments/assets/dfa14dd0-fb4a-427d-af29-60e7bdeeb9b9)
+![main](.static/main.png)
+
+![console](.static/console.png)
 
 ## 主程式
 * [YTDLPGUI.exe](https://github.com/sabpprook/YTDLPGUI/releases/latest/download/YTDLPGUI.exe)

@@ -1,0 +1,161 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag（例如 v2.2.0）'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Resolve Release Metadata
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      assembly_version: ${{ steps.meta.outputs.assembly_version }}
+      artifact_name: ${{ steps.meta.outputs.artifact_name }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag and version
+        id: meta
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          proj_version="$(awk -F'[<>]' '/<Version>/{gsub(/[[:space:]]/, "", $3); print $3; exit}' YTDLPGUI.csproj)"
+          input_tag="${INPUT_TAG#"${INPUT_TAG%%[![:space:]]*}"}"
+          input_tag="${input_tag%"${input_tag##*[![:space:]]}"}"
+
+          if [[ -n "$input_tag" ]]; then
+            tag="$input_tag"
+          else
+            if [[ -z "$proj_version" ]]; then
+              echo "Cannot resolve version from YTDLPGUI.csproj." >&2
+              exit 1
+            fi
+            tag="v${proj_version}"
+          fi
+
+          clean_version="${tag#[vV]}"
+          base_version="${clean_version%%-*}"
+          if [[ "$base_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            asm_version="$base_version"
+          elif [[ "$base_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            asm_version="${base_version}.0"
+          elif [[ "$base_version" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            asm_version="${base_version}.0.0"
+          else
+            asm_version=""
+          fi
+
+          safe_tag="${tag//[^A-Za-z0-9._-]/-}"
+          artifact_name="YTDLPGUI-${safe_tag}-win-x64"
+
+          echo "Resolved Tag:     ${tag}"
+          echo "Resolved Version: ${clean_version} (Assembly/File: ${asm_version})"
+          echo "Artifact Name:    ${artifact_name}"
+
+          {
+            echo "tag=${tag}"
+            echo "version=${clean_version}"
+            echo "assembly_version=${asm_version}"
+            echo "artifact_name=${artifact_name}"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build via CI
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+      assembly_version: ${{ needs.prepare.outputs.assembly_version }}
+      artifact_name: ${{ needs.prepare.outputs.artifact_name }}
+
+  release:
+    name: Publish GitHub Release & Attestation
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: publish
+
+      - name: Verify release assets
+        shell: bash
+        env:
+          REL_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          exe="publish/YTDLPGUI.exe"
+          sha="publish/YTDLPGUI.exe.sha256"
+          [[ -f "$exe" ]] || { echo "Missing release asset: $exe" >&2; exit 1; }
+          [[ -f "$sha" ]] || { echo "Missing release asset: $sha" >&2; exit 1; }
+
+          hash_line="$(sed -n '1{s/^\xef\xbb\xbf//; s/\r$//; s/^[[:space:]]*//; s/[[:space:]]*$//; p; q}' "$sha")"
+          expected_hash="$(printf '%s\n' "$hash_line" | awk '{print tolower($1)}')"
+          actual_hash="$(sha256sum "$exe" | awk '{print tolower($1)}')"
+
+          if [[ "$actual_hash" != "$expected_hash" ]]; then
+            echo "SHA-256 mismatch! Expected: $expected_hash, Actual: $actual_hash" >&2
+            exit 1
+          fi
+
+          size_mb="$(awk -v bytes="$(stat -c%s "$exe")" 'BEGIN { printf "%.2f", bytes / 1048576 }')"
+          echo "Asset:   ${exe} (${size_mb} MB)"
+          echo "SHA-256: ${hash_line} (verified)"
+
+          {
+            echo "### Release ${REL_TAG}"
+            echo "- **File**: \`YTDLPGUI.exe\` (${size_mb} MB)"
+            echo "- **SHA-256**: \`${hash_line}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate release attestation
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            publish/YTDLPGUI.exe
+            publish/YTDLPGUI.exe.sha256
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_TAG: ${{ needs.prepare.outputs.tag }}
+          TARGET_SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          assets=("publish/YTDLPGUI.exe" "publish/YTDLPGUI.exe.sha256")
+          notes="$(printf '## 演示圖片\n\n![main](https://raw.githubusercontent.com/%s/%s/.static/main.png)\n\n![console](https://raw.githubusercontent.com/%s/%s/.static/console.png)\n' "$REPO" "$REL_TAG" "$REPO" "$REL_TAG")"
+
+          # 確認目標 tag 對應的 Release 是否已存在：已存在就覆蓋更新資產，不存在則自動建立並產生變更紀錄
+          if gh release view "$REL_TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release ${REL_TAG} already exists — updating assets..."
+            gh release upload "$REL_TAG" "${assets[@]}" --repo "$REPO" --clobber
+          else
+            echo "Creating new Release ${REL_TAG}..."
+            gh release create "$REL_TAG" "${assets[@]}" \
+              --repo "$REPO" \
+              --title "YTDLPGUI ${REL_TAG}" \
+              --notes "$notes" \
+              --generate-notes \
+              --target "$TARGET_SHA"
+          fi

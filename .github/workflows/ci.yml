@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version (e.g. 2.2.0)'
+        required: false
+        type: string
+        default: ''
+      assembly_version:
+        description: 'AssemblyVersion / FileVersion (e.g. 2.2.0.0)'
+        required: false
+        type: string
+        default: ''
+      artifact_name:
+        description: 'Uploaded workflow artifact name'
+        required: false
+        type: string
+        default: 'YTDLPGUI-win-x64'
+    outputs:
+      artifact_name:
+        description: 'Name of the uploaded build artifact'
+        value: ${{ jobs.build.outputs.artifact_name }}
+      sha256:
+        description: 'Generated SHA-256 checksum line'
+        value: ${{ jobs.build.outputs.sha256 }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & Publish (win-x64)
+    runs-on: windows-latest
+    outputs:
+      artifact_name: ${{ steps.verify.outputs.artifact_name }}
+      sha256: ${{ steps.verify.outputs.sha256 }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore YTDLPGUI.csproj -r win-x64
+
+      - name: Publish single-file executable
+        shell: pwsh
+        env:
+          REL_VERSION: ${{ inputs.version }}
+          ASM_VERSION: ${{ inputs.assembly_version }}
+        run: |
+          $publishArgs = @(
+            'publish', 'YTDLPGUI.csproj',
+            '-c', 'Release',
+            '-r', 'win-x64',
+            '--self-contained', 'false',
+            '--no-restore',
+            '-p:PublishSingleFile=true',
+            '-p:PublishReadyToRun=false',
+            '-p:DebugType=none',
+            '-p:DebugSymbols=false',
+            '-o', 'publish'
+          )
+
+          if (-not [string]::IsNullOrWhiteSpace($env:REL_VERSION)) {
+            $publishArgs += "-p:Version=$env:REL_VERSION"
+          }
+          if ($env:ASM_VERSION -match '^\d+\.\d+\.\d+\.\d+$') {
+            $publishArgs += "-p:AssemblyVersion=$env:ASM_VERSION"
+            $publishArgs += "-p:FileVersion=$env:ASM_VERSION"
+          }
+
+          & dotnet @publishArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify published artifacts
+        id: verify
+        shell: pwsh
+        env:
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+        run: |
+          $exe = 'publish/YTDLPGUI.exe'
+          $sha = 'publish/YTDLPGUI.exe.sha256'
+          if (-not (Test-Path $exe)) { throw "Missing artifact: $exe" }
+          if (-not (Test-Path $sha)) { throw "Missing artifact: $sha" }
+
+          $sizeMb = [math]::Round((Get-Item $exe).Length / 1MB, 2)
+          $hashLine = (Get-Content $sha -Raw).Trim()
+          Write-Host "Executable: $exe ($sizeMb MB)"
+          Write-Host "SHA-256:    $hashLine"
+
+          "artifact_name=$env:ARTIFACT_NAME" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "sha256=$hashLine" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+          @(
+            "### CI Build Summary"
+            "- **File**: ``YTDLPGUI.exe`` ($sizeMb MB)"
+            "- **SHA-256**: ``$hashLine``"
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: |
+            publish/YTDLPGUI.exe
+            publish/YTDLPGUI.exe.sha256
+          if-no-files-found: error
