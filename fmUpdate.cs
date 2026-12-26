@@ -28,32 +28,32 @@ public partial class fmUpdate : Form
     {
         InitializeComponent();
         this.ApplyFramelessChrome(fitOnShown: true);
-        this.EnableWindowDrag(headerPanel, headerGrid, iconBadge, lblTitle);
+        this.EnableWindowDrag(pnlHeader, tlpHeader, badgeIcon, lbTitle);
 
-        _toolTip.SetToolTip("從 GitHub Releases 下載最新主程式，\n驗證 SHA-256 完整性後自動重啟", "更新 UI 主程式", lblUpdateApp, sw_UpdateApp);
-        _toolTip.SetToolTip("更新 yt-dlp.exe（約 15 MB），\n僅更新核心檔時免重啟程式", "更新 yt-dlp", lblUpdateYtDlp, sw_UpdateYtDlp);
-        _toolTip.SetToolTip("更新 ffmpeg.exe 與 ffprobe.exe（約 100 MB），\n平時無需頻繁更新", "更新 FFmpeg", lblUpdateFfmpeg, sw_UpdateFfmpeg);
-        _toolTip.SetToolTip("更新 deno.exe（YouTube JS 解析執行階段）", "更新 Deno", lblUpdateDeno, sw_UpdateDeno);
+        _toolTip.SetToolTip("從 GitHub Releases 下載最新主程式，\n驗證 SHA-256 完整性後自動重啟", "更新 UI 主程式", lbUpdateApp, swUpdateApp);
+        _toolTip.SetToolTip("更新 yt-dlp.exe（約 15 MB），\n僅更新核心檔時免重啟程式", "更新 yt-dlp", lbUpdateYtDlp, swUpdateYtDlp);
+        _toolTip.SetToolTip("更新 ffmpeg.exe 與 ffprobe.exe（約 100 MB），\n平時無需頻繁更新", "更新 FFmpeg", lbUpdateFFmpeg, swUpdateFFmpeg);
+        _toolTip.SetToolTip("更新 deno.exe（YouTube JS 解析執行階段）", "更新 Deno", lbUpdateDeno, swUpdateDeno);
 
         // 預設只勾選 yt-dlp；偵測到新版 UI 主程式時同步勾選
-        sw_UpdateYtDlp.Checked = true;
-        sw_UpdateFfmpeg.Checked = false;
-        sw_UpdateDeno.Checked = false;
+        swUpdateYtDlp.Checked = true;
+        swUpdateFFmpeg.Checked = false;
+        swUpdateDeno.Checked = false;
 
         if (appUpdateAvailable == true)
         {
-            sw_UpdateApp.Checked = true;
-            lblStatus.Text = "偵測到新版主程式，建議立即更新。";
+            swUpdateApp.Checked = true;
+            lbStatus.Text = "偵測到新版主程式，建議立即更新。";
         }
         else if (appUpdateAvailable == false)
         {
-            sw_UpdateApp.Checked = false;
-            lblStatus.Text = "主程式已是最新版本，可單獨更新核心檔（免重啟）。";
+            swUpdateApp.Checked = false;
+            lbStatus.Text = "主程式已是最新版本，可單獨更新核心檔（免重啟）。";
         }
         else
         {
-            sw_UpdateApp.Checked = false;
-            lblStatus.Text = "請選擇要更新的項目（僅更新核心檔免重啟程式）。";
+            swUpdateApp.Checked = false;
+            lbStatus.Text = "請選擇要更新的項目（僅更新核心檔免重啟程式）。";
         }
     }
 
@@ -125,8 +125,8 @@ public partial class fmUpdate : Form
 
     // ─── UI 事件處理 ─────────────────────────────────────────
 
-    private void headerPanel_Paint(object? sender, PaintEventArgs e) =>
-        M3Style.DrawBottomDivider(e.Graphics, headerPanel);
+    private void pnlHeader_Paint(object? sender, PaintEventArgs e) =>
+        M3Style.DrawBottomDivider(e.Graphics, pnlHeader);
 
     private void btnCancel_Click(object? sender, EventArgs e) => CancelOrClose();
 
@@ -134,11 +134,11 @@ public partial class fmUpdate : Form
     {
         if (_isUpdating) return;
 
-        bool updateApp = sw_UpdateApp.Checked;
-        bool updateYtDlp = sw_UpdateYtDlp.Checked;
-        bool updateFfmpeg = sw_UpdateFfmpeg.Checked;
-        bool updateDeno = sw_UpdateDeno.Checked;
-        bool updateAnyCore = updateYtDlp || updateFfmpeg || updateDeno;
+        bool updateApp = swUpdateApp.Checked;
+        bool updateYtDlp = swUpdateYtDlp.Checked;
+        bool updateFFmpeg = swUpdateFFmpeg.Checked;
+        bool updateDeno = swUpdateDeno.Checked;
+        bool updateAnyCore = updateYtDlp || updateFFmpeg || updateDeno;
 
         if (!updateApp && !updateAnyCore)
         {
@@ -148,7 +148,7 @@ public partial class fmUpdate : Form
 
         _isUpdating = true;
         SetControlsEnabled(false);
-        progressBar.Value = 0;
+        progUpdate.Value = 0;
 
         _cts?.Dispose();
         _cts = new CancellationTokenSource(TimeSpan.FromMinutes(2));
@@ -166,8 +166,8 @@ public partial class fmUpdate : Form
                 var progress = new Progress<int>(pct =>
                 {
                     if (IsDisposed) return;
-                    progressBar.Value = pct;
-                    lblStatus.Text = $"正在下載新版主程式... {pct}%";
+                    progUpdate.Value = pct;
+                    lbStatus.Text = $"正在下載新版主程式... {pct}%";
                 });
 
                 await new FastDL(AppUpdateUrl).DownloadFileAsync(tmpPath, ct, progress);
@@ -192,7 +192,7 @@ public partial class fmUpdate : Form
                 SetStatus("正在清除所選舊版核心檔案...", isError: false);
                 if (updateYtDlp)
                     Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "yt-dlp.exe"));
-                if (updateFfmpeg)
+                if (updateFFmpeg)
                 {
                     Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "ffmpeg.exe"));
                     Helper.TryDeleteFile(Path.Combine(fmBinary.BinDirectory, "ffprobe.exe"));
@@ -203,7 +203,7 @@ public partial class fmUpdate : Form
 
             if (updateApp)
             {
-                progressBar.Value = 100;
+                progUpdate.Value = 100;
                 SetStatus("更新完成，正在重新啟動...", isError: false);
                 await Task.Delay(300, ct);
 
@@ -257,18 +257,18 @@ public partial class fmUpdate : Form
     private void SetStatus(string text, bool isError)
     {
         if (IsDisposed) return;
-        lblStatus.ForeColor = isError ? M3Palette.Primary : M3Palette.TextSecondary;
-        lblStatus.Text = text;
+        lbStatus.ForeColor = isError ? M3Palette.Primary : M3Palette.TextSecondary;
+        lbStatus.Text = text;
     }
 
     private void SetControlsEnabled(bool enabled)
     {
         if (IsDisposed) return;
         btnStart.Enabled = enabled;
-        sw_UpdateApp.Enabled = enabled;
-        sw_UpdateYtDlp.Enabled = enabled;
-        sw_UpdateFfmpeg.Enabled = enabled;
-        sw_UpdateDeno.Enabled = enabled;
+        swUpdateApp.Enabled = enabled;
+        swUpdateYtDlp.Enabled = enabled;
+        swUpdateFFmpeg.Enabled = enabled;
+        swUpdateDeno.Enabled = enabled;
     }
 
     private void ResetControls()

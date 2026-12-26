@@ -1,4 +1,4 @@
-﻿namespace YTDLPGUI
+namespace YTDLPGUI
 {
     partial class fmBinary
     {
@@ -28,79 +28,79 @@
         /// </summary>
         private void InitializeComponent()
         {
-            rootLayout = new TableLayoutPanel();
-            panelTitle = new Panel();
-            titleLayout = new TableLayoutPanel();
-            label4 = new Label();
+            tlpShell = new TableLayoutPanel();
+            pnlHeader = new Panel();
+            tlpHeader = new TableLayoutPanel();
+            lbTitle = new Label();
             btnClose = new YTDLPGUI.Controls.M3WindowButton();
-            contentCard = new YTDLPGUI.Controls.M3Card();
-            contentLayout = new TableLayoutPanel();
-            label1 = new Label();
-            label2 = new Label();
-            label3 = new Label();
-            progressBar1 = new YTDLPGUI.Controls.M3LinearProgressBar();
-            progressBar2 = new YTDLPGUI.Controls.M3LinearProgressBar();
-            progressBar3 = new YTDLPGUI.Controls.M3LinearProgressBar();
-            lblPct1 = new Label();
-            lblPct2 = new Label();
-            lblPct3 = new Label();
+            cardBody = new YTDLPGUI.Controls.M3Card();
+            tlpBody = new TableLayoutPanel();
+            lbYtDlp = new Label();
+            lbFFmpeg = new Label();
+            lbDeno = new Label();
+            progYtDlp = new YTDLPGUI.Controls.M3LinearProgressBar();
+            progFFmpeg = new YTDLPGUI.Controls.M3LinearProgressBar();
+            progDeno = new YTDLPGUI.Controls.M3LinearProgressBar();
+            lbYtDlpPct = new Label();
+            lbFFmpegPct = new Label();
+            lbDenoPct = new Label();
 
-            rootLayout.SuspendLayout();
-            panelTitle.SuspendLayout();
-            titleLayout.SuspendLayout();
-            contentCard.SuspendLayout();
-            contentLayout.SuspendLayout();
+            tlpShell.SuspendLayout();
+            pnlHeader.SuspendLayout();
+            tlpHeader.SuspendLayout();
+            cardBody.SuspendLayout();
+            tlpBody.SuspendLayout();
             SuspendLayout();
 
             //
-            // rootLayout
+            // tlpShell
             //
-            rootLayout.BackColor = Color.FromArgb(250, 248, 249);
-            rootLayout.ColumnCount = 1;
-            rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            rootLayout.Controls.Add(panelTitle, 0, 0);
-            rootLayout.Controls.Add(contentCard, 0, 1);
-            rootLayout.Dock = DockStyle.Fill;
-            rootLayout.Name = "rootLayout";
-            rootLayout.Padding = new Padding(1);
-            rootLayout.RowCount = 2;
-            rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
-            rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpShell.BackColor = Color.FromArgb(250, 248, 249);
+            tlpShell.ColumnCount = 1;
+            tlpShell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpShell.Controls.Add(pnlHeader, 0, 0);
+            tlpShell.Controls.Add(cardBody, 0, 1);
+            tlpShell.Dock = DockStyle.Fill;
+            tlpShell.Name = "tlpShell";
+            tlpShell.Padding = new Padding(1);
+            tlpShell.RowCount = 2;
+            tlpShell.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+            tlpShell.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             //
-            // panelTitle
+            // pnlHeader
             //
-            panelTitle.BackColor = Color.White;
-            panelTitle.Controls.Add(titleLayout);
-            panelTitle.Dock = DockStyle.Fill;
-            panelTitle.Margin = new Padding(0);
-            panelTitle.Name = "panelTitle";
-            panelTitle.Padding = new Padding(18, 0, 12, 1);
-            panelTitle.Paint += panelTitle_Paint;
+            pnlHeader.BackColor = Color.White;
+            pnlHeader.Controls.Add(tlpHeader);
+            pnlHeader.Dock = DockStyle.Fill;
+            pnlHeader.Margin = new Padding(0);
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Padding = new Padding(18, 0, 12, 1);
+            pnlHeader.Paint += pnlHeader_Paint;
 
             //
-            // titleLayout
+            // tlpHeader
             //
-            titleLayout.BackColor = Color.Transparent;
-            titleLayout.ColumnCount = 2;
-            titleLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            titleLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            titleLayout.Controls.Add(label4, 0, 0);
-            titleLayout.Controls.Add(btnClose, 1, 0);
-            titleLayout.Dock = DockStyle.Fill;
-            titleLayout.Name = "titleLayout";
-            titleLayout.RowCount = 1;
-            titleLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpHeader.BackColor = Color.Transparent;
+            tlpHeader.ColumnCount = 2;
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpHeader.Controls.Add(lbTitle, 0, 0);
+            tlpHeader.Controls.Add(btnClose, 1, 0);
+            tlpHeader.Dock = DockStyle.Fill;
+            tlpHeader.Name = "tlpHeader";
+            tlpHeader.RowCount = 1;
+            tlpHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             //
-            // label4
+            // lbTitle
             //
-            label4.Anchor = AnchorStyles.Left;
-            label4.AutoSize = true;
-            label4.Font = new Font("Microsoft JhengHei UI", 12.5F, FontStyle.Bold, GraphicsUnit.Point);
-            label4.ForeColor = Color.FromArgb(255, 0, 51);
-            label4.Name = "label4";
-            label4.Text = "下載必要執行檔";
+            lbTitle.Anchor = AnchorStyles.Left;
+            lbTitle.AutoSize = true;
+            lbTitle.Font = new Font("Microsoft JhengHei UI", 12.5F, FontStyle.Bold, GraphicsUnit.Point);
+            lbTitle.ForeColor = Color.FromArgb(255, 0, 51);
+            lbTitle.Name = "lbTitle";
+            lbTitle.Text = "下載必要執行檔";
 
             //
             // btnClose
@@ -112,130 +112,130 @@
             btnClose.Click += btnClose_Click;
 
             //
-            // contentCard
+            // cardBody
             //
-            contentCard.Controls.Add(contentLayout);
-            contentCard.Dock = DockStyle.Fill;
-            contentCard.Margin = new Padding(16);
-            contentCard.Name = "contentCard";
-            contentCard.Padding = new Padding(18, 16, 18, 16);
+            cardBody.Controls.Add(tlpBody);
+            cardBody.Dock = DockStyle.Fill;
+            cardBody.Margin = new Padding(16);
+            cardBody.Name = "cardBody";
+            cardBody.Padding = new Padding(18, 16, 18, 16);
 
             //
-            // contentLayout
+            // tlpBody
             //
-            contentLayout.BackColor = Color.Transparent;
-            contentLayout.ColumnCount = 3;
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            contentLayout.Controls.Add(label1, 0, 0);
-            contentLayout.Controls.Add(progressBar1, 1, 0);
-            contentLayout.Controls.Add(lblPct1, 2, 0);
-            contentLayout.Controls.Add(label2, 0, 1);
-            contentLayout.Controls.Add(progressBar2, 1, 1);
-            contentLayout.Controls.Add(lblPct2, 2, 1);
-            contentLayout.Controls.Add(label3, 0, 2);
-            contentLayout.Controls.Add(progressBar3, 1, 2);
-            contentLayout.Controls.Add(lblPct3, 2, 2);
-            contentLayout.Dock = DockStyle.Fill;
-            contentLayout.Name = "contentLayout";
-            contentLayout.RowCount = 3;
-            contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
-            contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
-            contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33.34F));
+            tlpBody.BackColor = Color.Transparent;
+            tlpBody.ColumnCount = 3;
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpBody.Controls.Add(lbYtDlp, 0, 0);
+            tlpBody.Controls.Add(progYtDlp, 1, 0);
+            tlpBody.Controls.Add(lbYtDlpPct, 2, 0);
+            tlpBody.Controls.Add(lbFFmpeg, 0, 1);
+            tlpBody.Controls.Add(progFFmpeg, 1, 1);
+            tlpBody.Controls.Add(lbFFmpegPct, 2, 1);
+            tlpBody.Controls.Add(lbDeno, 0, 2);
+            tlpBody.Controls.Add(progDeno, 1, 2);
+            tlpBody.Controls.Add(lbDenoPct, 2, 2);
+            tlpBody.Dock = DockStyle.Fill;
+            tlpBody.Name = "tlpBody";
+            tlpBody.RowCount = 3;
+            tlpBody.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
+            tlpBody.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
+            tlpBody.RowStyles.Add(new RowStyle(SizeType.Percent, 33.34F));
 
             //
-            // label1
+            // lbYtDlp
             //
-            label1.Anchor = AnchorStyles.Left;
-            label1.AutoSize = true;
-            label1.Font = new Font("Microsoft JhengHei UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
-            label1.ForeColor = Color.FromArgb(24, 20, 22);
-            label1.Margin = new Padding(0, 0, 12, 0);
-            label1.Name = "label1";
-            label1.Text = "yt-dlp";
+            lbYtDlp.Anchor = AnchorStyles.Left;
+            lbYtDlp.AutoSize = true;
+            lbYtDlp.Font = new Font("Microsoft JhengHei UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
+            lbYtDlp.ForeColor = Color.FromArgb(24, 20, 22);
+            lbYtDlp.Margin = new Padding(0, 0, 12, 0);
+            lbYtDlp.Name = "lbYtDlp";
+            lbYtDlp.Text = "yt-dlp";
 
             //
-            // label2
+            // lbFFmpeg
             //
-            label2.Anchor = AnchorStyles.Left;
-            label2.AutoSize = true;
-            label2.Font = new Font("Microsoft JhengHei UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
-            label2.ForeColor = Color.FromArgb(24, 20, 22);
-            label2.Margin = new Padding(0, 0, 12, 0);
-            label2.Name = "label2";
-            label2.Text = "FFmpeg";
+            lbFFmpeg.Anchor = AnchorStyles.Left;
+            lbFFmpeg.AutoSize = true;
+            lbFFmpeg.Font = new Font("Microsoft JhengHei UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
+            lbFFmpeg.ForeColor = Color.FromArgb(24, 20, 22);
+            lbFFmpeg.Margin = new Padding(0, 0, 12, 0);
+            lbFFmpeg.Name = "lbFFmpeg";
+            lbFFmpeg.Text = "FFmpeg";
 
             //
-            // label3
+            // lbDeno
             //
-            label3.Anchor = AnchorStyles.Left;
-            label3.AutoSize = true;
-            label3.Font = new Font("Microsoft JhengHei UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
-            label3.ForeColor = Color.FromArgb(24, 20, 22);
-            label3.Margin = new Padding(0, 0, 12, 0);
-            label3.Name = "label3";
-            label3.Text = "Deno";
+            lbDeno.Anchor = AnchorStyles.Left;
+            lbDeno.AutoSize = true;
+            lbDeno.Font = new Font("Microsoft JhengHei UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
+            lbDeno.ForeColor = Color.FromArgb(24, 20, 22);
+            lbDeno.Margin = new Padding(0, 0, 12, 0);
+            lbDeno.Name = "lbDeno";
+            lbDeno.Text = "Deno";
 
             //
-            // progressBar1
+            // progYtDlp
             //
-            progressBar1.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            progressBar1.Margin = new Padding(6, 0, 10, 0);
-            progressBar1.Name = "progressBar1";
-            progressBar1.Size = new Size(200, 10);
-            progressBar1.Value = 0;
+            progYtDlp.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            progYtDlp.Margin = new Padding(6, 0, 10, 0);
+            progYtDlp.Name = "progYtDlp";
+            progYtDlp.Size = new Size(200, 10);
+            progYtDlp.Value = 0;
 
             //
-            // progressBar2
+            // progFFmpeg
             //
-            progressBar2.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            progressBar2.Margin = new Padding(6, 0, 10, 0);
-            progressBar2.Name = "progressBar2";
-            progressBar2.Size = new Size(200, 10);
-            progressBar2.Value = 0;
+            progFFmpeg.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            progFFmpeg.Margin = new Padding(6, 0, 10, 0);
+            progFFmpeg.Name = "progFFmpeg";
+            progFFmpeg.Size = new Size(200, 10);
+            progFFmpeg.Value = 0;
 
             //
-            // progressBar3
+            // progDeno
             //
-            progressBar3.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            progressBar3.Margin = new Padding(6, 0, 10, 0);
-            progressBar3.Name = "progressBar3";
-            progressBar3.Size = new Size(200, 10);
-            progressBar3.Value = 0;
+            progDeno.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            progDeno.Margin = new Padding(6, 0, 10, 0);
+            progDeno.Name = "progDeno";
+            progDeno.Size = new Size(200, 10);
+            progDeno.Value = 0;
 
             //
-            // lblPct1
+            // lbYtDlpPct
             //
-            lblPct1.Anchor = AnchorStyles.Right;
-            lblPct1.AutoSize = true;
-            lblPct1.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            lblPct1.ForeColor = Color.FromArgb(108, 97, 102);
-            lblPct1.Margin = new Padding(8, 0, 0, 0);
-            lblPct1.Name = "lblPct1";
-            lblPct1.Text = "0%";
+            lbYtDlpPct.Anchor = AnchorStyles.Right;
+            lbYtDlpPct.AutoSize = true;
+            lbYtDlpPct.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            lbYtDlpPct.ForeColor = Color.FromArgb(108, 97, 102);
+            lbYtDlpPct.Margin = new Padding(8, 0, 0, 0);
+            lbYtDlpPct.Name = "lbYtDlpPct";
+            lbYtDlpPct.Text = "0%";
 
             //
-            // lblPct2
+            // lbFFmpegPct
             //
-            lblPct2.Anchor = AnchorStyles.Right;
-            lblPct2.AutoSize = true;
-            lblPct2.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            lblPct2.ForeColor = Color.FromArgb(108, 97, 102);
-            lblPct2.Margin = new Padding(8, 0, 0, 0);
-            lblPct2.Name = "lblPct2";
-            lblPct2.Text = "0%";
+            lbFFmpegPct.Anchor = AnchorStyles.Right;
+            lbFFmpegPct.AutoSize = true;
+            lbFFmpegPct.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            lbFFmpegPct.ForeColor = Color.FromArgb(108, 97, 102);
+            lbFFmpegPct.Margin = new Padding(8, 0, 0, 0);
+            lbFFmpegPct.Name = "lbFFmpegPct";
+            lbFFmpegPct.Text = "0%";
 
             //
-            // lblPct3
+            // lbDenoPct
             //
-            lblPct3.Anchor = AnchorStyles.Right;
-            lblPct3.AutoSize = true;
-            lblPct3.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            lblPct3.ForeColor = Color.FromArgb(108, 97, 102);
-            lblPct3.Margin = new Padding(8, 0, 0, 0);
-            lblPct3.Name = "lblPct3";
-            lblPct3.Text = "0%";
+            lbDenoPct.Anchor = AnchorStyles.Right;
+            lbDenoPct.AutoSize = true;
+            lbDenoPct.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            lbDenoPct.ForeColor = Color.FromArgb(108, 97, 102);
+            lbDenoPct.Margin = new Padding(8, 0, 0, 0);
+            lbDenoPct.Name = "lbDenoPct";
+            lbDenoPct.Text = "0%";
 
             //
             // fmBinary
@@ -244,7 +244,7 @@
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.FromArgb(236, 229, 232);
             ClientSize = new Size(420, 250);
-            Controls.Add(rootLayout);
+            Controls.Add(tlpShell);
             Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             FormBorderStyle = FormBorderStyle.None;
             MaximizeBox = false;
@@ -256,33 +256,33 @@
             FormClosing += fmBinary_FormClosing;
             Load += fmBinary_Load;
 
-            contentLayout.ResumeLayout(false);
-            contentLayout.PerformLayout();
-            contentCard.ResumeLayout(false);
-            titleLayout.ResumeLayout(false);
-            titleLayout.PerformLayout();
-            panelTitle.ResumeLayout(false);
-            rootLayout.ResumeLayout(false);
+            tlpBody.ResumeLayout(false);
+            tlpBody.PerformLayout();
+            cardBody.ResumeLayout(false);
+            tlpHeader.ResumeLayout(false);
+            tlpHeader.PerformLayout();
+            pnlHeader.ResumeLayout(false);
+            tlpShell.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
 
-        private TableLayoutPanel rootLayout;
-        private Panel panelTitle;
-        private TableLayoutPanel titleLayout;
-        private Label label4;
+        private TableLayoutPanel tlpShell;
+        private Panel pnlHeader;
+        private TableLayoutPanel tlpHeader;
+        private Label lbTitle;
         private YTDLPGUI.Controls.M3WindowButton btnClose;
-        private YTDLPGUI.Controls.M3Card contentCard;
-        private TableLayoutPanel contentLayout;
-        private Label label1;
-        private Label label2;
-        private Label label3;
-        private YTDLPGUI.Controls.M3LinearProgressBar progressBar1;
-        private YTDLPGUI.Controls.M3LinearProgressBar progressBar2;
-        private YTDLPGUI.Controls.M3LinearProgressBar progressBar3;
-        private Label lblPct1;
-        private Label lblPct2;
-        private Label lblPct3;
+        private YTDLPGUI.Controls.M3Card cardBody;
+        private TableLayoutPanel tlpBody;
+        private Label lbYtDlp;
+        private Label lbFFmpeg;
+        private Label lbDeno;
+        private YTDLPGUI.Controls.M3LinearProgressBar progYtDlp;
+        private YTDLPGUI.Controls.M3LinearProgressBar progFFmpeg;
+        private YTDLPGUI.Controls.M3LinearProgressBar progDeno;
+        private Label lbYtDlpPct;
+        private Label lbFFmpegPct;
+        private Label lbDenoPct;
     }
 }

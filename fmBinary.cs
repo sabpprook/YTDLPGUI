@@ -23,8 +23,8 @@ public partial class fmBinary : Form
     {
         InitializeComponent();
         this.ApplyFramelessChrome();
-        this.EnableWindowDrag(panelTitle, titleLayout, label4);
-        M3Fonts.ApplyMono(9.5F, FontStyle.Regular, lblPct1, lblPct2, lblPct3);
+        this.EnableWindowDrag(pnlHeader, tlpHeader, lbTitle);
+        M3Fonts.ApplyMono(9.5F, FontStyle.Regular, lbYtDlpPct, lbFFmpegPct, lbDenoPct);
     }
 
     /// <summary>檢查所有必要核心執行檔是否皆已存在於程式目錄。</summary>
@@ -33,8 +33,8 @@ public partial class fmBinary : Form
 
     // ─── 生命週期與事件 ──────────────────────────────────────
 
-    private void panelTitle_Paint(object? sender, PaintEventArgs e) =>
-        M3Style.DrawBottomDivider(e.Graphics, panelTitle);
+    private void pnlHeader_Paint(object? sender, PaintEventArgs e) =>
+        M3Style.DrawBottomDivider(e.Graphics, pnlHeader);
 
     private void btnClose_Click(object? sender, EventArgs e) => _cts?.Cancel();
 
@@ -68,9 +68,9 @@ public partial class fmBinary : Form
 
         BinaryItem[] items =
         [
-            new("yt-dlp", YTDLP_URL, ["yt-dlp.exe"], IsZip: false, progressBar1, lblPct1),
-            new("FFmpeg", FFMPEG_URL, ["ffmpeg.exe", "ffprobe.exe"], IsZip: true, progressBar2, lblPct2),
-            new("Deno", DENO_URL, ["deno.exe"], IsZip: true, progressBar3, lblPct3),
+            new("yt-dlp", YTDLP_URL, ["yt-dlp.exe"], IsZip: false, progYtDlp, lbYtDlpPct),
+            new("FFmpeg", FFMPEG_URL, ["ffmpeg.exe", "ffprobe.exe"], IsZip: true, progFFmpeg, lbFFmpegPct),
+            new("Deno", DENO_URL, ["deno.exe"], IsZip: true, progDeno, lbDenoPct),
         ];
 
         while (!IsDisposed)

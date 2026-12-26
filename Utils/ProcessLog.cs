@@ -11,7 +11,7 @@ internal enum LogKind
 {
     Normal,
     Tag,
-    Ffmpeg,
+    FFmpeg,
     Warning,
     Error,
     Success
@@ -156,7 +156,7 @@ internal static class ProcessLog
             return LogKind.Warning;
 
         if (string.Equals(source, "ffmpeg", StringComparison.OrdinalIgnoreCase))
-            return stream == LogStream.Stderr ? LogKind.Error : LogKind.Ffmpeg;
+            return stream == LogStream.Stderr ? LogKind.Error : LogKind.FFmpeg;
 
         if (line.StartsWith('['))
             return LogKind.Tag;

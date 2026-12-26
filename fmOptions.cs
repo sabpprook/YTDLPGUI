@@ -18,7 +18,7 @@ public partial class fmOptions : Form
     {
         InitializeComponent();
         this.ApplyFramelessChrome(fitOnShown: true);
-        this.EnableWindowDrag(headerPanel, headerGrid, iconBadge, lblTitle);
+        this.EnableWindowDrag(pnlHeader, tlpHeader, badgeIcon, lbTitle);
         _presetButtons = [btnTplDefault, btnTplArchive, btnTplPlaylist, btnTplAlbum, btnTplSingle];
 
         _saveDebounceTimer = new System.Windows.Forms.Timer { Interval = 300 };
@@ -32,8 +32,8 @@ public partial class fmOptions : Form
         SetupTooltips();
 
         // 模版／語法輸入框與英數規格下拉選單套用系統解析之等寬字型
-        M3Fonts.ApplyMono(9.5F, FontStyle.Regular, tb_OutputTemplate, tb_PlaylistItems, tb_SubLangs);
-        M3Fonts.EnableMonoCombo(combo_LimitRate, combo_Fragments, combo_SubFormat);
+        M3Fonts.ApplyMono(9.5F, FontStyle.Regular, tbOutputTemplate, tbPlaylistItems, tbSubLangs);
+        M3Fonts.EnableMonoCombo(cbLimitRate, cbFragments, cbSubFormat);
     }
 
     // ─── 生命週期 ────────────────────────────────────────────
@@ -73,8 +73,8 @@ public partial class fmOptions : Form
 
     // ─── UI 事件處理 ─────────────────────────────────────────
 
-    private void headerPanel_Paint(object? sender, PaintEventArgs e) =>
-        M3Style.DrawBottomDivider(e.Graphics, headerPanel);
+    private void pnlHeader_Paint(object? sender, PaintEventArgs e) =>
+        M3Style.DrawBottomDivider(e.Graphics, pnlHeader);
 
     private void btnClose_Click(object? sender, EventArgs e) => SaveAndClose();
 
@@ -98,13 +98,13 @@ public partial class fmOptions : Form
         {
             _config.Save();
             ApplyConfigToUi(_config);
-            lblSaveStatus.ForeColor = M3Palette.TextSecondary;
-            lblSaveStatus.Text = "已重設為預設值並保存";
+            lbSaveStatus.ForeColor = M3Palette.TextSecondary;
+            lbSaveStatus.Text = "已重設為預設值並保存";
         }
         catch (Exception ex)
         {
-            lblSaveStatus.ForeColor = M3Palette.Primary;
-            lblSaveStatus.Text = $"重設失敗：{ex.Message}";
+            lbSaveStatus.ForeColor = M3Palette.Primary;
+            lbSaveStatus.Text = $"重設失敗：{ex.Message}";
             M3MessageBox.Show(this, $"無法重設並保存設定檔：\n\n{ex.Message}", "重設失敗", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -128,9 +128,9 @@ public partial class fmOptions : Form
 
     private void SetupTooltips()
     {
-        _toolTip.SetToolTip("需為 Netscape 格式，建議用瀏覽器插件\n（如 Get cookies.txt LOCALLY）\n匯出並放於程式目錄", "cookies.txt 格式說明", lblCookies, sw_Cookies);
-        _toolTip.SetToolTip("需搭配 cookies.txt，透過 web_music\n用戶端取得 256K 高音質音軌", "YT Music 高音質", lblYtMusicHq, sw_YtMusicHq);
-        _toolTip.SetToolTip("同時下載的分段數（建議 3～5）；\n設太高可能觸發網站限流", "下載併發分片數", lblFragments, combo_Fragments);
+        _toolTip.SetToolTip("需為 Netscape 格式，建議用瀏覽器插件\n（如 Get cookies.txt LOCALLY）\n匯出並放於程式目錄", "cookies.txt 格式說明", lbCookies, swCookies);
+        _toolTip.SetToolTip("需搭配 cookies.txt，透過 web_music\n用戶端取得 256K 高音質音軌", "YT Music 高音質", lbYtMusicHq, swYtMusicHq);
+        _toolTip.SetToolTip("同時下載的分段數（建議 3～5）；\n設太高可能觸發網站限流", "下載併發分片數", lbFragments, cbFragments);
 
         _toolTip.SetToolTip(btnTplDefault, "影片標題.mp4", "一般下載");
         _toolTip.SetToolTip(btnTplArchive, "[2026-12-22] 影片標題 [頻道名稱].mp4", "頻道＋日期歸檔");
@@ -138,39 +138,39 @@ public partial class fmOptions : Form
         _toolTip.SetToolTip(btnTplAlbum, "演出者/專輯名稱/01 - 歌名.m4a", "音樂專輯");
         _toolTip.SetToolTip(btnTplSingle, "演出者 - 歌名.mp3", "音樂單曲");
 
-        _toolTip.SetToolTip("指定下載編號範圍（空白代表全部）\n範例：1:5 或 1:3,7,9:12", "選取範圍語法", lblPlaylistItems, tb_PlaylistItems);
-        _toolTip.SetToolTip("僅支援 YouTube，從直播開頭下載\n暫存於 .ytdlp_tmp，完成後自動清理", "從頭下載直播", lblLive, sw_LiveFromStart);
-        _toolTip.SetToolTip("將字幕另存為外掛檔案；\nAUDIO 模式自動轉為 .lrc 同步歌詞", "下載字幕檔案", lblWriteSubs, sw_WriteSubs);
-        _toolTip.SetToolTip("僅支援影片容器（MP4／MKV）；\nAUDIO 模式改輸出外掛 .lrc 歌詞檔", "影片內嵌字幕", lblEmbedSubs, sw_EmbedSubs);
-        _toolTip.SetToolTip("下載字幕後轉換為指定格式\n（none 為保留原始格式）", "字幕轉換格式", lblSubFormat, combo_SubFormat);
-        _toolTip.SetToolTip("逗號分隔語言代碼，前加 - 表示排除\n範例：en,ja,zh-Hant,-live_chat", "字幕語言代碼", lblSubLangs, tb_SubLangs);
-        _toolTip.SetToolTip("自動轉為最高品質 JPG 後內嵌封面，\n確保各播放器相容顯示", "內嵌縮圖封面", lblEmbedThumbnail, sw_EmbedThumbnail);
+        _toolTip.SetToolTip("指定下載編號範圍（空白代表全部）\n範例：1:5 或 1:3,7,9:12", "選取範圍語法", lbPlaylistItems, tbPlaylistItems);
+        _toolTip.SetToolTip("僅支援 YouTube，從直播開頭下載\n暫存於 .ytdlp_tmp，完成後自動清理", "從頭下載直播", lbLiveFromStart, swLiveFromStart);
+        _toolTip.SetToolTip("將字幕另存為外掛檔案；\nAUDIO 模式自動轉為 .lrc 同步歌詞", "下載字幕檔案", lbWriteSubs, swWriteSubs);
+        _toolTip.SetToolTip("僅支援影片容器（MP4／MKV）；\nAUDIO 模式改輸出外掛 .lrc 歌詞檔", "影片內嵌字幕", lbEmbedSubs, swEmbedSubs);
+        _toolTip.SetToolTip("下載字幕後轉換為指定格式\n（none 為保留原始格式）", "字幕轉換格式", lbSubFormat, cbSubFormat);
+        _toolTip.SetToolTip("逗號分隔語言代碼，前加 - 表示排除\n範例：en,ja,zh-Hant,-live_chat", "字幕語言代碼", lbSubLangs, tbSubLangs);
+        _toolTip.SetToolTip("自動轉為最高品質 JPG 後內嵌封面，\n確保各播放器相容顯示", "內嵌縮圖封面", lbEmbedThumbnail, swEmbedThumbnail);
     }
 
     private void BindAutoSave()
     {
-        sw_Cookies.CheckedChanged += OnOptionChanged;
-        sw_YtMusicHq.CheckedChanged += OnOptionChanged;
-        combo_LimitRate.SelectedIndexChanged += OnOptionChanged;
-        combo_Fragments.SelectedIndexChanged += OnOptionChanged;
+        swCookies.CheckedChanged += OnOptionChanged;
+        swYtMusicHq.CheckedChanged += OnOptionChanged;
+        cbLimitRate.SelectedIndexChanged += OnOptionChanged;
+        cbFragments.SelectedIndexChanged += OnOptionChanged;
 
         foreach (var (index, (btn, _)) in _presetButtons.Zip(YTDLPConfig.OutputPresets).Index())
             btn.Click += (_, _) => ApplyOutputPreset(index);
-        tb_OutputTemplate.TextChanged += OnOutputTemplateTextChanged;
+        tbOutputTemplate.TextChanged += OnOutputTemplateTextChanged;
 
-        sw_PlayList.CheckedChanged += OnOptionChanged;
-        tb_PlaylistItems.TextChanged += OnTextOptionChanged;
-        sw_LiveFromStart.CheckedChanged += OnOptionChanged;
+        swPlaylist.CheckedChanged += OnOptionChanged;
+        tbPlaylistItems.TextChanged += OnTextOptionChanged;
+        swLiveFromStart.CheckedChanged += OnOptionChanged;
 
-        sw_WriteSubs.CheckedChanged += OnOptionChanged;
-        sw_EmbedSubs.CheckedChanged += OnOptionChanged;
-        combo_SubFormat.SelectedIndexChanged += OnOptionChanged;
-        tb_SubLangs.TextChanged += OnTextOptionChanged;
+        swWriteSubs.CheckedChanged += OnOptionChanged;
+        swEmbedSubs.CheckedChanged += OnOptionChanged;
+        cbSubFormat.SelectedIndexChanged += OnOptionChanged;
+        tbSubLangs.TextChanged += OnTextOptionChanged;
 
-        sw_EmbedMetadata.CheckedChanged += OnOptionChanged;
-        sw_EmbedThumbnail.CheckedChanged += OnOptionChanged;
-        sw_WriteThumbnail.CheckedChanged += OnOptionChanged;
-        sw_EmbedChapters.CheckedChanged += OnOptionChanged;
+        swEmbedMetadata.CheckedChanged += OnOptionChanged;
+        swEmbedThumbnail.CheckedChanged += OnOptionChanged;
+        swWriteThumbnail.CheckedChanged += OnOptionChanged;
+        swEmbedChapters.CheckedChanged += OnOptionChanged;
     }
 
     private void ApplyConfigToUi(YTDLPConfig cfg)
@@ -178,26 +178,26 @@ public partial class fmOptions : Form
         _isLoading = true;
         try
         {
-            sw_Cookies.Checked = cfg.UseCookies;
-            sw_YtMusicHq.Checked = cfg.YtMusicHighQuality;
-            SelectComboValue(combo_LimitRate, cfg.LimitRate, defaultIndex: 0);
-            SelectComboValue(combo_Fragments, cfg.ConcurrentFragments, defaultIndex: 2);
-            tb_OutputTemplate.Text = cfg.OutputTemplate;
+            swCookies.Checked = cfg.UseCookies;
+            swYtMusicHq.Checked = cfg.YtMusicHighQuality;
+            SelectComboValue(cbLimitRate, cfg.LimitRate, defaultIndex: 0);
+            SelectComboValue(cbFragments, cfg.ConcurrentFragments, defaultIndex: 2);
+            tbOutputTemplate.Text = cfg.OutputTemplate;
             SyncOutputPresetFromTemplate(cfg.OutputTemplate);
 
-            sw_PlayList.Checked = cfg.PlayList;
-            tb_PlaylistItems.Text = cfg.PlaylistItems;
-            sw_LiveFromStart.Checked = cfg.LiveFromStart;
+            swPlaylist.Checked = cfg.PlayList;
+            tbPlaylistItems.Text = cfg.PlaylistItems;
+            swLiveFromStart.Checked = cfg.LiveFromStart;
 
-            sw_WriteSubs.Checked = cfg.WriteSubs;
-            sw_EmbedSubs.Checked = cfg.EmbedSubs;
-            SelectComboValue(combo_SubFormat, cfg.ConvertSubs, defaultIndex: 0);
-            tb_SubLangs.Text = cfg.SubLangs;
+            swWriteSubs.Checked = cfg.WriteSubs;
+            swEmbedSubs.Checked = cfg.EmbedSubs;
+            SelectComboValue(cbSubFormat, cfg.ConvertSubs, defaultIndex: 0);
+            tbSubLangs.Text = cfg.SubLangs;
 
-            sw_EmbedMetadata.Checked = cfg.EmbedMetadata;
-            sw_EmbedThumbnail.Checked = cfg.EmbedThumbnail;
-            sw_WriteThumbnail.Checked = cfg.WriteThumbnail;
-            sw_EmbedChapters.Checked = cfg.EmbedChapters;
+            swEmbedMetadata.Checked = cfg.EmbedMetadata;
+            swEmbedThumbnail.Checked = cfg.EmbedThumbnail;
+            swWriteThumbnail.Checked = cfg.WriteThumbnail;
+            swEmbedChapters.Checked = cfg.EmbedChapters;
 
             UpdateLinkedStates();
             _isDirty = false;
@@ -227,7 +227,7 @@ public partial class fmOptions : Form
         _isLoading = true;
         try
         {
-            tb_OutputTemplate.Text = template;
+            tbOutputTemplate.Text = template;
             SyncOutputPresetFromTemplate(template);
         }
         finally
@@ -241,7 +241,7 @@ public partial class fmOptions : Form
     private void OnOutputTemplateTextChanged(object? sender, EventArgs e)
     {
         if (_isLoading) return;
-        SyncOutputPresetFromTemplate(tb_OutputTemplate.Text);
+        SyncOutputPresetFromTemplate(tbOutputTemplate.Text);
         ScheduleDebouncedSave();
     }
 
@@ -269,15 +269,15 @@ public partial class fmOptions : Form
     private void UpdateLinkedStates()
     {
         // cookies.txt 連動 YT Music 高音質 (web_music)
-        bool cookiesEnabled = sw_Cookies.Checked;
-        lblYtMusicHq.Enabled = cookiesEnabled;
-        sw_YtMusicHq.Enabled = cookiesEnabled;
+        bool cookiesEnabled = swCookies.Checked;
+        lbYtMusicHq.Enabled = cookiesEnabled;
+        swYtMusicHq.Enabled = cookiesEnabled;
 
         // --yes-playlist 連動 --playlist-items
-        bool playlistEnabled = sw_PlayList.Checked;
-        lblPlaylistItems.Enabled = playlistEnabled;
+        bool playlistEnabled = swPlaylist.Checked;
+        lbPlaylistItems.Enabled = playlistEnabled;
         boxPlaylistItems.Enabled = playlistEnabled;
-        tb_PlaylistItems.Enabled = playlistEnabled;
+        tbPlaylistItems.Enabled = playlistEnabled;
     }
 
     private void SaveCurrentConfig()
@@ -285,27 +285,27 @@ public partial class fmOptions : Form
         if (_isLoading) return;
         _saveDebounceTimer.Stop();
 
-        _config.UseCookies = sw_Cookies.Checked;
-        _config.YtMusicHighQuality = sw_YtMusicHq.Checked;
-        _config.LimitRate = combo_LimitRate.Text;
-        _config.ConcurrentFragments = combo_Fragments.Text;
-        _config.OutputTemplate = string.IsNullOrWhiteSpace(tb_OutputTemplate.Text)
+        _config.UseCookies = swCookies.Checked;
+        _config.YtMusicHighQuality = swYtMusicHq.Checked;
+        _config.LimitRate = cbLimitRate.Text;
+        _config.ConcurrentFragments = cbFragments.Text;
+        _config.OutputTemplate = string.IsNullOrWhiteSpace(tbOutputTemplate.Text)
             ? YTDLPConfig.DefaultOutputTemplate
-            : tb_OutputTemplate.Text.Trim();
+            : tbOutputTemplate.Text.Trim();
 
-        _config.PlayList = sw_PlayList.Checked;
-        _config.PlaylistItems = tb_PlaylistItems.Text.Trim();
-        _config.LiveFromStart = sw_LiveFromStart.Checked;
+        _config.PlayList = swPlaylist.Checked;
+        _config.PlaylistItems = tbPlaylistItems.Text.Trim();
+        _config.LiveFromStart = swLiveFromStart.Checked;
 
-        _config.WriteSubs = sw_WriteSubs.Checked;
-        _config.EmbedSubs = sw_EmbedSubs.Checked;
-        _config.ConvertSubs = combo_SubFormat.Text;
-        _config.SubLangs = tb_SubLangs.Text.Trim();
+        _config.WriteSubs = swWriteSubs.Checked;
+        _config.EmbedSubs = swEmbedSubs.Checked;
+        _config.ConvertSubs = cbSubFormat.Text;
+        _config.SubLangs = tbSubLangs.Text.Trim();
 
-        _config.EmbedMetadata = sw_EmbedMetadata.Checked;
-        _config.EmbedThumbnail = sw_EmbedThumbnail.Checked;
-        _config.WriteThumbnail = sw_WriteThumbnail.Checked;
-        _config.EmbedChapters = sw_EmbedChapters.Checked;
+        _config.EmbedMetadata = swEmbedMetadata.Checked;
+        _config.EmbedThumbnail = swEmbedThumbnail.Checked;
+        _config.WriteThumbnail = swWriteThumbnail.Checked;
+        _config.EmbedChapters = swEmbedChapters.Checked;
 
         try
         {
@@ -313,16 +313,16 @@ public partial class fmOptions : Form
             _isDirty = false;
             if (!IsDisposed)
             {
-                lblSaveStatus.ForeColor = M3Palette.TextSecondary;
-                lblSaveStatus.Text = $"已自動保存 ({DateTime.Now:HH:mm:ss})";
+                lbSaveStatus.ForeColor = M3Palette.TextSecondary;
+                lbSaveStatus.Text = $"已自動保存 ({DateTime.Now:HH:mm:ss})";
             }
         }
         catch (Exception ex)
         {
             if (!IsDisposed)
             {
-                lblSaveStatus.ForeColor = M3Palette.Primary;
-                lblSaveStatus.Text = $"儲存失敗：{ex.Message}";
+                lbSaveStatus.ForeColor = M3Palette.Primary;
+                lbSaveStatus.Text = $"儲存失敗：{ex.Message}";
             }
         }
     }

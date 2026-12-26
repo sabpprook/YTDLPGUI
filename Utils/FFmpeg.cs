@@ -9,14 +9,14 @@ internal static class FFmpeg
     private const string LoudnormFilter = "loudnorm=I=-14:TP=-1.5:LRA=11";
     private const double BitrateTolerance = 1.05;
 
-    private static string FfmpegPath => Path.Combine(fmBinary.BinDirectory, "ffmpeg.exe");
+    private static string FFmpegPath => Path.Combine(fmBinary.BinDirectory, "ffmpeg.exe");
     private static string FfprobePath => Path.Combine(fmBinary.BinDirectory, "ffprobe.exe");
 
     /// <summary>單次 ffprobe 探測結果（音軌位元率與總時長）。</summary>
     private readonly record struct AudioProbeInfo(long? BitrateBps, double? DurationSeconds);
 
     /// <summary>解析 ffmpeg -progress pipe:1 串流區塊的狀態機。</summary>
-    private struct FfmpegProgressState
+    private struct FFmpegProgressState
     {
         public long OutTimeUs;
         public long TotalSize;
@@ -269,7 +269,7 @@ internal static class FFmpeg
 
         try
         {
-            List<string> args = BuildFfmpegAudioArgs(
+            List<string> args = BuildFFmpegAudioArgs(
                 sourcePath,
                 tempPath,
                 sourceIsOgg: sourceExt is "opus" or "ogg",
@@ -288,10 +288,10 @@ internal static class FFmpeg
                 Eta: "--:--",
                 Stage: stage));
 
-            var state = new FfmpegProgressState();
+            var state = new FFmpegProgressState();
 
             var (exitCode, stderr) = await Helper.RunManagedProcessAsync(
-                FfmpegPath,
+                FFmpegPath,
                 args,
                 redirectStdout: true,
                 redirectStderr: true,
@@ -336,7 +336,7 @@ internal static class FFmpeg
         }
     }
 
-    private static List<string> BuildFfmpegAudioArgs(
+    private static List<string> BuildFFmpegAudioArgs(
         string sourcePath,
         string outputPath,
         bool sourceIsOgg,

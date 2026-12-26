@@ -28,132 +28,132 @@ namespace YTDLPGUI
         /// </summary>
         private void InitializeComponent()
         {
-            shellLayout = new TableLayoutPanel();
-            headerPanel = new Panel();
-            headerGrid = new TableLayoutPanel();
-            lblTitle = new Label();
-            lblProcBadge = new Label();
+            tlpShell = new TableLayoutPanel();
+            pnlHeader = new Panel();
+            tlpHeader = new TableLayoutPanel();
+            lbTitle = new Label();
+            lbProcBadge = new Label();
             btnTheme = new YTDLPGUI.Controls.M3Button();
-            winBtnFlow = new FlowLayoutPanel();
-            btnMin = new YTDLPGUI.Controls.M3WindowButton();
+            flpWindowButtons = new FlowLayoutPanel();
+            btnMinimize = new YTDLPGUI.Controls.M3WindowButton();
             btnClose = new YTDLPGUI.Controls.M3WindowButton();
-            filterPanel = new Panel();
-            filterGrid = new TableLayoutPanel();
-            filterFlow = new FlowLayoutPanel();
+            pnlFilter = new Panel();
+            tlpFilter = new TableLayoutPanel();
+            flpFilter = new FlowLayoutPanel();
             btnFilterAll = new YTDLPGUI.Controls.M3Button();
             btnFilterStdout = new YTDLPGUI.Controls.M3Button();
             btnFilterStderr = new YTDLPGUI.Controls.M3Button();
-            lblCounts = new Label();
-            bodyHost = new Panel();
+            lbCounts = new Label();
+            pnlBody = new Panel();
             rtbLog = new RichTextBox();
-            footerPanel = new Panel();
-            footerGrid = new TableLayoutPanel();
-            lblLineStats = new Label();
-            footerRight = new FlowLayoutPanel();
-            lblAutoScroll = new Label();
+            pnlFooter = new Panel();
+            tlpFooter = new TableLayoutPanel();
+            lbLineStats = new Label();
+            flpFooterRight = new FlowLayoutPanel();
+            lbAutoScroll = new Label();
             swAutoScroll = new YTDLPGUI.Controls.M3ToggleSwitch();
             btnCopy = new YTDLPGUI.Controls.M3Button();
             btnClear = new YTDLPGUI.Controls.M3Button();
-            shellLayout.SuspendLayout();
-            headerPanel.SuspendLayout();
-            headerGrid.SuspendLayout();
-            winBtnFlow.SuspendLayout();
-            filterPanel.SuspendLayout();
-            filterGrid.SuspendLayout();
-            filterFlow.SuspendLayout();
-            bodyHost.SuspendLayout();
-            footerPanel.SuspendLayout();
-            footerGrid.SuspendLayout();
-            footerRight.SuspendLayout();
+            tlpShell.SuspendLayout();
+            pnlHeader.SuspendLayout();
+            tlpHeader.SuspendLayout();
+            flpWindowButtons.SuspendLayout();
+            pnlFilter.SuspendLayout();
+            tlpFilter.SuspendLayout();
+            flpFilter.SuspendLayout();
+            pnlBody.SuspendLayout();
+            pnlFooter.SuspendLayout();
+            tlpFooter.SuspendLayout();
+            flpFooterRight.SuspendLayout();
             SuspendLayout();
             // 
-            // shellLayout
+            // tlpShell
             // 
-            shellLayout.BackColor = Color.FromArgb(17, 14, 16);
-            shellLayout.ColumnCount = 1;
-            shellLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            shellLayout.Controls.Add(headerPanel, 0, 0);
-            shellLayout.Controls.Add(filterPanel, 0, 1);
-            shellLayout.Controls.Add(bodyHost, 0, 2);
-            shellLayout.Controls.Add(footerPanel, 0, 3);
-            shellLayout.Dock = DockStyle.Fill;
-            shellLayout.Location = new Point(1, 1);
-            shellLayout.Margin = new Padding(0);
-            shellLayout.Name = "shellLayout";
-            shellLayout.RowCount = 4;
-            shellLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            shellLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            shellLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            shellLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            shellLayout.Size = new Size(918, 578);
-            shellLayout.TabIndex = 0;
+            tlpShell.BackColor = Color.FromArgb(17, 14, 16);
+            tlpShell.ColumnCount = 1;
+            tlpShell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpShell.Controls.Add(pnlHeader, 0, 0);
+            tlpShell.Controls.Add(pnlFilter, 0, 1);
+            tlpShell.Controls.Add(pnlBody, 0, 2);
+            tlpShell.Controls.Add(pnlFooter, 0, 3);
+            tlpShell.Dock = DockStyle.Fill;
+            tlpShell.Location = new Point(1, 1);
+            tlpShell.Margin = new Padding(0);
+            tlpShell.Name = "tlpShell";
+            tlpShell.RowCount = 4;
+            tlpShell.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tlpShell.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tlpShell.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpShell.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tlpShell.Size = new Size(918, 578);
+            tlpShell.TabIndex = 0;
             // 
-            // headerPanel
+            // pnlHeader
             // 
-            headerPanel.AutoSize = true;
-            headerPanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            headerPanel.BackColor = Color.FromArgb(26, 21, 24);
-            headerPanel.Controls.Add(headerGrid);
-            headerPanel.Dock = DockStyle.Fill;
-            headerPanel.Location = new Point(0, 0);
-            headerPanel.Margin = new Padding(0);
-            headerPanel.Name = "headerPanel";
-            headerPanel.Padding = new Padding(18, 12, 14, 13);
-            headerPanel.Size = new Size(918, 59);
-            headerPanel.TabIndex = 0;
-            headerPanel.Paint += headerPanel_Paint;
+            pnlHeader.AutoSize = true;
+            pnlHeader.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            pnlHeader.BackColor = Color.FromArgb(26, 21, 24);
+            pnlHeader.Controls.Add(tlpHeader);
+            pnlHeader.Dock = DockStyle.Fill;
+            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Margin = new Padding(0);
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Padding = new Padding(18, 12, 14, 13);
+            pnlHeader.Size = new Size(918, 59);
+            pnlHeader.TabIndex = 0;
+            pnlHeader.Paint += pnlHeader_Paint;
             // 
-            // headerGrid
+            // tlpHeader
             // 
-            headerGrid.AutoSize = true;
-            headerGrid.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            headerGrid.BackColor = Color.Transparent;
-            headerGrid.ColumnCount = 4;
-            headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            headerGrid.Controls.Add(lblTitle, 0, 0);
-            headerGrid.Controls.Add(lblProcBadge, 1, 0);
-            headerGrid.Controls.Add(btnTheme, 2, 0);
-            headerGrid.Controls.Add(winBtnFlow, 3, 0);
-            headerGrid.Dock = DockStyle.Fill;
-            headerGrid.Location = new Point(18, 12);
-            headerGrid.Margin = new Padding(0);
-            headerGrid.Name = "headerGrid";
-            headerGrid.RowCount = 1;
-            headerGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            headerGrid.Size = new Size(886, 34);
-            headerGrid.TabIndex = 0;
+            tlpHeader.AutoSize = true;
+            tlpHeader.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            tlpHeader.BackColor = Color.Transparent;
+            tlpHeader.ColumnCount = 4;
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpHeader.Controls.Add(lbTitle, 0, 0);
+            tlpHeader.Controls.Add(lbProcBadge, 1, 0);
+            tlpHeader.Controls.Add(btnTheme, 2, 0);
+            tlpHeader.Controls.Add(flpWindowButtons, 3, 0);
+            tlpHeader.Dock = DockStyle.Fill;
+            tlpHeader.Location = new Point(18, 12);
+            tlpHeader.Margin = new Padding(0);
+            tlpHeader.Name = "tlpHeader";
+            tlpHeader.RowCount = 1;
+            tlpHeader.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tlpHeader.Size = new Size(886, 34);
+            tlpHeader.TabIndex = 0;
             // 
-            // lblTitle
+            // lbTitle
             // 
-            lblTitle.Anchor = AnchorStyles.Left;
-            lblTitle.AutoSize = true;
-            lblTitle.BackColor = Color.Transparent;
-            lblTitle.Font = new Font("Consolas", 11.5F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(223, 215, 219);
-            lblTitle.Location = new Point(0, 8);
-            lblTitle.Margin = new Padding(0, 0, 12, 0);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(154, 18);
-            lblTitle.TabIndex = 0;
-            lblTitle.Text = ">_ yt-dlp Console";
+            lbTitle.Anchor = AnchorStyles.Left;
+            lbTitle.AutoSize = true;
+            lbTitle.BackColor = Color.Transparent;
+            lbTitle.Font = new Font("Consolas", 11.5F, FontStyle.Bold);
+            lbTitle.ForeColor = Color.FromArgb(223, 215, 219);
+            lbTitle.Location = new Point(0, 8);
+            lbTitle.Margin = new Padding(0, 0, 12, 0);
+            lbTitle.Name = "lbTitle";
+            lbTitle.Size = new Size(154, 18);
+            lbTitle.TabIndex = 0;
+            lbTitle.Text = ">_ yt-dlp Console";
             // 
-            // lblProcBadge
+            // lbProcBadge
             // 
-            lblProcBadge.Anchor = AnchorStyles.Left;
-            lblProcBadge.AutoSize = true;
-            lblProcBadge.BackColor = Color.FromArgb(38, 31, 35);
-            lblProcBadge.Font = new Font("Consolas", 8.5F);
-            lblProcBadge.ForeColor = Color.FromArgb(125, 111, 119);
-            lblProcBadge.Location = new Point(166, 6);
-            lblProcBadge.Margin = new Padding(0);
-            lblProcBadge.Name = "lblProcBadge";
-            lblProcBadge.Padding = new Padding(10, 4, 10, 4);
-            lblProcBadge.Size = new Size(51, 22);
-            lblProcBadge.TabIndex = 1;
-            lblProcBadge.Text = "IDLE";
+            lbProcBadge.Anchor = AnchorStyles.Left;
+            lbProcBadge.AutoSize = true;
+            lbProcBadge.BackColor = Color.FromArgb(38, 31, 35);
+            lbProcBadge.Font = new Font("Consolas", 8.5F);
+            lbProcBadge.ForeColor = Color.FromArgb(125, 111, 119);
+            lbProcBadge.Location = new Point(166, 6);
+            lbProcBadge.Margin = new Padding(0);
+            lbProcBadge.Name = "lbProcBadge";
+            lbProcBadge.Padding = new Padding(10, 4, 10, 4);
+            lbProcBadge.Size = new Size(51, 22);
+            lbProcBadge.TabIndex = 1;
+            lbProcBadge.Text = "IDLE";
             // 
             // btnTheme
             // 
@@ -173,35 +173,35 @@ namespace YTDLPGUI
             btnTheme.Text = "主題：黑曜緋紅";
             btnTheme.Click += btnTheme_Click;
             // 
-            // winBtnFlow
+            // flpWindowButtons
             // 
-            winBtnFlow.Anchor = AnchorStyles.Right;
-            winBtnFlow.AutoSize = true;
-            winBtnFlow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            winBtnFlow.BackColor = Color.Transparent;
-            winBtnFlow.Controls.Add(btnMin);
-            winBtnFlow.Controls.Add(btnClose);
-            winBtnFlow.Location = new Point(810, 0);
-            winBtnFlow.Margin = new Padding(0);
-            winBtnFlow.Name = "winBtnFlow";
-            winBtnFlow.Size = new Size(76, 34);
-            winBtnFlow.TabIndex = 3;
-            winBtnFlow.WrapContents = false;
+            flpWindowButtons.Anchor = AnchorStyles.Right;
+            flpWindowButtons.AutoSize = true;
+            flpWindowButtons.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            flpWindowButtons.BackColor = Color.Transparent;
+            flpWindowButtons.Controls.Add(btnMinimize);
+            flpWindowButtons.Controls.Add(btnClose);
+            flpWindowButtons.Location = new Point(810, 0);
+            flpWindowButtons.Margin = new Padding(0);
+            flpWindowButtons.Name = "flpWindowButtons";
+            flpWindowButtons.Size = new Size(76, 34);
+            flpWindowButtons.TabIndex = 3;
+            flpWindowButtons.WrapContents = false;
             // 
-            // btnMin
+            // btnMinimize
             // 
-            btnMin.BackColor = Color.Transparent;
-            btnMin.HoverBackColor = Color.FromArgb(53, 43, 49);
-            btnMin.HoverIconColor = Color.FromArgb(236, 229, 232);
-            btnMin.IconColor = Color.FromArgb(236, 229, 232);
-            btnMin.Kind = YTDLPGUI.Controls.M3WindowButtonKind.Minimize;
-            btnMin.Location = new Point(0, 0);
-            btnMin.Margin = new Padding(0, 0, 8, 0);
-            btnMin.Name = "btnMin";
-            btnMin.NormalBackColor = Color.FromArgb(38, 31, 35);
-            btnMin.Size = new Size(34, 34);
-            btnMin.TabIndex = 0;
-            btnMin.Click += btnMin_Click;
+            btnMinimize.BackColor = Color.Transparent;
+            btnMinimize.HoverBackColor = Color.FromArgb(53, 43, 49);
+            btnMinimize.HoverIconColor = Color.FromArgb(236, 229, 232);
+            btnMinimize.IconColor = Color.FromArgb(236, 229, 232);
+            btnMinimize.Kind = YTDLPGUI.Controls.M3WindowButtonKind.Minimize;
+            btnMinimize.Location = new Point(0, 0);
+            btnMinimize.Margin = new Padding(0, 0, 8, 0);
+            btnMinimize.Name = "btnMinimize";
+            btnMinimize.NormalBackColor = Color.FromArgb(38, 31, 35);
+            btnMinimize.Size = new Size(34, 34);
+            btnMinimize.TabIndex = 0;
+            btnMinimize.Click += btnMinimize_Click;
             // 
             // btnClose
             // 
@@ -218,55 +218,55 @@ namespace YTDLPGUI
             btnClose.TabIndex = 1;
             btnClose.Click += btnClose_Click;
             // 
-            // filterPanel
+            // pnlFilter
             // 
-            filterPanel.AutoSize = true;
-            filterPanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            filterPanel.BackColor = Color.FromArgb(17, 14, 16);
-            filterPanel.Controls.Add(filterGrid);
-            filterPanel.Dock = DockStyle.Fill;
-            filterPanel.Location = new Point(0, 59);
-            filterPanel.Margin = new Padding(0);
-            filterPanel.Name = "filterPanel";
-            filterPanel.Padding = new Padding(18, 9, 18, 10);
-            filterPanel.Size = new Size(918, 49);
-            filterPanel.TabIndex = 1;
-            filterPanel.Paint += filterPanel_Paint;
+            pnlFilter.AutoSize = true;
+            pnlFilter.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            pnlFilter.BackColor = Color.FromArgb(17, 14, 16);
+            pnlFilter.Controls.Add(tlpFilter);
+            pnlFilter.Dock = DockStyle.Fill;
+            pnlFilter.Location = new Point(0, 59);
+            pnlFilter.Margin = new Padding(0);
+            pnlFilter.Name = "pnlFilter";
+            pnlFilter.Padding = new Padding(18, 9, 18, 10);
+            pnlFilter.Size = new Size(918, 49);
+            pnlFilter.TabIndex = 1;
+            pnlFilter.Paint += pnlFilter_Paint;
             // 
-            // filterGrid
+            // tlpFilter
             // 
-            filterGrid.AutoSize = true;
-            filterGrid.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            filterGrid.BackColor = Color.Transparent;
-            filterGrid.ColumnCount = 2;
-            filterGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            filterGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            filterGrid.Controls.Add(filterFlow, 0, 0);
-            filterGrid.Controls.Add(lblCounts, 1, 0);
-            filterGrid.Dock = DockStyle.Fill;
-            filterGrid.Location = new Point(18, 9);
-            filterGrid.Margin = new Padding(0);
-            filterGrid.Name = "filterGrid";
-            filterGrid.RowCount = 1;
-            filterGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            filterGrid.Size = new Size(882, 30);
-            filterGrid.TabIndex = 0;
+            tlpFilter.AutoSize = true;
+            tlpFilter.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            tlpFilter.BackColor = Color.Transparent;
+            tlpFilter.ColumnCount = 2;
+            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpFilter.Controls.Add(flpFilter, 0, 0);
+            tlpFilter.Controls.Add(lbCounts, 1, 0);
+            tlpFilter.Dock = DockStyle.Fill;
+            tlpFilter.Location = new Point(18, 9);
+            tlpFilter.Margin = new Padding(0);
+            tlpFilter.Name = "tlpFilter";
+            tlpFilter.RowCount = 1;
+            tlpFilter.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tlpFilter.Size = new Size(882, 30);
+            tlpFilter.TabIndex = 0;
             // 
-            // filterFlow
+            // flpFilter
             // 
-            filterFlow.Anchor = AnchorStyles.Left;
-            filterFlow.AutoSize = true;
-            filterFlow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            filterFlow.BackColor = Color.Transparent;
-            filterFlow.Controls.Add(btnFilterAll);
-            filterFlow.Controls.Add(btnFilterStdout);
-            filterFlow.Controls.Add(btnFilterStderr);
-            filterFlow.Location = new Point(0, 0);
-            filterFlow.Margin = new Padding(0);
-            filterFlow.Name = "filterFlow";
-            filterFlow.Size = new Size(340, 30);
-            filterFlow.TabIndex = 0;
-            filterFlow.WrapContents = false;
+            flpFilter.Anchor = AnchorStyles.Left;
+            flpFilter.AutoSize = true;
+            flpFilter.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            flpFilter.BackColor = Color.Transparent;
+            flpFilter.Controls.Add(btnFilterAll);
+            flpFilter.Controls.Add(btnFilterStdout);
+            flpFilter.Controls.Add(btnFilterStderr);
+            flpFilter.Location = new Point(0, 0);
+            flpFilter.Margin = new Padding(0);
+            flpFilter.Name = "flpFilter";
+            flpFilter.Size = new Size(340, 30);
+            flpFilter.TabIndex = 0;
+            flpFilter.WrapContents = false;
             // 
             // btnFilterAll
             // 
@@ -319,31 +319,31 @@ namespace YTDLPGUI
             btnFilterStderr.Text = "ERR (0)";
             btnFilterStderr.Click += btnFilterStderr_Click;
             // 
-            // lblCounts
+            // lbCounts
             // 
-            lblCounts.Anchor = AnchorStyles.Right;
-            lblCounts.AutoSize = true;
-            lblCounts.BackColor = Color.Transparent;
-            lblCounts.Font = new Font("Consolas", 8.5F);
-            lblCounts.ForeColor = Color.FromArgb(125, 111, 119);
-            lblCounts.Location = new Point(782, 8);
-            lblCounts.Margin = new Padding(0);
-            lblCounts.Name = "lblCounts";
-            lblCounts.Size = new Size(100, 14);
-            lblCounts.TabIndex = 1;
-            lblCounts.Text = "WARN 0 · ERR 0";
+            lbCounts.Anchor = AnchorStyles.Right;
+            lbCounts.AutoSize = true;
+            lbCounts.BackColor = Color.Transparent;
+            lbCounts.Font = new Font("Consolas", 8.5F);
+            lbCounts.ForeColor = Color.FromArgb(125, 111, 119);
+            lbCounts.Location = new Point(782, 8);
+            lbCounts.Margin = new Padding(0);
+            lbCounts.Name = "lbCounts";
+            lbCounts.Size = new Size(100, 14);
+            lbCounts.TabIndex = 1;
+            lbCounts.Text = "WARN 0 · ERR 0";
             // 
-            // bodyHost
+            // pnlBody
             // 
-            bodyHost.BackColor = Color.FromArgb(12, 10, 11);
-            bodyHost.Controls.Add(rtbLog);
-            bodyHost.Dock = DockStyle.Fill;
-            bodyHost.Location = new Point(0, 108);
-            bodyHost.Margin = new Padding(0);
-            bodyHost.Name = "bodyHost";
-            bodyHost.Padding = new Padding(18, 12, 12, 12);
-            bodyHost.Size = new Size(918, 412);
-            bodyHost.TabIndex = 2;
+            pnlBody.BackColor = Color.FromArgb(12, 10, 11);
+            pnlBody.Controls.Add(rtbLog);
+            pnlBody.Dock = DockStyle.Fill;
+            pnlBody.Location = new Point(0, 108);
+            pnlBody.Margin = new Padding(0);
+            pnlBody.Name = "pnlBody";
+            pnlBody.Padding = new Padding(18, 12, 12, 12);
+            pnlBody.Size = new Size(918, 412);
+            pnlBody.TabIndex = 2;
             // 
             // rtbLog
             // 
@@ -362,84 +362,84 @@ namespace YTDLPGUI
             rtbLog.Text = "";
             rtbLog.WordWrap = false;
             // 
-            // footerPanel
+            // pnlFooter
             // 
-            footerPanel.AutoSize = true;
-            footerPanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            footerPanel.BackColor = Color.FromArgb(26, 21, 24);
-            footerPanel.Controls.Add(footerGrid);
-            footerPanel.Dock = DockStyle.Fill;
-            footerPanel.Location = new Point(0, 520);
-            footerPanel.Margin = new Padding(0);
-            footerPanel.Name = "footerPanel";
-            footerPanel.Padding = new Padding(18, 12, 18, 12);
-            footerPanel.Size = new Size(918, 58);
-            footerPanel.TabIndex = 3;
-            footerPanel.Paint += footerPanel_Paint;
+            pnlFooter.AutoSize = true;
+            pnlFooter.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            pnlFooter.BackColor = Color.FromArgb(26, 21, 24);
+            pnlFooter.Controls.Add(tlpFooter);
+            pnlFooter.Dock = DockStyle.Fill;
+            pnlFooter.Location = new Point(0, 520);
+            pnlFooter.Margin = new Padding(0);
+            pnlFooter.Name = "pnlFooter";
+            pnlFooter.Padding = new Padding(18, 12, 18, 12);
+            pnlFooter.Size = new Size(918, 58);
+            pnlFooter.TabIndex = 3;
+            pnlFooter.Paint += pnlFooter_Paint;
             // 
-            // footerGrid
+            // tlpFooter
             // 
-            footerGrid.AutoSize = true;
-            footerGrid.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            footerGrid.BackColor = Color.Transparent;
-            footerGrid.ColumnCount = 2;
-            footerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            footerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            footerGrid.Controls.Add(lblLineStats, 0, 0);
-            footerGrid.Controls.Add(footerRight, 1, 0);
-            footerGrid.Dock = DockStyle.Fill;
-            footerGrid.Location = new Point(18, 12);
-            footerGrid.Margin = new Padding(0);
-            footerGrid.Name = "footerGrid";
-            footerGrid.RowCount = 1;
-            footerGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            footerGrid.Size = new Size(882, 34);
-            footerGrid.TabIndex = 0;
+            tlpFooter.AutoSize = true;
+            tlpFooter.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            tlpFooter.BackColor = Color.Transparent;
+            tlpFooter.ColumnCount = 2;
+            tlpFooter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpFooter.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpFooter.Controls.Add(lbLineStats, 0, 0);
+            tlpFooter.Controls.Add(flpFooterRight, 1, 0);
+            tlpFooter.Dock = DockStyle.Fill;
+            tlpFooter.Location = new Point(18, 12);
+            tlpFooter.Margin = new Padding(0);
+            tlpFooter.Name = "tlpFooter";
+            tlpFooter.RowCount = 1;
+            tlpFooter.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tlpFooter.Size = new Size(882, 34);
+            tlpFooter.TabIndex = 0;
             // 
-            // lblLineStats
+            // lbLineStats
             // 
-            lblLineStats.Anchor = AnchorStyles.Left;
-            lblLineStats.AutoSize = true;
-            lblLineStats.BackColor = Color.Transparent;
-            lblLineStats.Font = new Font("Consolas", 8.5F);
-            lblLineStats.ForeColor = Color.FromArgb(125, 111, 119);
-            lblLineStats.Location = new Point(0, 10);
-            lblLineStats.Margin = new Padding(0);
-            lblLineStats.Name = "lblLineStats";
-            lblLineStats.Size = new Size(112, 14);
-            lblLineStats.TabIndex = 0;
-            lblLineStats.Text = "0 / 800 lines";
+            lbLineStats.Anchor = AnchorStyles.Left;
+            lbLineStats.AutoSize = true;
+            lbLineStats.BackColor = Color.Transparent;
+            lbLineStats.Font = new Font("Consolas", 8.5F);
+            lbLineStats.ForeColor = Color.FromArgb(125, 111, 119);
+            lbLineStats.Location = new Point(0, 10);
+            lbLineStats.Margin = new Padding(0);
+            lbLineStats.Name = "lbLineStats";
+            lbLineStats.Size = new Size(112, 14);
+            lbLineStats.TabIndex = 0;
+            lbLineStats.Text = "0 / 800 lines";
             // 
-            // footerRight
+            // flpFooterRight
             // 
-            footerRight.Anchor = AnchorStyles.Right;
-            footerRight.AutoSize = true;
-            footerRight.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            footerRight.BackColor = Color.Transparent;
-            footerRight.Controls.Add(lblAutoScroll);
-            footerRight.Controls.Add(swAutoScroll);
-            footerRight.Controls.Add(btnCopy);
-            footerRight.Controls.Add(btnClear);
-            footerRight.Location = new Point(575, 0);
-            footerRight.Margin = new Padding(0);
-            footerRight.Name = "footerRight";
-            footerRight.Size = new Size(307, 34);
-            footerRight.TabIndex = 1;
-            footerRight.WrapContents = false;
+            flpFooterRight.Anchor = AnchorStyles.Right;
+            flpFooterRight.AutoSize = true;
+            flpFooterRight.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            flpFooterRight.BackColor = Color.Transparent;
+            flpFooterRight.Controls.Add(lbAutoScroll);
+            flpFooterRight.Controls.Add(swAutoScroll);
+            flpFooterRight.Controls.Add(btnCopy);
+            flpFooterRight.Controls.Add(btnClear);
+            flpFooterRight.Location = new Point(575, 0);
+            flpFooterRight.Margin = new Padding(0);
+            flpFooterRight.Name = "flpFooterRight";
+            flpFooterRight.Size = new Size(307, 34);
+            flpFooterRight.TabIndex = 1;
+            flpFooterRight.WrapContents = false;
             // 
-            // lblAutoScroll
+            // lbAutoScroll
             // 
-            lblAutoScroll.Anchor = AnchorStyles.Left;
-            lblAutoScroll.AutoSize = true;
-            lblAutoScroll.BackColor = Color.Transparent;
-            lblAutoScroll.Font = new Font("Microsoft JhengHei UI", 9.5F);
-            lblAutoScroll.ForeColor = Color.FromArgb(125, 111, 119);
-            lblAutoScroll.Location = new Point(0, 9);
-            lblAutoScroll.Margin = new Padding(0, 0, 8, 0);
-            lblAutoScroll.Name = "lblAutoScroll";
-            lblAutoScroll.Size = new Size(59, 17);
-            lblAutoScroll.TabIndex = 0;
-            lblAutoScroll.Text = "自動捲動";
+            lbAutoScroll.Anchor = AnchorStyles.Left;
+            lbAutoScroll.AutoSize = true;
+            lbAutoScroll.BackColor = Color.Transparent;
+            lbAutoScroll.Font = new Font("Microsoft JhengHei UI", 9.5F);
+            lbAutoScroll.ForeColor = Color.FromArgb(125, 111, 119);
+            lbAutoScroll.Location = new Point(0, 9);
+            lbAutoScroll.Margin = new Padding(0, 0, 8, 0);
+            lbAutoScroll.Name = "lbAutoScroll";
+            lbAutoScroll.Size = new Size(59, 17);
+            lbAutoScroll.TabIndex = 0;
+            lbAutoScroll.Text = "自動捲動";
             // 
             // swAutoScroll
             // 
@@ -495,7 +495,7 @@ namespace YTDLPGUI
             BackColor = Color.FromArgb(46, 37, 42);
             ClientSize = new Size(920, 580);
             ControlBox = false;
-            Controls.Add(shellLayout);
+            Controls.Add(tlpShell);
             Font = new Font("Microsoft JhengHei UI", 10F);
             FormBorderStyle = FormBorderStyle.None;
             KeyPreview = true;
@@ -506,55 +506,55 @@ namespace YTDLPGUI
             StartPosition = FormStartPosition.CenterParent;
             Text = "yt-dlp Console";
             FormClosing += fmLog_FormClosing;
-            footerRight.ResumeLayout(false);
-            footerRight.PerformLayout();
-            footerGrid.ResumeLayout(false);
-            footerGrid.PerformLayout();
-            footerPanel.ResumeLayout(false);
-            footerPanel.PerformLayout();
-            bodyHost.ResumeLayout(false);
-            filterFlow.ResumeLayout(false);
-            filterFlow.PerformLayout();
-            filterGrid.ResumeLayout(false);
-            filterGrid.PerformLayout();
-            filterPanel.ResumeLayout(false);
-            filterPanel.PerformLayout();
-            winBtnFlow.ResumeLayout(false);
-            winBtnFlow.PerformLayout();
-            headerGrid.ResumeLayout(false);
-            headerGrid.PerformLayout();
-            headerPanel.ResumeLayout(false);
-            headerPanel.PerformLayout();
-            shellLayout.ResumeLayout(false);
-            shellLayout.PerformLayout();
+            flpFooterRight.ResumeLayout(false);
+            flpFooterRight.PerformLayout();
+            tlpFooter.ResumeLayout(false);
+            tlpFooter.PerformLayout();
+            pnlFooter.ResumeLayout(false);
+            pnlFooter.PerformLayout();
+            pnlBody.ResumeLayout(false);
+            flpFilter.ResumeLayout(false);
+            flpFilter.PerformLayout();
+            tlpFilter.ResumeLayout(false);
+            tlpFilter.PerformLayout();
+            pnlFilter.ResumeLayout(false);
+            pnlFilter.PerformLayout();
+            flpWindowButtons.ResumeLayout(false);
+            flpWindowButtons.PerformLayout();
+            tlpHeader.ResumeLayout(false);
+            tlpHeader.PerformLayout();
+            pnlHeader.ResumeLayout(false);
+            pnlHeader.PerformLayout();
+            tlpShell.ResumeLayout(false);
+            tlpShell.PerformLayout();
             ResumeLayout(false);
         }
 
         #endregion
 
-        private TableLayoutPanel shellLayout;
-        private Panel headerPanel;
-        private TableLayoutPanel headerGrid;
-        private Label lblTitle;
-        private Label lblProcBadge;
+        private TableLayoutPanel tlpShell;
+        private Panel pnlHeader;
+        private TableLayoutPanel tlpHeader;
+        private Label lbTitle;
+        private Label lbProcBadge;
         private YTDLPGUI.Controls.M3Button btnTheme;
-        private FlowLayoutPanel winBtnFlow;
-        private YTDLPGUI.Controls.M3WindowButton btnMin;
+        private FlowLayoutPanel flpWindowButtons;
+        private YTDLPGUI.Controls.M3WindowButton btnMinimize;
         private YTDLPGUI.Controls.M3WindowButton btnClose;
-        private Panel filterPanel;
-        private TableLayoutPanel filterGrid;
-        private FlowLayoutPanel filterFlow;
+        private Panel pnlFilter;
+        private TableLayoutPanel tlpFilter;
+        private FlowLayoutPanel flpFilter;
         private YTDLPGUI.Controls.M3Button btnFilterAll;
         private YTDLPGUI.Controls.M3Button btnFilterStdout;
         private YTDLPGUI.Controls.M3Button btnFilterStderr;
-        private Label lblCounts;
-        private Panel bodyHost;
+        private Label lbCounts;
+        private Panel pnlBody;
         private RichTextBox rtbLog;
-        private Panel footerPanel;
-        private TableLayoutPanel footerGrid;
-        private Label lblLineStats;
-        private FlowLayoutPanel footerRight;
-        private Label lblAutoScroll;
+        private Panel pnlFooter;
+        private TableLayoutPanel tlpFooter;
+        private Label lbLineStats;
+        private FlowLayoutPanel flpFooterRight;
+        private Label lbAutoScroll;
         private YTDLPGUI.Controls.M3ToggleSwitch swAutoScroll;
         private YTDLPGUI.Controls.M3Button btnCopy;
         private YTDLPGUI.Controls.M3Button btnClear;

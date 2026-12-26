@@ -28,343 +28,343 @@ namespace YTDLPGUI
         /// </summary>
         private void InitializeComponent()
         {
-            mainShell = new TableLayoutPanel();
-            headerPanel = new Panel();
-            headerLayout = new TableLayoutPanel();
-            brandRow = new FlowLayoutPanel();
-            iconBadge = new YTDLPGUI.Controls.M3Card();
-            iconBadgePic = new PictureBox();
-            labelAppTitle = new Label();
-            tabSelector = new YTDLPGUI.Controls.M3SegmentedTabs();
-            rightHeaderFlow = new FlowLayoutPanel();
-            btn_TopUpdate = new YTDLPGUI.Controls.M3Button();
-            btn_Console = new YTDLPGUI.Controls.M3Button();
-            btn_Minimize = new YTDLPGUI.Controls.M3WindowButton();
-            btn_Close = new YTDLPGUI.Controls.M3WindowButton();
-            contentLayout = new TableLayoutPanel();
-            topRow = new TableLayoutPanel();
-            leftCol = new TableLayoutPanel();
+            tlpShell = new TableLayoutPanel();
+            pnlHeader = new Panel();
+            tlpHeader = new TableLayoutPanel();
+            flpBrand = new FlowLayoutPanel();
+            cardAppIcon = new YTDLPGUI.Controls.M3Card();
+            picAppIcon = new PictureBox();
+            lbAppTitle = new Label();
+            tabsMode = new YTDLPGUI.Controls.M3SegmentedTabs();
+            flpHeaderActions = new FlowLayoutPanel();
+            btnUpdate = new YTDLPGUI.Controls.M3Button();
+            btnConsole = new YTDLPGUI.Controls.M3Button();
+            btnMinimize = new YTDLPGUI.Controls.M3WindowButton();
+            btnClose = new YTDLPGUI.Controls.M3WindowButton();
+            tlpContent = new TableLayoutPanel();
+            tlpTopRow = new TableLayoutPanel();
+            tlpLeftCol = new TableLayoutPanel();
             cardUrl = new YTDLPGUI.Controls.M3Card();
-            urlCardLayout = new TableLayoutPanel();
-            urlHeaderLayout = new TableLayoutPanel();
-            label1 = new Label();
-            urlInputBox = new YTDLPGUI.Controls.M3Card();
-            tb_URL = new TextBox();
+            tlpUrlCard = new TableLayoutPanel();
+            tlpUrlHeader = new TableLayoutPanel();
+            lbUrl = new Label();
+            boxUrl = new YTDLPGUI.Controls.M3Card();
+            tbUrl = new TextBox();
             cardPath = new YTDLPGUI.Controls.M3Card();
-            pathCardLayout = new TableLayoutPanel();
-            label_DownloadPath = new Label();
-            pathRowLayout = new TableLayoutPanel();
-            pathInputBox = new YTDLPGUI.Controls.M3Card();
-            tb_DownloadPath = new TextBox();
-            btn_OpenFolder = new YTDLPGUI.Controls.M3Button();
-            btn_ChangeFolder = new YTDLPGUI.Controls.M3Button();
+            tlpPathCard = new TableLayoutPanel();
+            lbDownloadPath = new Label();
+            tlpPathRow = new TableLayoutPanel();
+            boxDownloadPath = new YTDLPGUI.Controls.M3Card();
+            tbDownloadPath = new TextBox();
+            btnOpenFolder = new YTDLPGUI.Controls.M3Button();
+            btnChangeFolder = new YTDLPGUI.Controls.M3Button();
             cardOptions = new YTDLPGUI.Controls.M3Card();
-            panelVideoTab = new TableLayoutPanel();
-            headerVideo = new YTDLPGUI.Controls.M3SectionHeader();
-            formatCardsRow = new TableLayoutPanel();
-            cardDefault = new YTDLPGUI.Controls.M3OptionCard();
-            cardCustom = new YTDLPGUI.Controls.M3OptionCard();
-            panel_Codec = new TableLayoutPanel();
-            label3 = new Label();
-            combo_MaxRes = new YTDLPGUI.Controls.M3ComboBox();
-            label4 = new Label();
-            combo_VCodec = new YTDLPGUI.Controls.M3ComboBox();
-            label9 = new Label();
-            combo_ACodec = new YTDLPGUI.Controls.M3ComboBox();
-            lblUseMkv = new Label();
-            sw_UseMkv = new YTDLPGUI.Controls.M3ToggleSwitch();
-            panelAudioTab = new TableLayoutPanel();
-            headerAudio = new YTDLPGUI.Controls.M3SectionHeader();
-            label10 = new Label();
-            combo_ConvertCodec = new YTDLPGUI.Controls.M3ComboBox();
-            label11 = new Label();
-            combo_ConvertBitrate = new YTDLPGUI.Controls.M3ComboBox();
-            lblSplitChapters = new Label();
-            sw_SplitChapters = new YTDLPGUI.Controls.M3ToggleSwitch();
-            lblNormalizeLoudness = new Label();
-            sw_NormalizeLoudness = new YTDLPGUI.Controls.M3ToggleSwitch();
+            tlpVideoTab = new TableLayoutPanel();
+            secVideo = new YTDLPGUI.Controls.M3SectionHeader();
+            tlpFormatCards = new TableLayoutPanel();
+            optDefault = new YTDLPGUI.Controls.M3OptionCard();
+            optCustom = new YTDLPGUI.Controls.M3OptionCard();
+            tlpCodec = new TableLayoutPanel();
+            lbMaxRes = new Label();
+            cbMaxRes = new YTDLPGUI.Controls.M3ComboBox();
+            lbVideoCodec = new Label();
+            cbVideoCodec = new YTDLPGUI.Controls.M3ComboBox();
+            lbAudioCodec = new Label();
+            cbAudioCodec = new YTDLPGUI.Controls.M3ComboBox();
+            lbUseMkv = new Label();
+            swUseMkv = new YTDLPGUI.Controls.M3ToggleSwitch();
+            tlpAudioTab = new TableLayoutPanel();
+            secAudio = new YTDLPGUI.Controls.M3SectionHeader();
+            lbAudioFormat = new Label();
+            cbAudioFormat = new YTDLPGUI.Controls.M3ComboBox();
+            lbAudioBitrate = new Label();
+            cbAudioBitrate = new YTDLPGUI.Controls.M3ComboBox();
+            lbSplitChapters = new Label();
+            swSplitChapters = new YTDLPGUI.Controls.M3ToggleSwitch();
+            lbNormalizeLoudness = new Label();
+            swNormalizeLoudness = new YTDLPGUI.Controls.M3ToggleSwitch();
             cardAudioHint = new YTDLPGUI.Controls.M3Card();
-            audioHintLayout = new TableLayoutPanel();
+            tlpAudioHint = new TableLayoutPanel();
             badgeAudioHint = new YTDLPGUI.Controls.M3IconBadge();
-            lblAudioHint = new Label();
+            lbAudioHint = new Label();
             cardBottom = new YTDLPGUI.Controls.M3Card();
-            bottomLayout = new TableLayoutPanel();
-            pictureBox1 = new YTDLPGUI.Controls.M3RoundedPictureBox();
-            bottomRightLayout = new TableLayoutPanel();
-            label_Title = new Label();
-            progressBarDownload = new YTDLPGUI.Controls.M3LinearProgressBar();
-            statsAndActionsRow = new TableLayoutPanel();
-            statsRow = new TableLayoutPanel();
+            tlpBottom = new TableLayoutPanel();
+            picThumbnail = new YTDLPGUI.Controls.M3RoundedPictureBox();
+            tlpBottomRight = new TableLayoutPanel();
+            lbVideoTitle = new Label();
+            progDownload = new YTDLPGUI.Controls.M3LinearProgressBar();
+            tlpStatsAndActions = new TableLayoutPanel();
+            tlpStats = new TableLayoutPanel();
             statSize = new YTDLPGUI.Controls.M3StatCard();
             statSpeed = new YTDLPGUI.Controls.M3StatCard();
             statProgress = new YTDLPGUI.Controls.M3StatCard();
             statEta = new YTDLPGUI.Controls.M3StatCard();
-            actionsFlow = new FlowLayoutPanel();
-            btn_Abort = new YTDLPGUI.Controls.M3Button();
-            btn_Download = new YTDLPGUI.Controls.M3Button();
-            mainShell.SuspendLayout();
-            headerPanel.SuspendLayout();
-            headerLayout.SuspendLayout();
-            brandRow.SuspendLayout();
-            iconBadge.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)iconBadgePic).BeginInit();
-            rightHeaderFlow.SuspendLayout();
-            contentLayout.SuspendLayout();
-            topRow.SuspendLayout();
-            leftCol.SuspendLayout();
+            flpActions = new FlowLayoutPanel();
+            btnAbort = new YTDLPGUI.Controls.M3Button();
+            btnDownload = new YTDLPGUI.Controls.M3Button();
+            tlpShell.SuspendLayout();
+            pnlHeader.SuspendLayout();
+            tlpHeader.SuspendLayout();
+            flpBrand.SuspendLayout();
+            cardAppIcon.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)picAppIcon).BeginInit();
+            flpHeaderActions.SuspendLayout();
+            tlpContent.SuspendLayout();
+            tlpTopRow.SuspendLayout();
+            tlpLeftCol.SuspendLayout();
             cardUrl.SuspendLayout();
-            urlCardLayout.SuspendLayout();
-            urlHeaderLayout.SuspendLayout();
-            urlInputBox.SuspendLayout();
+            tlpUrlCard.SuspendLayout();
+            tlpUrlHeader.SuspendLayout();
+            boxUrl.SuspendLayout();
             cardPath.SuspendLayout();
-            pathCardLayout.SuspendLayout();
-            pathRowLayout.SuspendLayout();
-            pathInputBox.SuspendLayout();
+            tlpPathCard.SuspendLayout();
+            tlpPathRow.SuspendLayout();
+            boxDownloadPath.SuspendLayout();
             cardOptions.SuspendLayout();
-            panelVideoTab.SuspendLayout();
-            formatCardsRow.SuspendLayout();
-            panel_Codec.SuspendLayout();
-            panelAudioTab.SuspendLayout();
+            tlpVideoTab.SuspendLayout();
+            tlpFormatCards.SuspendLayout();
+            tlpCodec.SuspendLayout();
+            tlpAudioTab.SuspendLayout();
             cardAudioHint.SuspendLayout();
-            audioHintLayout.SuspendLayout();
+            tlpAudioHint.SuspendLayout();
             cardBottom.SuspendLayout();
-            bottomLayout.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
-            bottomRightLayout.SuspendLayout();
-            statsAndActionsRow.SuspendLayout();
-            statsRow.SuspendLayout();
-            actionsFlow.SuspendLayout();
+            tlpBottom.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)picThumbnail).BeginInit();
+            tlpBottomRight.SuspendLayout();
+            tlpStatsAndActions.SuspendLayout();
+            tlpStats.SuspendLayout();
+            flpActions.SuspendLayout();
             SuspendLayout();
             // 
-            // mainShell
+            // tlpShell
             // 
-            mainShell.BackColor = Color.FromArgb(250, 248, 249);
-            mainShell.ColumnCount = 1;
-            mainShell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            mainShell.Controls.Add(headerPanel, 0, 0);
-            mainShell.Controls.Add(contentLayout, 0, 1);
-            mainShell.Dock = DockStyle.Fill;
-            mainShell.Location = new Point(1, 1);
-            mainShell.Name = "mainShell";
-            mainShell.RowCount = 2;
-            mainShell.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-            mainShell.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            mainShell.Size = new Size(1078, 698);
-            mainShell.TabIndex = 0;
+            tlpShell.BackColor = Color.FromArgb(250, 248, 249);
+            tlpShell.ColumnCount = 1;
+            tlpShell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpShell.Controls.Add(pnlHeader, 0, 0);
+            tlpShell.Controls.Add(tlpContent, 0, 1);
+            tlpShell.Dock = DockStyle.Fill;
+            tlpShell.Location = new Point(1, 1);
+            tlpShell.Name = "tlpShell";
+            tlpShell.RowCount = 2;
+            tlpShell.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
+            tlpShell.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpShell.Size = new Size(1078, 698);
+            tlpShell.TabIndex = 0;
             // 
-            // headerPanel
+            // pnlHeader
             // 
-            headerPanel.BackColor = Color.White;
-            headerPanel.Controls.Add(headerLayout);
-            headerPanel.Dock = DockStyle.Fill;
-            headerPanel.Location = new Point(0, 0);
-            headerPanel.Margin = new Padding(0);
-            headerPanel.Name = "headerPanel";
-            headerPanel.Padding = new Padding(20, 0, 20, 1);
-            headerPanel.Size = new Size(1078, 64);
-            headerPanel.TabIndex = 0;
-            headerPanel.Paint += headerPanel_Paint;
+            pnlHeader.BackColor = Color.White;
+            pnlHeader.Controls.Add(tlpHeader);
+            pnlHeader.Dock = DockStyle.Fill;
+            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Margin = new Padding(0);
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Padding = new Padding(20, 0, 20, 1);
+            pnlHeader.Size = new Size(1078, 64);
+            pnlHeader.TabIndex = 0;
+            pnlHeader.Paint += pnlHeader_Paint;
             // 
-            // headerLayout
+            // tlpHeader
             // 
-            headerLayout.BackColor = Color.Transparent;
-            headerLayout.ColumnCount = 3;
-            headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            headerLayout.ColumnStyles.Add(new ColumnStyle());
-            headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            headerLayout.Controls.Add(brandRow, 0, 0);
-            headerLayout.Controls.Add(tabSelector, 1, 0);
-            headerLayout.Controls.Add(rightHeaderFlow, 2, 0);
-            headerLayout.Dock = DockStyle.Fill;
-            headerLayout.Location = new Point(20, 0);
-            headerLayout.Name = "headerLayout";
-            headerLayout.RowCount = 1;
-            headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            headerLayout.Size = new Size(1038, 63);
-            headerLayout.TabIndex = 0;
+            tlpHeader.BackColor = Color.Transparent;
+            tlpHeader.ColumnCount = 3;
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle());
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpHeader.Controls.Add(flpBrand, 0, 0);
+            tlpHeader.Controls.Add(tabsMode, 1, 0);
+            tlpHeader.Controls.Add(flpHeaderActions, 2, 0);
+            tlpHeader.Dock = DockStyle.Fill;
+            tlpHeader.Location = new Point(20, 0);
+            tlpHeader.Name = "tlpHeader";
+            tlpHeader.RowCount = 1;
+            tlpHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpHeader.Size = new Size(1038, 63);
+            tlpHeader.TabIndex = 0;
             // 
-            // brandRow
+            // flpBrand
             // 
-            brandRow.Anchor = AnchorStyles.Left;
-            brandRow.AutoSize = true;
-            brandRow.BackColor = Color.Transparent;
-            brandRow.Controls.Add(iconBadge);
-            brandRow.Controls.Add(labelAppTitle);
-            brandRow.Location = new Point(3, 7);
-            brandRow.Name = "brandRow";
-            brandRow.Size = new Size(161, 48);
-            brandRow.TabIndex = 0;
-            brandRow.WrapContents = false;
+            flpBrand.Anchor = AnchorStyles.Left;
+            flpBrand.AutoSize = true;
+            flpBrand.BackColor = Color.Transparent;
+            flpBrand.Controls.Add(cardAppIcon);
+            flpBrand.Controls.Add(lbAppTitle);
+            flpBrand.Location = new Point(3, 7);
+            flpBrand.Name = "flpBrand";
+            flpBrand.Size = new Size(161, 48);
+            flpBrand.TabIndex = 0;
+            flpBrand.WrapContents = false;
             // 
-            // iconBadge
+            // cardAppIcon
             // 
-            iconBadge.BackColor = Color.Transparent;
-            iconBadge.BorderWidth = 0F;
-            iconBadge.CardBackColor = Color.Transparent;
-            iconBadge.Controls.Add(iconBadgePic);
-            iconBadge.CornerRadius = 0;
-            iconBadge.Location = new Point(0, 0);
-            iconBadge.Margin = new Padding(0, 0, 10, 0);
-            iconBadge.Name = "iconBadge";
-            iconBadge.Padding = new Padding(0);
-            iconBadge.Size = new Size(48, 48);
-            iconBadge.TabIndex = 0;
+            cardAppIcon.BackColor = Color.Transparent;
+            cardAppIcon.BorderWidth = 0F;
+            cardAppIcon.CardBackColor = Color.Transparent;
+            cardAppIcon.Controls.Add(picAppIcon);
+            cardAppIcon.CornerRadius = 0;
+            cardAppIcon.Location = new Point(0, 0);
+            cardAppIcon.Margin = new Padding(0, 0, 10, 0);
+            cardAppIcon.Name = "cardAppIcon";
+            cardAppIcon.Padding = new Padding(0);
+            cardAppIcon.Size = new Size(48, 48);
+            cardAppIcon.TabIndex = 0;
             // 
-            // iconBadgePic
+            // picAppIcon
             // 
-            iconBadgePic.BackColor = Color.Transparent;
-            iconBadgePic.Dock = DockStyle.Fill;
-            iconBadgePic.Location = new Point(0, 0);
-            iconBadgePic.Name = "iconBadgePic";
-            iconBadgePic.Size = new Size(48, 48);
-            iconBadgePic.SizeMode = PictureBoxSizeMode.Zoom;
-            iconBadgePic.TabIndex = 0;
-            iconBadgePic.TabStop = false;
+            picAppIcon.BackColor = Color.Transparent;
+            picAppIcon.Dock = DockStyle.Fill;
+            picAppIcon.Location = new Point(0, 0);
+            picAppIcon.Name = "picAppIcon";
+            picAppIcon.Size = new Size(48, 48);
+            picAppIcon.SizeMode = PictureBoxSizeMode.Zoom;
+            picAppIcon.TabIndex = 0;
+            picAppIcon.TabStop = false;
             // 
-            // labelAppTitle
+            // lbAppTitle
             // 
-            labelAppTitle.Anchor = AnchorStyles.Left;
-            labelAppTitle.AutoSize = true;
-            labelAppTitle.Font = new Font("Microsoft JhengHei UI", 14F, FontStyle.Bold);
-            labelAppTitle.ForeColor = Color.FromArgb(24, 20, 22);
-            labelAppTitle.Location = new Point(58, 12);
-            labelAppTitle.Margin = new Padding(0);
-            labelAppTitle.Name = "labelAppTitle";
-            labelAppTitle.Size = new Size(103, 24);
-            labelAppTitle.TabIndex = 1;
-            labelAppTitle.Text = "yt-dlp GUI";
+            lbAppTitle.Anchor = AnchorStyles.Left;
+            lbAppTitle.AutoSize = true;
+            lbAppTitle.Font = new Font("Microsoft JhengHei UI", 14F, FontStyle.Bold);
+            lbAppTitle.ForeColor = Color.FromArgb(24, 20, 22);
+            lbAppTitle.Location = new Point(58, 12);
+            lbAppTitle.Margin = new Padding(0);
+            lbAppTitle.Name = "lbAppTitle";
+            lbAppTitle.Size = new Size(103, 24);
+            lbAppTitle.TabIndex = 1;
+            lbAppTitle.Text = "yt-dlp GUI";
             // 
-            // tabSelector
+            // tabsMode
             // 
-            tabSelector.Anchor = AnchorStyles.None;
-            tabSelector.Font = new Font("Consolas", 9.5F, FontStyle.Regular);
-            tabSelector.Items = new string[]
+            tabsMode.Anchor = AnchorStyles.None;
+            tabsMode.Font = new Font("Consolas", 9.5F, FontStyle.Regular);
+            tabsMode.Items = new string[]
     {
     "VIDEO",
     "AUDIO",
     "OPTION"
     };
-            tabSelector.Location = new Point(354, 10);
-            tabSelector.Name = "tabSelector";
-            tabSelector.Size = new Size(330, 42);
-            tabSelector.TabIndex = 1;
+            tabsMode.Location = new Point(354, 10);
+            tabsMode.Name = "tabsMode";
+            tabsMode.Size = new Size(330, 42);
+            tabsMode.TabIndex = 1;
             // 
-            // rightHeaderFlow
+            // flpHeaderActions
             // 
-            rightHeaderFlow.Anchor = AnchorStyles.Right;
-            rightHeaderFlow.AutoSize = true;
-            rightHeaderFlow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            rightHeaderFlow.BackColor = Color.Transparent;
-            rightHeaderFlow.Controls.Add(btn_TopUpdate);
-            rightHeaderFlow.Controls.Add(btn_Console);
-            rightHeaderFlow.Controls.Add(btn_Minimize);
-            rightHeaderFlow.Controls.Add(btn_Close);
-            rightHeaderFlow.Location = new Point(869, 13);
-            rightHeaderFlow.Name = "rightHeaderFlow";
-            rightHeaderFlow.Size = new Size(166, 36);
-            rightHeaderFlow.TabIndex = 2;
-            rightHeaderFlow.WrapContents = false;
+            flpHeaderActions.Anchor = AnchorStyles.Right;
+            flpHeaderActions.AutoSize = true;
+            flpHeaderActions.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            flpHeaderActions.BackColor = Color.Transparent;
+            flpHeaderActions.Controls.Add(btnUpdate);
+            flpHeaderActions.Controls.Add(btnConsole);
+            flpHeaderActions.Controls.Add(btnMinimize);
+            flpHeaderActions.Controls.Add(btnClose);
+            flpHeaderActions.Location = new Point(869, 13);
+            flpHeaderActions.Name = "flpHeaderActions";
+            flpHeaderActions.Size = new Size(166, 36);
+            flpHeaderActions.TabIndex = 2;
+            flpHeaderActions.WrapContents = false;
             // 
-            // btn_TopUpdate
+            // btnUpdate
             // 
-            btn_TopUpdate.BackColor = Color.Transparent;
-            btn_TopUpdate.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.NeutralTonal;
-            btn_TopUpdate.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            btn_TopUpdate.Location = new Point(0, 0);
-            btn_TopUpdate.Margin = new Padding(0, 0, 6, 0);
-            btn_TopUpdate.Name = "btn_TopUpdate";
-            btn_TopUpdate.Size = new Size(36, 36);
-            btn_TopUpdate.TabIndex = 0;
-            btn_TopUpdate.Text = "";
-            btn_TopUpdate.VectorIcon = YTDLPGUI.Controls.M3VectorIcon.Update;
-            btn_TopUpdate.Click += btn_Update_Click;
+            btnUpdate.BackColor = Color.Transparent;
+            btnUpdate.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.NeutralTonal;
+            btnUpdate.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            btnUpdate.Location = new Point(0, 0);
+            btnUpdate.Margin = new Padding(0, 0, 6, 0);
+            btnUpdate.Name = "btnUpdate";
+            btnUpdate.Size = new Size(36, 36);
+            btnUpdate.TabIndex = 0;
+            btnUpdate.Text = "";
+            btnUpdate.VectorIcon = YTDLPGUI.Controls.M3VectorIcon.Update;
+            btnUpdate.Click += btnUpdate_Click;
             // 
-            // btn_Console
+            // btnConsole
             // 
-            btn_Console.BackColor = Color.Transparent;
-            btn_Console.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.NeutralTonal;
-            btn_Console.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            btn_Console.Location = new Point(42, 0);
-            btn_Console.Margin = new Padding(0, 0, 10, 0);
-            btn_Console.Name = "btn_Console";
-            btn_Console.Size = new Size(36, 36);
-            btn_Console.TabIndex = 1;
-            btn_Console.Text = "";
-            btn_Console.VectorIcon = YTDLPGUI.Controls.M3VectorIcon.Console;
-            btn_Console.Click += btn_Console_Click;
+            btnConsole.BackColor = Color.Transparent;
+            btnConsole.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.NeutralTonal;
+            btnConsole.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            btnConsole.Location = new Point(42, 0);
+            btnConsole.Margin = new Padding(0, 0, 10, 0);
+            btnConsole.Name = "btnConsole";
+            btnConsole.Size = new Size(36, 36);
+            btnConsole.TabIndex = 1;
+            btnConsole.Text = "";
+            btnConsole.VectorIcon = YTDLPGUI.Controls.M3VectorIcon.Console;
+            btnConsole.Click += btnConsole_Click;
             // 
-            // btn_Minimize
+            // btnMinimize
             // 
-            btn_Minimize.BackColor = Color.Transparent;
-            btn_Minimize.Kind = YTDLPGUI.Controls.M3WindowButtonKind.Minimize;
-            btn_Minimize.Location = new Point(88, 0);
-            btn_Minimize.Margin = new Padding(0, 0, 6, 0);
-            btn_Minimize.Name = "btn_Minimize";
-            btn_Minimize.Size = new Size(36, 36);
-            btn_Minimize.TabIndex = 2;
+            btnMinimize.BackColor = Color.Transparent;
+            btnMinimize.Kind = YTDLPGUI.Controls.M3WindowButtonKind.Minimize;
+            btnMinimize.Location = new Point(88, 0);
+            btnMinimize.Margin = new Padding(0, 0, 6, 0);
+            btnMinimize.Name = "btnMinimize";
+            btnMinimize.Size = new Size(36, 36);
+            btnMinimize.TabIndex = 2;
             // 
-            // btn_Close
+            // btnClose
             // 
-            btn_Close.BackColor = Color.Transparent;
-            btn_Close.Location = new Point(130, 0);
-            btn_Close.Margin = new Padding(0);
-            btn_Close.Name = "btn_Close";
-            btn_Close.Size = new Size(36, 36);
-            btn_Close.TabIndex = 3;
+            btnClose.BackColor = Color.Transparent;
+            btnClose.Location = new Point(130, 0);
+            btnClose.Margin = new Padding(0);
+            btnClose.Name = "btnClose";
+            btnClose.Size = new Size(36, 36);
+            btnClose.TabIndex = 3;
             // 
-            // contentLayout
+            // tlpContent
             // 
-            contentLayout.BackColor = Color.FromArgb(250, 248, 249);
-            contentLayout.ColumnCount = 1;
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            contentLayout.Controls.Add(topRow, 0, 0);
-            contentLayout.Controls.Add(cardBottom, 0, 1);
-            contentLayout.Dock = DockStyle.Fill;
-            contentLayout.Location = new Point(3, 67);
-            contentLayout.Name = "contentLayout";
-            contentLayout.Padding = new Padding(20, 16, 20, 18);
-            contentLayout.RowCount = 2;
-            contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            contentLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 268F));
-            contentLayout.Size = new Size(1072, 628);
-            contentLayout.TabIndex = 1;
+            tlpContent.BackColor = Color.FromArgb(250, 248, 249);
+            tlpContent.ColumnCount = 1;
+            tlpContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpContent.Controls.Add(tlpTopRow, 0, 0);
+            tlpContent.Controls.Add(cardBottom, 0, 1);
+            tlpContent.Dock = DockStyle.Fill;
+            tlpContent.Location = new Point(3, 67);
+            tlpContent.Name = "tlpContent";
+            tlpContent.Padding = new Padding(20, 16, 20, 18);
+            tlpContent.RowCount = 2;
+            tlpContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpContent.RowStyles.Add(new RowStyle(SizeType.Absolute, 268F));
+            tlpContent.Size = new Size(1072, 628);
+            tlpContent.TabIndex = 1;
             // 
-            // topRow
+            // tlpTopRow
             // 
-            topRow.ColumnCount = 2;
-            topRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54F));
-            topRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
-            topRow.Controls.Add(leftCol, 0, 0);
-            topRow.Controls.Add(cardOptions, 1, 0);
-            topRow.Dock = DockStyle.Fill;
-            topRow.Location = new Point(20, 16);
-            topRow.Margin = new Padding(0);
-            topRow.Name = "topRow";
-            topRow.RowCount = 1;
-            topRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            topRow.Size = new Size(1032, 326);
-            topRow.TabIndex = 0;
+            tlpTopRow.ColumnCount = 2;
+            tlpTopRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54F));
+            tlpTopRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
+            tlpTopRow.Controls.Add(tlpLeftCol, 0, 0);
+            tlpTopRow.Controls.Add(cardOptions, 1, 0);
+            tlpTopRow.Dock = DockStyle.Fill;
+            tlpTopRow.Location = new Point(20, 16);
+            tlpTopRow.Margin = new Padding(0);
+            tlpTopRow.Name = "tlpTopRow";
+            tlpTopRow.RowCount = 1;
+            tlpTopRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpTopRow.Size = new Size(1032, 326);
+            tlpTopRow.TabIndex = 0;
             // 
-            // leftCol
+            // tlpLeftCol
             // 
-            leftCol.ColumnCount = 1;
-            leftCol.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            leftCol.Controls.Add(cardUrl, 0, 0);
-            leftCol.Controls.Add(cardPath, 0, 1);
-            leftCol.Dock = DockStyle.Fill;
-            leftCol.Location = new Point(0, 0);
-            leftCol.Margin = new Padding(0, 0, 14, 0);
-            leftCol.Name = "leftCol";
-            leftCol.RowCount = 2;
-            leftCol.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            leftCol.RowStyles.Add(new RowStyle(SizeType.Absolute, 114F));
-            leftCol.Size = new Size(543, 326);
-            leftCol.TabIndex = 0;
+            tlpLeftCol.ColumnCount = 1;
+            tlpLeftCol.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpLeftCol.Controls.Add(cardUrl, 0, 0);
+            tlpLeftCol.Controls.Add(cardPath, 0, 1);
+            tlpLeftCol.Dock = DockStyle.Fill;
+            tlpLeftCol.Location = new Point(0, 0);
+            tlpLeftCol.Margin = new Padding(0, 0, 14, 0);
+            tlpLeftCol.Name = "tlpLeftCol";
+            tlpLeftCol.RowCount = 2;
+            tlpLeftCol.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpLeftCol.RowStyles.Add(new RowStyle(SizeType.Absolute, 114F));
+            tlpLeftCol.Size = new Size(543, 326);
+            tlpLeftCol.TabIndex = 0;
             // 
             // cardUrl
             // 
             cardUrl.BackColor = Color.Transparent;
-            cardUrl.Controls.Add(urlCardLayout);
+            cardUrl.Controls.Add(tlpUrlCard);
             cardUrl.Dock = DockStyle.Fill;
             cardUrl.Location = new Point(0, 0);
             cardUrl.Margin = new Padding(0, 0, 0, 14);
@@ -373,82 +373,82 @@ namespace YTDLPGUI
             cardUrl.Size = new Size(543, 198);
             cardUrl.TabIndex = 0;
             // 
-            // urlCardLayout
+            // tlpUrlCard
             // 
-            urlCardLayout.BackColor = Color.Transparent;
-            urlCardLayout.ColumnCount = 1;
-            urlCardLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            urlCardLayout.Controls.Add(urlHeaderLayout, 0, 0);
-            urlCardLayout.Controls.Add(urlInputBox, 0, 1);
-            urlCardLayout.Dock = DockStyle.Fill;
-            urlCardLayout.Location = new Point(16, 12);
-            urlCardLayout.Name = "urlCardLayout";
-            urlCardLayout.RowCount = 2;
-            urlCardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
-            urlCardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            urlCardLayout.Size = new Size(511, 172);
-            urlCardLayout.TabIndex = 0;
+            tlpUrlCard.BackColor = Color.Transparent;
+            tlpUrlCard.ColumnCount = 1;
+            tlpUrlCard.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpUrlCard.Controls.Add(tlpUrlHeader, 0, 0);
+            tlpUrlCard.Controls.Add(boxUrl, 0, 1);
+            tlpUrlCard.Dock = DockStyle.Fill;
+            tlpUrlCard.Location = new Point(16, 12);
+            tlpUrlCard.Name = "tlpUrlCard";
+            tlpUrlCard.RowCount = 2;
+            tlpUrlCard.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            tlpUrlCard.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpUrlCard.Size = new Size(511, 172);
+            tlpUrlCard.TabIndex = 0;
             // 
-            // urlHeaderLayout
+            // tlpUrlHeader
             // 
-            urlHeaderLayout.ColumnCount = 1;
-            urlHeaderLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            urlHeaderLayout.Controls.Add(label1, 0, 0);
-            urlHeaderLayout.Dock = DockStyle.Fill;
-            urlHeaderLayout.Location = new Point(0, 0);
-            urlHeaderLayout.Margin = new Padding(0);
-            urlHeaderLayout.Name = "urlHeaderLayout";
-            urlHeaderLayout.RowCount = 1;
-            urlHeaderLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            urlHeaderLayout.Size = new Size(511, 28);
-            urlHeaderLayout.TabIndex = 0;
+            tlpUrlHeader.ColumnCount = 1;
+            tlpUrlHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpUrlHeader.Controls.Add(lbUrl, 0, 0);
+            tlpUrlHeader.Dock = DockStyle.Fill;
+            tlpUrlHeader.Location = new Point(0, 0);
+            tlpUrlHeader.Margin = new Padding(0);
+            tlpUrlHeader.Name = "tlpUrlHeader";
+            tlpUrlHeader.RowCount = 1;
+            tlpUrlHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpUrlHeader.Size = new Size(511, 28);
+            tlpUrlHeader.TabIndex = 0;
             // 
-            // label1
+            // lbUrl
             // 
-            label1.Anchor = AnchorStyles.Left;
-            label1.AutoSize = true;
-            label1.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            label1.ForeColor = Color.FromArgb(24, 20, 22);
-            label1.Location = new Point(0, 5);
-            label1.Margin = new Padding(0);
-            label1.Name = "label1";
-            label1.Size = new Size(77, 18);
-            label1.TabIndex = 0;
-            label1.Text = "網址 (URL)";
+            lbUrl.Anchor = AnchorStyles.Left;
+            lbUrl.AutoSize = true;
+            lbUrl.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbUrl.ForeColor = Color.FromArgb(24, 20, 22);
+            lbUrl.Location = new Point(0, 5);
+            lbUrl.Margin = new Padding(0);
+            lbUrl.Name = "lbUrl";
+            lbUrl.Size = new Size(77, 18);
+            lbUrl.TabIndex = 0;
+            lbUrl.Text = "網址 (URL)";
             // 
-            // urlInputBox
+            // boxUrl
             // 
-            urlInputBox.CardBackColor = Color.FromArgb(246, 242, 244);
-            urlInputBox.Controls.Add(tb_URL);
-            urlInputBox.CornerRadius = 10;
-            urlInputBox.Dock = DockStyle.Fill;
-            urlInputBox.Location = new Point(0, 34);
-            urlInputBox.Margin = new Padding(0, 6, 0, 0);
-            urlInputBox.Name = "urlInputBox";
-            urlInputBox.Padding = new Padding(10, 8, 10, 8);
-            urlInputBox.Size = new Size(511, 138);
-            urlInputBox.TabIndex = 1;
+            boxUrl.CardBackColor = Color.FromArgb(246, 242, 244);
+            boxUrl.Controls.Add(tbUrl);
+            boxUrl.CornerRadius = 10;
+            boxUrl.Dock = DockStyle.Fill;
+            boxUrl.Location = new Point(0, 34);
+            boxUrl.Margin = new Padding(0, 6, 0, 0);
+            boxUrl.Name = "boxUrl";
+            boxUrl.Padding = new Padding(10, 8, 10, 8);
+            boxUrl.Size = new Size(511, 138);
+            boxUrl.TabIndex = 1;
             // 
-            // tb_URL
+            // tbUrl
             // 
-            tb_URL.BackColor = Color.FromArgb(246, 242, 244);
-            tb_URL.BorderStyle = BorderStyle.None;
-            tb_URL.Dock = DockStyle.Fill;
-            tb_URL.Font = new Font("Microsoft JhengHei UI", 10F);
-            tb_URL.ForeColor = Color.FromArgb(24, 20, 22);
-            tb_URL.Location = new Point(10, 8);
-            tb_URL.Multiline = true;
-            tb_URL.Name = "tb_URL";
-            tb_URL.PlaceholderText = "請貼上影片或播放清單網址（每行一個）...";
-            tb_URL.ScrollBars = ScrollBars.Vertical;
-            tb_URL.Size = new Size(491, 118);
-            tb_URL.TabIndex = 0;
-            tb_URL.WordWrap = false;
+            tbUrl.BackColor = Color.FromArgb(246, 242, 244);
+            tbUrl.BorderStyle = BorderStyle.None;
+            tbUrl.Dock = DockStyle.Fill;
+            tbUrl.Font = new Font("Microsoft JhengHei UI", 10F);
+            tbUrl.ForeColor = Color.FromArgb(24, 20, 22);
+            tbUrl.Location = new Point(10, 8);
+            tbUrl.Multiline = true;
+            tbUrl.Name = "tbUrl";
+            tbUrl.PlaceholderText = "請貼上影片或播放清單網址（每行一個）...";
+            tbUrl.ScrollBars = ScrollBars.Vertical;
+            tbUrl.Size = new Size(491, 118);
+            tbUrl.TabIndex = 0;
+            tbUrl.WordWrap = false;
             // 
             // cardPath
             // 
             cardPath.BackColor = Color.Transparent;
-            cardPath.Controls.Add(pathCardLayout);
+            cardPath.Controls.Add(tlpPathCard);
             cardPath.Dock = DockStyle.Fill;
             cardPath.Location = new Point(0, 212);
             cardPath.Margin = new Padding(0);
@@ -457,113 +457,113 @@ namespace YTDLPGUI
             cardPath.Size = new Size(543, 114);
             cardPath.TabIndex = 1;
             // 
-            // pathCardLayout
+            // tlpPathCard
             // 
-            pathCardLayout.BackColor = Color.Transparent;
-            pathCardLayout.ColumnCount = 1;
-            pathCardLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            pathCardLayout.Controls.Add(label_DownloadPath, 0, 0);
-            pathCardLayout.Controls.Add(pathRowLayout, 0, 1);
-            pathCardLayout.Dock = DockStyle.Fill;
-            pathCardLayout.Location = new Point(16, 12);
-            pathCardLayout.Name = "pathCardLayout";
-            pathCardLayout.RowCount = 2;
-            pathCardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
-            pathCardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            pathCardLayout.Size = new Size(511, 88);
-            pathCardLayout.TabIndex = 0;
+            tlpPathCard.BackColor = Color.Transparent;
+            tlpPathCard.ColumnCount = 1;
+            tlpPathCard.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpPathCard.Controls.Add(lbDownloadPath, 0, 0);
+            tlpPathCard.Controls.Add(tlpPathRow, 0, 1);
+            tlpPathCard.Dock = DockStyle.Fill;
+            tlpPathCard.Location = new Point(16, 12);
+            tlpPathCard.Name = "tlpPathCard";
+            tlpPathCard.RowCount = 2;
+            tlpPathCard.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            tlpPathCard.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpPathCard.Size = new Size(511, 88);
+            tlpPathCard.TabIndex = 0;
             // 
-            // label_DownloadPath
+            // lbDownloadPath
             // 
-            label_DownloadPath.Anchor = AnchorStyles.Left;
-            label_DownloadPath.AutoSize = true;
-            label_DownloadPath.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            label_DownloadPath.ForeColor = Color.FromArgb(24, 20, 22);
-            label_DownloadPath.Location = new Point(0, 5);
-            label_DownloadPath.Margin = new Padding(0);
-            label_DownloadPath.Name = "label_DownloadPath";
-            label_DownloadPath.Size = new Size(64, 18);
-            label_DownloadPath.TabIndex = 0;
-            label_DownloadPath.Text = "下載位置";
+            lbDownloadPath.Anchor = AnchorStyles.Left;
+            lbDownloadPath.AutoSize = true;
+            lbDownloadPath.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbDownloadPath.ForeColor = Color.FromArgb(24, 20, 22);
+            lbDownloadPath.Location = new Point(0, 5);
+            lbDownloadPath.Margin = new Padding(0);
+            lbDownloadPath.Name = "lbDownloadPath";
+            lbDownloadPath.Size = new Size(64, 18);
+            lbDownloadPath.TabIndex = 0;
+            lbDownloadPath.Text = "下載位置";
             // 
-            // pathRowLayout
+            // tlpPathRow
             // 
-            pathRowLayout.ColumnCount = 3;
-            pathRowLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            pathRowLayout.ColumnStyles.Add(new ColumnStyle());
-            pathRowLayout.ColumnStyles.Add(new ColumnStyle());
-            pathRowLayout.Controls.Add(pathInputBox, 0, 0);
-            pathRowLayout.Controls.Add(btn_OpenFolder, 1, 0);
-            pathRowLayout.Controls.Add(btn_ChangeFolder, 2, 0);
-            pathRowLayout.Dock = DockStyle.Fill;
-            pathRowLayout.Location = new Point(0, 34);
-            pathRowLayout.Margin = new Padding(0, 6, 0, 0);
-            pathRowLayout.Name = "pathRowLayout";
-            pathRowLayout.RowCount = 1;
-            pathRowLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            pathRowLayout.Size = new Size(511, 54);
-            pathRowLayout.TabIndex = 1;
+            tlpPathRow.ColumnCount = 3;
+            tlpPathRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpPathRow.ColumnStyles.Add(new ColumnStyle());
+            tlpPathRow.ColumnStyles.Add(new ColumnStyle());
+            tlpPathRow.Controls.Add(boxDownloadPath, 0, 0);
+            tlpPathRow.Controls.Add(btnOpenFolder, 1, 0);
+            tlpPathRow.Controls.Add(btnChangeFolder, 2, 0);
+            tlpPathRow.Dock = DockStyle.Fill;
+            tlpPathRow.Location = new Point(0, 34);
+            tlpPathRow.Margin = new Padding(0, 6, 0, 0);
+            tlpPathRow.Name = "tlpPathRow";
+            tlpPathRow.RowCount = 1;
+            tlpPathRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpPathRow.Size = new Size(511, 54);
+            tlpPathRow.TabIndex = 1;
             // 
-            // pathInputBox
+            // boxDownloadPath
             // 
-            pathInputBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            pathInputBox.BackColor = Color.Transparent;
-            pathInputBox.CardBackColor = Color.FromArgb(246, 242, 244);
-            pathInputBox.Controls.Add(tb_DownloadPath);
-            pathInputBox.CornerRadius = 10;
-            pathInputBox.Location = new Point(0, 9);
-            pathInputBox.Margin = new Padding(0, 0, 8, 0);
-            pathInputBox.Name = "pathInputBox";
-            pathInputBox.Padding = new Padding(10, 9, 10, 7);
-            pathInputBox.Size = new Size(331, 36);
-            pathInputBox.TabIndex = 0;
+            boxDownloadPath.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            boxDownloadPath.BackColor = Color.Transparent;
+            boxDownloadPath.CardBackColor = Color.FromArgb(246, 242, 244);
+            boxDownloadPath.Controls.Add(tbDownloadPath);
+            boxDownloadPath.CornerRadius = 10;
+            boxDownloadPath.Location = new Point(0, 9);
+            boxDownloadPath.Margin = new Padding(0, 0, 8, 0);
+            boxDownloadPath.Name = "boxDownloadPath";
+            boxDownloadPath.Padding = new Padding(10, 9, 10, 7);
+            boxDownloadPath.Size = new Size(331, 36);
+            boxDownloadPath.TabIndex = 0;
             // 
-            // tb_DownloadPath
+            // tbDownloadPath
             // 
-            tb_DownloadPath.BackColor = Color.FromArgb(246, 242, 244);
-            tb_DownloadPath.BorderStyle = BorderStyle.None;
-            tb_DownloadPath.Cursor = Cursors.Hand;
-            tb_DownloadPath.Dock = DockStyle.Fill;
-            tb_DownloadPath.Font = new Font("Microsoft JhengHei UI", 9.5F);
-            tb_DownloadPath.ForeColor = Color.FromArgb(24, 20, 22);
-            tb_DownloadPath.Location = new Point(10, 7);
-            tb_DownloadPath.Name = "tb_DownloadPath";
-            tb_DownloadPath.ReadOnly = true;
-            tb_DownloadPath.Size = new Size(311, 17);
-            tb_DownloadPath.TabIndex = 0;
-            tb_DownloadPath.MouseClick += tb_DownloadPath_MouseClick;
+            tbDownloadPath.BackColor = Color.FromArgb(246, 242, 244);
+            tbDownloadPath.BorderStyle = BorderStyle.None;
+            tbDownloadPath.Cursor = Cursors.Hand;
+            tbDownloadPath.Dock = DockStyle.Fill;
+            tbDownloadPath.Font = new Font("Microsoft JhengHei UI", 9.5F);
+            tbDownloadPath.ForeColor = Color.FromArgb(24, 20, 22);
+            tbDownloadPath.Location = new Point(10, 7);
+            tbDownloadPath.Name = "tbDownloadPath";
+            tbDownloadPath.ReadOnly = true;
+            tbDownloadPath.Size = new Size(311, 17);
+            tbDownloadPath.TabIndex = 0;
+            tbDownloadPath.MouseClick += tbDownloadPath_MouseClick;
             // 
-            // btn_OpenFolder
+            // btnOpenFolder
             // 
-            btn_OpenFolder.Anchor = AnchorStyles.None;
-            btn_OpenFolder.BackColor = Color.Transparent;
-            btn_OpenFolder.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.NeutralTonal;
-            btn_OpenFolder.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold);
-            btn_OpenFolder.Location = new Point(339, 9);
-            btn_OpenFolder.Margin = new Padding(0, 0, 6, 0);
-            btn_OpenFolder.Name = "btn_OpenFolder";
-            btn_OpenFolder.Size = new Size(98, 36);
-            btn_OpenFolder.TabIndex = 1;
-            btn_OpenFolder.Text = "開啟資料夾";
+            btnOpenFolder.Anchor = AnchorStyles.None;
+            btnOpenFolder.BackColor = Color.Transparent;
+            btnOpenFolder.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.NeutralTonal;
+            btnOpenFolder.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold);
+            btnOpenFolder.Location = new Point(339, 9);
+            btnOpenFolder.Margin = new Padding(0, 0, 6, 0);
+            btnOpenFolder.Name = "btnOpenFolder";
+            btnOpenFolder.Size = new Size(98, 36);
+            btnOpenFolder.TabIndex = 1;
+            btnOpenFolder.Text = "開啟資料夾";
             // 
-            // btn_ChangeFolder
+            // btnChangeFolder
             // 
-            btn_ChangeFolder.Anchor = AnchorStyles.None;
-            btn_ChangeFolder.BackColor = Color.Transparent;
-            btn_ChangeFolder.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.Tonal;
-            btn_ChangeFolder.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold);
-            btn_ChangeFolder.Location = new Point(443, 9);
-            btn_ChangeFolder.Margin = new Padding(0);
-            btn_ChangeFolder.Name = "btn_ChangeFolder";
-            btn_ChangeFolder.Size = new Size(68, 36);
-            btn_ChangeFolder.TabIndex = 2;
-            btn_ChangeFolder.Text = "變更";
+            btnChangeFolder.Anchor = AnchorStyles.None;
+            btnChangeFolder.BackColor = Color.Transparent;
+            btnChangeFolder.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.Tonal;
+            btnChangeFolder.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold);
+            btnChangeFolder.Location = new Point(443, 9);
+            btnChangeFolder.Margin = new Padding(0);
+            btnChangeFolder.Name = "btnChangeFolder";
+            btnChangeFolder.Size = new Size(68, 36);
+            btnChangeFolder.TabIndex = 2;
+            btnChangeFolder.Text = "變更";
             // 
             // cardOptions
             // 
             cardOptions.BackColor = Color.Transparent;
-            cardOptions.Controls.Add(panelVideoTab);
-            cardOptions.Controls.Add(panelAudioTab);
+            cardOptions.Controls.Add(tlpVideoTab);
+            cardOptions.Controls.Add(tlpAudioTab);
             cardOptions.Dock = DockStyle.Fill;
             cardOptions.Location = new Point(557, 0);
             cardOptions.Margin = new Padding(0);
@@ -572,125 +572,125 @@ namespace YTDLPGUI
             cardOptions.Size = new Size(475, 326);
             cardOptions.TabIndex = 1;
             // 
-            // panelVideoTab
+            // tlpVideoTab
             // 
-            panelVideoTab.BackColor = Color.Transparent;
-            panelVideoTab.ColumnCount = 1;
-            panelVideoTab.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelVideoTab.Controls.Add(headerVideo, 0, 0);
-            panelVideoTab.Controls.Add(formatCardsRow, 0, 1);
-            panelVideoTab.Controls.Add(panel_Codec, 0, 2);
-            panelVideoTab.Dock = DockStyle.Fill;
-            panelVideoTab.Location = new Point(16, 14);
-            panelVideoTab.Name = "panelVideoTab";
-            panelVideoTab.RowCount = 3;
-            panelVideoTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-            panelVideoTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
-            panelVideoTab.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelVideoTab.Size = new Size(443, 298);
-            panelVideoTab.TabIndex = 0;
+            tlpVideoTab.BackColor = Color.Transparent;
+            tlpVideoTab.ColumnCount = 1;
+            tlpVideoTab.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpVideoTab.Controls.Add(secVideo, 0, 0);
+            tlpVideoTab.Controls.Add(tlpFormatCards, 0, 1);
+            tlpVideoTab.Controls.Add(tlpCodec, 0, 2);
+            tlpVideoTab.Dock = DockStyle.Fill;
+            tlpVideoTab.Location = new Point(16, 14);
+            tlpVideoTab.Name = "tlpVideoTab";
+            tlpVideoTab.RowCount = 3;
+            tlpVideoTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            tlpVideoTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
+            tlpVideoTab.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpVideoTab.Size = new Size(443, 298);
+            tlpVideoTab.TabIndex = 0;
             // 
-            // headerVideo
+            // secVideo
             // 
-            headerVideo.BackColor = Color.Transparent;
-            headerVideo.Dock = DockStyle.Fill;
-            headerVideo.Font = new Font("Microsoft JhengHei UI", 12.5F, FontStyle.Bold);
-            headerVideo.Location = new Point(0, 0);
-            headerVideo.Margin = new Padding(0, 0, 0, 4);
-            headerVideo.Name = "headerVideo";
-            headerVideo.Size = new Size(443, 34);
-            headerVideo.TabIndex = 0;
-            headerVideo.Text = "影片下載選項";
+            secVideo.BackColor = Color.Transparent;
+            secVideo.Dock = DockStyle.Fill;
+            secVideo.Font = new Font("Microsoft JhengHei UI", 12.5F, FontStyle.Bold);
+            secVideo.Location = new Point(0, 0);
+            secVideo.Margin = new Padding(0, 0, 0, 4);
+            secVideo.Name = "secVideo";
+            secVideo.Size = new Size(443, 34);
+            secVideo.TabIndex = 0;
+            secVideo.Text = "影片下載選項";
             // 
-            // formatCardsRow
+            // tlpFormatCards
             // 
-            formatCardsRow.ColumnCount = 2;
-            formatCardsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            formatCardsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            formatCardsRow.Controls.Add(cardDefault, 0, 0);
-            formatCardsRow.Controls.Add(cardCustom, 1, 0);
-            formatCardsRow.Dock = DockStyle.Fill;
-            formatCardsRow.Location = new Point(0, 38);
-            formatCardsRow.Margin = new Padding(0, 0, 0, 8);
-            formatCardsRow.Name = "formatCardsRow";
-            formatCardsRow.RowCount = 1;
-            formatCardsRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            formatCardsRow.Size = new Size(443, 62);
-            formatCardsRow.TabIndex = 1;
+            tlpFormatCards.ColumnCount = 2;
+            tlpFormatCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpFormatCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpFormatCards.Controls.Add(optDefault, 0, 0);
+            tlpFormatCards.Controls.Add(optCustom, 1, 0);
+            tlpFormatCards.Dock = DockStyle.Fill;
+            tlpFormatCards.Location = new Point(0, 38);
+            tlpFormatCards.Margin = new Padding(0, 0, 0, 8);
+            tlpFormatCards.Name = "tlpFormatCards";
+            tlpFormatCards.RowCount = 1;
+            tlpFormatCards.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpFormatCards.Size = new Size(443, 62);
+            tlpFormatCards.TabIndex = 1;
             // 
-            // cardDefault
+            // optDefault
             // 
-            cardDefault.BackColor = Color.Transparent;
-            cardDefault.CornerRadius = 16;
-            cardDefault.Dock = DockStyle.Fill;
-            cardDefault.IsSelectable = true;
-            cardDefault.Location = new Point(0, 0);
-            cardDefault.Margin = new Padding(0, 0, 6, 0);
-            cardDefault.Name = "cardDefault";
-            cardDefault.Selected = true;
-            cardDefault.Size = new Size(215, 62);
-            cardDefault.Subtitle = "預設最佳格式 (MP4)";
-            cardDefault.TabIndex = 0;
-            cardDefault.Title = "Default";
+            optDefault.BackColor = Color.Transparent;
+            optDefault.CornerRadius = 16;
+            optDefault.Dock = DockStyle.Fill;
+            optDefault.IsSelectable = true;
+            optDefault.Location = new Point(0, 0);
+            optDefault.Margin = new Padding(0, 0, 6, 0);
+            optDefault.Name = "optDefault";
+            optDefault.Selected = true;
+            optDefault.Size = new Size(215, 62);
+            optDefault.Subtitle = "預設最佳格式 (MP4)";
+            optDefault.TabIndex = 0;
+            optDefault.Title = "Default";
             // 
-            // cardCustom
+            // optCustom
             // 
-            cardCustom.BackColor = Color.Transparent;
-            cardCustom.CornerRadius = 16;
-            cardCustom.Dock = DockStyle.Fill;
-            cardCustom.IsSelectable = true;
-            cardCustom.Location = new Point(227, 0);
-            cardCustom.Margin = new Padding(6, 0, 0, 0);
-            cardCustom.Name = "cardCustom";
-            cardCustom.Size = new Size(216, 62);
-            cardCustom.Subtitle = "自訂格式";
-            cardCustom.TabIndex = 1;
-            cardCustom.Title = "Custom";
+            optCustom.BackColor = Color.Transparent;
+            optCustom.CornerRadius = 16;
+            optCustom.Dock = DockStyle.Fill;
+            optCustom.IsSelectable = true;
+            optCustom.Location = new Point(227, 0);
+            optCustom.Margin = new Padding(6, 0, 0, 0);
+            optCustom.Name = "optCustom";
+            optCustom.Size = new Size(216, 62);
+            optCustom.Subtitle = "自訂格式";
+            optCustom.TabIndex = 1;
+            optCustom.Title = "Custom";
             // 
-            // panel_Codec
+            // tlpCodec
             // 
-            panel_Codec.ColumnCount = 2;
-            panel_Codec.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 146F));
-            panel_Codec.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panel_Codec.Controls.Add(label3, 0, 0);
-            panel_Codec.Controls.Add(combo_MaxRes, 1, 0);
-            panel_Codec.Controls.Add(label4, 0, 1);
-            panel_Codec.Controls.Add(combo_VCodec, 1, 1);
-            panel_Codec.Controls.Add(label9, 0, 2);
-            panel_Codec.Controls.Add(combo_ACodec, 1, 2);
-            panel_Codec.Controls.Add(lblUseMkv, 0, 3);
-            panel_Codec.Controls.Add(sw_UseMkv, 1, 3);
-            panel_Codec.Dock = DockStyle.Fill;
-            panel_Codec.Location = new Point(0, 112);
-            panel_Codec.Margin = new Padding(0, 4, 0, 0);
-            panel_Codec.Name = "panel_Codec";
-            panel_Codec.RowCount = 4;
-            panel_Codec.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-            panel_Codec.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-            panel_Codec.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-            panel_Codec.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panel_Codec.Size = new Size(443, 186);
-            panel_Codec.TabIndex = 2;
+            tlpCodec.ColumnCount = 2;
+            tlpCodec.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 146F));
+            tlpCodec.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpCodec.Controls.Add(lbMaxRes, 0, 0);
+            tlpCodec.Controls.Add(cbMaxRes, 1, 0);
+            tlpCodec.Controls.Add(lbVideoCodec, 0, 1);
+            tlpCodec.Controls.Add(cbVideoCodec, 1, 1);
+            tlpCodec.Controls.Add(lbAudioCodec, 0, 2);
+            tlpCodec.Controls.Add(cbAudioCodec, 1, 2);
+            tlpCodec.Controls.Add(lbUseMkv, 0, 3);
+            tlpCodec.Controls.Add(swUseMkv, 1, 3);
+            tlpCodec.Dock = DockStyle.Fill;
+            tlpCodec.Location = new Point(0, 112);
+            tlpCodec.Margin = new Padding(0, 4, 0, 0);
+            tlpCodec.Name = "tlpCodec";
+            tlpCodec.RowCount = 4;
+            tlpCodec.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            tlpCodec.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            tlpCodec.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            tlpCodec.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpCodec.Size = new Size(443, 186);
+            tlpCodec.TabIndex = 2;
             // 
-            // label3
+            // lbMaxRes
             // 
-            label3.Anchor = AnchorStyles.Left;
-            label3.AutoSize = true;
-            label3.BackColor = Color.Transparent;
-            label3.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            label3.ForeColor = Color.FromArgb(24, 20, 22);
-            label3.Location = new Point(0, 15);
-            label3.Margin = new Padding(0);
-            label3.Name = "label3";
-            label3.Size = new Size(78, 18);
-            label3.TabIndex = 0;
-            label3.Text = "最大解析度";
+            lbMaxRes.Anchor = AnchorStyles.Left;
+            lbMaxRes.AutoSize = true;
+            lbMaxRes.BackColor = Color.Transparent;
+            lbMaxRes.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbMaxRes.ForeColor = Color.FromArgb(24, 20, 22);
+            lbMaxRes.Location = new Point(0, 15);
+            lbMaxRes.Margin = new Padding(0);
+            lbMaxRes.Name = "lbMaxRes";
+            lbMaxRes.Size = new Size(78, 18);
+            lbMaxRes.TabIndex = 0;
+            lbMaxRes.Text = "最大解析度";
             // 
-            // combo_MaxRes
+            // cbMaxRes
             // 
-            combo_MaxRes.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            combo_MaxRes.BackColor = Color.Transparent;
-            combo_MaxRes.ComboItems = new string[]
+            cbMaxRes.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cbMaxRes.BackColor = Color.Transparent;
+            cbMaxRes.ComboItems = new string[]
     {
     "480P",
     "720P",
@@ -699,202 +699,202 @@ namespace YTDLPGUI
     "2160P",
     "4320P"
     };
-            combo_MaxRes.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            combo_MaxRes.Location = new Point(146, 5);
-            combo_MaxRes.Margin = new Padding(0, 4, 0, 4);
-            combo_MaxRes.Name = "combo_MaxRes";
-            combo_MaxRes.SelectedIndex = 0;
-            combo_MaxRes.Size = new Size(280, 38);
-            combo_MaxRes.TabIndex = 1;
-            combo_MaxRes.Text = "480P";
+            cbMaxRes.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            cbMaxRes.Location = new Point(146, 5);
+            cbMaxRes.Margin = new Padding(0, 4, 0, 4);
+            cbMaxRes.Name = "cbMaxRes";
+            cbMaxRes.SelectedIndex = 0;
+            cbMaxRes.Size = new Size(280, 38);
+            cbMaxRes.TabIndex = 1;
+            cbMaxRes.Text = "480P";
             // 
-            // label4
+            // lbVideoCodec
             // 
-            label4.Anchor = AnchorStyles.Left;
-            label4.AutoSize = true;
-            label4.BackColor = Color.Transparent;
-            label4.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            label4.ForeColor = Color.FromArgb(24, 20, 22);
-            label4.Location = new Point(0, 63);
-            label4.Margin = new Padding(0);
-            label4.Name = "label4";
-            label4.Size = new Size(80, 18);
-            label4.TabIndex = 2;
-            label4.Text = "Video 編碼";
+            lbVideoCodec.Anchor = AnchorStyles.Left;
+            lbVideoCodec.AutoSize = true;
+            lbVideoCodec.BackColor = Color.Transparent;
+            lbVideoCodec.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbVideoCodec.ForeColor = Color.FromArgb(24, 20, 22);
+            lbVideoCodec.Location = new Point(0, 63);
+            lbVideoCodec.Margin = new Padding(0);
+            lbVideoCodec.Name = "lbVideoCodec";
+            lbVideoCodec.Size = new Size(80, 18);
+            lbVideoCodec.TabIndex = 2;
+            lbVideoCodec.Text = "Video 編碼";
             // 
-            // combo_VCodec
+            // cbVideoCodec
             // 
-            combo_VCodec.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            combo_VCodec.BackColor = Color.Transparent;
-            combo_VCodec.ComboItems = new string[]
+            cbVideoCodec.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cbVideoCodec.BackColor = Color.Transparent;
+            cbVideoCodec.ComboItems = new string[]
     {
     "自動",
     "AVC",
     "VP9",
     "AV1"
     };
-            combo_VCodec.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            combo_VCodec.Location = new Point(146, 53);
-            combo_VCodec.Margin = new Padding(0, 4, 0, 4);
-            combo_VCodec.Name = "combo_VCodec";
-            combo_VCodec.SelectedIndex = 0;
-            combo_VCodec.Size = new Size(280, 38);
-            combo_VCodec.TabIndex = 3;
-            combo_VCodec.Text = "自動";
+            cbVideoCodec.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            cbVideoCodec.Location = new Point(146, 53);
+            cbVideoCodec.Margin = new Padding(0, 4, 0, 4);
+            cbVideoCodec.Name = "cbVideoCodec";
+            cbVideoCodec.SelectedIndex = 0;
+            cbVideoCodec.Size = new Size(280, 38);
+            cbVideoCodec.TabIndex = 3;
+            cbVideoCodec.Text = "自動";
             // 
-            // label9
+            // lbAudioCodec
             // 
-            label9.Anchor = AnchorStyles.Left;
-            label9.AutoSize = true;
-            label9.BackColor = Color.Transparent;
-            label9.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            label9.ForeColor = Color.FromArgb(24, 20, 22);
-            label9.Location = new Point(0, 111);
-            label9.Margin = new Padding(0);
-            label9.Name = "label9";
-            label9.Size = new Size(81, 18);
-            label9.TabIndex = 4;
-            label9.Text = "Audio 編碼";
+            lbAudioCodec.Anchor = AnchorStyles.Left;
+            lbAudioCodec.AutoSize = true;
+            lbAudioCodec.BackColor = Color.Transparent;
+            lbAudioCodec.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbAudioCodec.ForeColor = Color.FromArgb(24, 20, 22);
+            lbAudioCodec.Location = new Point(0, 111);
+            lbAudioCodec.Margin = new Padding(0);
+            lbAudioCodec.Name = "lbAudioCodec";
+            lbAudioCodec.Size = new Size(81, 18);
+            lbAudioCodec.TabIndex = 4;
+            lbAudioCodec.Text = "Audio 編碼";
             // 
-            // combo_ACodec
+            // cbAudioCodec
             // 
-            combo_ACodec.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            combo_ACodec.BackColor = Color.Transparent;
-            combo_ACodec.ComboItems = new string[]
+            cbAudioCodec.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cbAudioCodec.BackColor = Color.Transparent;
+            cbAudioCodec.ComboItems = new string[]
     {
     "自動",
     "mp4a",
     "opus"
     };
-            combo_ACodec.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            combo_ACodec.Location = new Point(146, 101);
-            combo_ACodec.Margin = new Padding(0, 4, 0, 4);
-            combo_ACodec.Name = "combo_ACodec";
-            combo_ACodec.SelectedIndex = 0;
-            combo_ACodec.Size = new Size(280, 38);
-            combo_ACodec.TabIndex = 5;
-            combo_ACodec.Text = "自動";
+            cbAudioCodec.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            cbAudioCodec.Location = new Point(146, 101);
+            cbAudioCodec.Margin = new Padding(0, 4, 0, 4);
+            cbAudioCodec.Name = "cbAudioCodec";
+            cbAudioCodec.SelectedIndex = 0;
+            cbAudioCodec.Size = new Size(280, 38);
+            cbAudioCodec.TabIndex = 5;
+            cbAudioCodec.Text = "自動";
             // 
-            // lblUseMkv
+            // lbUseMkv
             // 
-            lblUseMkv.Anchor = AnchorStyles.Left;
-            lblUseMkv.AutoSize = true;
-            lblUseMkv.BackColor = Color.Transparent;
-            lblUseMkv.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            lblUseMkv.ForeColor = Color.FromArgb(24, 20, 22);
-            lblUseMkv.Location = new Point(0, 156);
-            lblUseMkv.Margin = new Padding(0);
-            lblUseMkv.Name = "lblUseMkv";
-            lblUseMkv.Size = new Size(101, 18);
-            lblUseMkv.TabIndex = 6;
-            lblUseMkv.Text = "MKV 格式封裝";
+            lbUseMkv.Anchor = AnchorStyles.Left;
+            lbUseMkv.AutoSize = true;
+            lbUseMkv.BackColor = Color.Transparent;
+            lbUseMkv.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbUseMkv.ForeColor = Color.FromArgb(24, 20, 22);
+            lbUseMkv.Location = new Point(0, 156);
+            lbUseMkv.Margin = new Padding(0);
+            lbUseMkv.Name = "lbUseMkv";
+            lbUseMkv.Size = new Size(101, 18);
+            lbUseMkv.TabIndex = 6;
+            lbUseMkv.Text = "MKV 格式封裝";
             // 
-            // sw_UseMkv
+            // swUseMkv
             // 
-            sw_UseMkv.Anchor = AnchorStyles.Left;
-            sw_UseMkv.BackColor = Color.Transparent;
-            sw_UseMkv.Location = new Point(146, 151);
-            sw_UseMkv.Margin = new Padding(0, 4, 0, 4);
-            sw_UseMkv.Name = "sw_UseMkv";
-            sw_UseMkv.Size = new Size(48, 28);
-            sw_UseMkv.TabIndex = 7;
+            swUseMkv.Anchor = AnchorStyles.Left;
+            swUseMkv.BackColor = Color.Transparent;
+            swUseMkv.Location = new Point(146, 151);
+            swUseMkv.Margin = new Padding(0, 4, 0, 4);
+            swUseMkv.Name = "swUseMkv";
+            swUseMkv.Size = new Size(48, 28);
+            swUseMkv.TabIndex = 7;
             // 
-            // panelAudioTab
+            // tlpAudioTab
             // 
-            panelAudioTab.BackColor = Color.Transparent;
-            panelAudioTab.ColumnCount = 2;
-            panelAudioTab.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 146F));
-            panelAudioTab.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelAudioTab.Controls.Add(headerAudio, 0, 0);
-            panelAudioTab.Controls.Add(label10, 0, 1);
-            panelAudioTab.Controls.Add(combo_ConvertCodec, 1, 1);
-            panelAudioTab.Controls.Add(label11, 0, 2);
-            panelAudioTab.Controls.Add(combo_ConvertBitrate, 1, 2);
-            panelAudioTab.Controls.Add(lblSplitChapters, 0, 3);
-            panelAudioTab.Controls.Add(sw_SplitChapters, 1, 3);
-            panelAudioTab.Controls.Add(lblNormalizeLoudness, 0, 4);
-            panelAudioTab.Controls.Add(sw_NormalizeLoudness, 1, 4);
-            panelAudioTab.Controls.Add(cardAudioHint, 0, 5);
-            panelAudioTab.Dock = DockStyle.Fill;
-            panelAudioTab.Location = new Point(16, 14);
-            panelAudioTab.Name = "panelAudioTab";
-            panelAudioTab.RowCount = 6;
-            panelAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-            panelAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-            panelAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-            panelAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-            panelAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-            panelAudioTab.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelAudioTab.Size = new Size(443, 298);
-            panelAudioTab.TabIndex = 1;
-            panelAudioTab.Visible = false;
+            tlpAudioTab.BackColor = Color.Transparent;
+            tlpAudioTab.ColumnCount = 2;
+            tlpAudioTab.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 146F));
+            tlpAudioTab.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpAudioTab.Controls.Add(secAudio, 0, 0);
+            tlpAudioTab.Controls.Add(lbAudioFormat, 0, 1);
+            tlpAudioTab.Controls.Add(cbAudioFormat, 1, 1);
+            tlpAudioTab.Controls.Add(lbAudioBitrate, 0, 2);
+            tlpAudioTab.Controls.Add(cbAudioBitrate, 1, 2);
+            tlpAudioTab.Controls.Add(lbSplitChapters, 0, 3);
+            tlpAudioTab.Controls.Add(swSplitChapters, 1, 3);
+            tlpAudioTab.Controls.Add(lbNormalizeLoudness, 0, 4);
+            tlpAudioTab.Controls.Add(swNormalizeLoudness, 1, 4);
+            tlpAudioTab.Controls.Add(cardAudioHint, 0, 5);
+            tlpAudioTab.Dock = DockStyle.Fill;
+            tlpAudioTab.Location = new Point(16, 14);
+            tlpAudioTab.Name = "tlpAudioTab";
+            tlpAudioTab.RowCount = 6;
+            tlpAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            tlpAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            tlpAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            tlpAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+            tlpAudioTab.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+            tlpAudioTab.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpAudioTab.Size = new Size(443, 298);
+            tlpAudioTab.TabIndex = 1;
+            tlpAudioTab.Visible = false;
             // 
-            // headerAudio
+            // secAudio
             // 
-            headerAudio.BackColor = Color.Transparent;
-            panelAudioTab.SetColumnSpan(headerAudio, 2);
-            headerAudio.Dock = DockStyle.Fill;
-            headerAudio.Font = new Font("Microsoft JhengHei UI", 12.5F, FontStyle.Bold);
-            headerAudio.Location = new Point(0, 0);
-            headerAudio.Margin = new Padding(0, 0, 0, 4);
-            headerAudio.Name = "headerAudio";
-            headerAudio.Size = new Size(443, 34);
-            headerAudio.TabIndex = 0;
-            headerAudio.Text = "音訊下載選項";
+            secAudio.BackColor = Color.Transparent;
+            tlpAudioTab.SetColumnSpan(secAudio, 2);
+            secAudio.Dock = DockStyle.Fill;
+            secAudio.Font = new Font("Microsoft JhengHei UI", 12.5F, FontStyle.Bold);
+            secAudio.Location = new Point(0, 0);
+            secAudio.Margin = new Padding(0, 0, 0, 4);
+            secAudio.Name = "secAudio";
+            secAudio.Size = new Size(443, 34);
+            secAudio.TabIndex = 0;
+            secAudio.Text = "音訊下載選項";
             // 
-            // label10
+            // lbAudioFormat
             // 
-            label10.Anchor = AnchorStyles.Left;
-            label10.AutoSize = true;
-            label10.BackColor = Color.Transparent;
-            label10.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            label10.ForeColor = Color.FromArgb(24, 20, 22);
-            label10.Location = new Point(0, 53);
-            label10.Margin = new Padding(0);
-            label10.Name = "label10";
-            label10.Size = new Size(64, 18);
-            label10.TabIndex = 1;
-            label10.Text = "輸出格式";
+            lbAudioFormat.Anchor = AnchorStyles.Left;
+            lbAudioFormat.AutoSize = true;
+            lbAudioFormat.BackColor = Color.Transparent;
+            lbAudioFormat.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbAudioFormat.ForeColor = Color.FromArgb(24, 20, 22);
+            lbAudioFormat.Location = new Point(0, 53);
+            lbAudioFormat.Margin = new Padding(0);
+            lbAudioFormat.Name = "lbAudioFormat";
+            lbAudioFormat.Size = new Size(64, 18);
+            lbAudioFormat.TabIndex = 1;
+            lbAudioFormat.Text = "輸出格式";
             // 
-            // combo_ConvertCodec
+            // cbAudioFormat
             // 
-            combo_ConvertCodec.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            combo_ConvertCodec.BackColor = Color.Transparent;
-            combo_ConvertCodec.ComboItems = new string[]
+            cbAudioFormat.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cbAudioFormat.BackColor = Color.Transparent;
+            cbAudioFormat.ComboItems = new string[]
     {
     "BEST",
     "M4A",
     "MP3",
     "FLAC"
     };
-            combo_ConvertCodec.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            combo_ConvertCodec.Location = new Point(146, 43);
-            combo_ConvertCodec.Margin = new Padding(0, 4, 0, 4);
-            combo_ConvertCodec.Name = "combo_ConvertCodec";
-            combo_ConvertCodec.SelectedIndex = 0;
-            combo_ConvertCodec.Size = new Size(297, 38);
-            combo_ConvertCodec.TabIndex = 2;
-            combo_ConvertCodec.Text = "BEST";
+            cbAudioFormat.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            cbAudioFormat.Location = new Point(146, 43);
+            cbAudioFormat.Margin = new Padding(0, 4, 0, 4);
+            cbAudioFormat.Name = "cbAudioFormat";
+            cbAudioFormat.SelectedIndex = 0;
+            cbAudioFormat.Size = new Size(297, 38);
+            cbAudioFormat.TabIndex = 2;
+            cbAudioFormat.Text = "BEST";
             // 
-            // label11
+            // lbAudioBitrate
             // 
-            label11.Anchor = AnchorStyles.Left;
-            label11.AutoSize = true;
-            label11.BackColor = Color.Transparent;
-            label11.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            label11.ForeColor = Color.FromArgb(24, 20, 22);
-            label11.Location = new Point(0, 101);
-            label11.Margin = new Padding(0);
-            label11.Name = "label11";
-            label11.Size = new Size(64, 18);
-            label11.TabIndex = 3;
-            label11.Text = "轉檔音質";
+            lbAudioBitrate.Anchor = AnchorStyles.Left;
+            lbAudioBitrate.AutoSize = true;
+            lbAudioBitrate.BackColor = Color.Transparent;
+            lbAudioBitrate.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbAudioBitrate.ForeColor = Color.FromArgb(24, 20, 22);
+            lbAudioBitrate.Location = new Point(0, 101);
+            lbAudioBitrate.Margin = new Padding(0);
+            lbAudioBitrate.Name = "lbAudioBitrate";
+            lbAudioBitrate.Size = new Size(64, 18);
+            lbAudioBitrate.TabIndex = 3;
+            lbAudioBitrate.Text = "轉檔音質";
             // 
-            // combo_ConvertBitrate
+            // cbAudioBitrate
             // 
-            combo_ConvertBitrate.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            combo_ConvertBitrate.BackColor = Color.Transparent;
-            combo_ConvertBitrate.ComboItems = new string[]
+            cbAudioBitrate.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cbAudioBitrate.BackColor = Color.Transparent;
+            cbAudioBitrate.ComboItems = new string[]
     {
     "96K",
     "128K",
@@ -902,64 +902,64 @@ namespace YTDLPGUI
     "256K",
     "320K"
     };
-            combo_ConvertBitrate.Enabled = false;
-            combo_ConvertBitrate.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            combo_ConvertBitrate.Location = new Point(146, 91);
-            combo_ConvertBitrate.Margin = new Padding(0, 4, 0, 4);
-            combo_ConvertBitrate.Name = "combo_ConvertBitrate";
-            combo_ConvertBitrate.SelectedIndex = 0;
-            combo_ConvertBitrate.Size = new Size(297, 38);
-            combo_ConvertBitrate.TabIndex = 4;
-            combo_ConvertBitrate.Text = "96K";
+            cbAudioBitrate.Enabled = false;
+            cbAudioBitrate.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            cbAudioBitrate.Location = new Point(146, 91);
+            cbAudioBitrate.Margin = new Padding(0, 4, 0, 4);
+            cbAudioBitrate.Name = "cbAudioBitrate";
+            cbAudioBitrate.SelectedIndex = 0;
+            cbAudioBitrate.Size = new Size(297, 38);
+            cbAudioBitrate.TabIndex = 4;
+            cbAudioBitrate.Text = "96K";
             // 
-            // lblSplitChapters
+            // lbSplitChapters
             // 
-            lblSplitChapters.Anchor = AnchorStyles.Left;
-            lblSplitChapters.AutoSize = true;
-            lblSplitChapters.BackColor = Color.Transparent;
-            lblSplitChapters.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            lblSplitChapters.ForeColor = Color.FromArgb(24, 20, 22);
-            lblSplitChapters.Location = new Point(0, 146);
-            lblSplitChapters.Margin = new Padding(0);
-            lblSplitChapters.Name = "lblSplitChapters";
-            lblSplitChapters.Size = new Size(112, 18);
-            lblSplitChapters.TabIndex = 5;
-            lblSplitChapters.Text = "按章節分割音軌";
+            lbSplitChapters.Anchor = AnchorStyles.Left;
+            lbSplitChapters.AutoSize = true;
+            lbSplitChapters.BackColor = Color.Transparent;
+            lbSplitChapters.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbSplitChapters.ForeColor = Color.FromArgb(24, 20, 22);
+            lbSplitChapters.Location = new Point(0, 146);
+            lbSplitChapters.Margin = new Padding(0);
+            lbSplitChapters.Name = "lbSplitChapters";
+            lbSplitChapters.Size = new Size(112, 18);
+            lbSplitChapters.TabIndex = 5;
+            lbSplitChapters.Text = "按章節分割音軌";
             // 
-            // sw_SplitChapters
+            // swSplitChapters
             // 
-            sw_SplitChapters.Anchor = AnchorStyles.Left;
-            sw_SplitChapters.BackColor = Color.Transparent;
-            sw_SplitChapters.Location = new Point(146, 141);
-            sw_SplitChapters.Margin = new Padding(0, 4, 0, 4);
-            sw_SplitChapters.Name = "sw_SplitChapters";
-            sw_SplitChapters.Size = new Size(48, 28);
-            sw_SplitChapters.TabIndex = 6;
+            swSplitChapters.Anchor = AnchorStyles.Left;
+            swSplitChapters.BackColor = Color.Transparent;
+            swSplitChapters.Location = new Point(146, 141);
+            swSplitChapters.Margin = new Padding(0, 4, 0, 4);
+            swSplitChapters.Name = "swSplitChapters";
+            swSplitChapters.Size = new Size(48, 28);
+            swSplitChapters.TabIndex = 6;
             // 
-            // lblNormalizeLoudness
+            // lbNormalizeLoudness
             // 
-            lblNormalizeLoudness.Anchor = AnchorStyles.Left;
-            lblNormalizeLoudness.AutoSize = true;
-            lblNormalizeLoudness.BackColor = Color.Transparent;
-            lblNormalizeLoudness.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
-            lblNormalizeLoudness.ForeColor = Color.FromArgb(24, 20, 22);
-            lblNormalizeLoudness.Location = new Point(0, 188);
-            lblNormalizeLoudness.Margin = new Padding(0);
-            lblNormalizeLoudness.Name = "lblNormalizeLoudness";
-            lblNormalizeLoudness.Size = new Size(80, 18);
-            lblNormalizeLoudness.TabIndex = 7;
-            lblNormalizeLoudness.Text = "響度正規化";
+            lbNormalizeLoudness.Anchor = AnchorStyles.Left;
+            lbNormalizeLoudness.AutoSize = true;
+            lbNormalizeLoudness.BackColor = Color.Transparent;
+            lbNormalizeLoudness.Font = new Font("Microsoft JhengHei UI", 10.5F, FontStyle.Bold);
+            lbNormalizeLoudness.ForeColor = Color.FromArgb(24, 20, 22);
+            lbNormalizeLoudness.Location = new Point(0, 188);
+            lbNormalizeLoudness.Margin = new Padding(0);
+            lbNormalizeLoudness.Name = "lbNormalizeLoudness";
+            lbNormalizeLoudness.Size = new Size(80, 18);
+            lbNormalizeLoudness.TabIndex = 7;
+            lbNormalizeLoudness.Text = "響度正規化";
             // 
-            // sw_NormalizeLoudness
+            // swNormalizeLoudness
             // 
-            sw_NormalizeLoudness.Anchor = AnchorStyles.Left;
-            sw_NormalizeLoudness.BackColor = Color.Transparent;
-            sw_NormalizeLoudness.Enabled = false;
-            sw_NormalizeLoudness.Location = new Point(146, 183);
-            sw_NormalizeLoudness.Margin = new Padding(0, 4, 0, 4);
-            sw_NormalizeLoudness.Name = "sw_NormalizeLoudness";
-            sw_NormalizeLoudness.Size = new Size(48, 28);
-            sw_NormalizeLoudness.TabIndex = 8;
+            swNormalizeLoudness.Anchor = AnchorStyles.Left;
+            swNormalizeLoudness.BackColor = Color.Transparent;
+            swNormalizeLoudness.Enabled = false;
+            swNormalizeLoudness.Location = new Point(146, 183);
+            swNormalizeLoudness.Margin = new Padding(0, 4, 0, 4);
+            swNormalizeLoudness.Name = "swNormalizeLoudness";
+            swNormalizeLoudness.Size = new Size(48, 28);
+            swNormalizeLoudness.TabIndex = 8;
             // 
             // cardAudioHint
             // 
@@ -967,8 +967,8 @@ namespace YTDLPGUI
             cardAudioHint.BackColor = Color.Transparent;
             cardAudioHint.BorderColor = Color.FromArgb(255, 194, 206);
             cardAudioHint.CardBackColor = Color.FromArgb(255, 238, 241);
-            panelAudioTab.SetColumnSpan(cardAudioHint, 2);
-            cardAudioHint.Controls.Add(audioHintLayout);
+            tlpAudioTab.SetColumnSpan(cardAudioHint, 2);
+            cardAudioHint.Controls.Add(tlpAudioHint);
             cardAudioHint.CornerRadius = 12;
             cardAudioHint.Location = new Point(0, 256);
             cardAudioHint.Margin = new Padding(0, 6, 0, 0);
@@ -977,22 +977,22 @@ namespace YTDLPGUI
             cardAudioHint.Size = new Size(443, 42);
             cardAudioHint.TabIndex = 9;
             // 
-            // audioHintLayout
+            // tlpAudioHint
             // 
-            audioHintLayout.BackColor = Color.Transparent;
-            audioHintLayout.ColumnCount = 2;
-            audioHintLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            audioHintLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            audioHintLayout.Controls.Add(badgeAudioHint, 0, 0);
-            audioHintLayout.Controls.Add(lblAudioHint, 1, 0);
-            audioHintLayout.Dock = DockStyle.Fill;
-            audioHintLayout.Location = new Point(12, 8);
-            audioHintLayout.Margin = new Padding(0);
-            audioHintLayout.Name = "audioHintLayout";
-            audioHintLayout.RowCount = 1;
-            audioHintLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            audioHintLayout.Size = new Size(419, 26);
-            audioHintLayout.TabIndex = 0;
+            tlpAudioHint.BackColor = Color.Transparent;
+            tlpAudioHint.ColumnCount = 2;
+            tlpAudioHint.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tlpAudioHint.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpAudioHint.Controls.Add(badgeAudioHint, 0, 0);
+            tlpAudioHint.Controls.Add(lbAudioHint, 1, 0);
+            tlpAudioHint.Dock = DockStyle.Fill;
+            tlpAudioHint.Location = new Point(12, 8);
+            tlpAudioHint.Margin = new Padding(0);
+            tlpAudioHint.Name = "tlpAudioHint";
+            tlpAudioHint.RowCount = 1;
+            tlpAudioHint.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpAudioHint.Size = new Size(419, 26);
+            tlpAudioHint.TabIndex = 0;
             // 
             // badgeAudioHint
             // 
@@ -1007,24 +1007,24 @@ namespace YTDLPGUI
             badgeAudioHint.Size = new Size(24, 24);
             badgeAudioHint.TabIndex = 0;
             // 
-            // lblAudioHint
+            // lbAudioHint
             // 
-            lblAudioHint.BackColor = Color.Transparent;
-            lblAudioHint.Dock = DockStyle.Fill;
-            lblAudioHint.Font = new Font("Microsoft JhengHei UI", 8.5F);
-            lblAudioHint.ForeColor = Color.FromArgb(108, 97, 102);
-            lblAudioHint.Location = new Point(34, 0);
-            lblAudioHint.Margin = new Padding(0);
-            lblAudioHint.Name = "lblAudioHint";
-            lblAudioHint.Size = new Size(385, 26);
-            lblAudioHint.TabIndex = 1;
-            lblAudioHint.Text = "此分頁僅會下載純音訊檔案（不含影片畫面）";
-            lblAudioHint.TextAlign = ContentAlignment.MiddleLeft;
+            lbAudioHint.BackColor = Color.Transparent;
+            lbAudioHint.Dock = DockStyle.Fill;
+            lbAudioHint.Font = new Font("Microsoft JhengHei UI", 8.5F);
+            lbAudioHint.ForeColor = Color.FromArgb(108, 97, 102);
+            lbAudioHint.Location = new Point(34, 0);
+            lbAudioHint.Margin = new Padding(0);
+            lbAudioHint.Name = "lbAudioHint";
+            lbAudioHint.Size = new Size(385, 26);
+            lbAudioHint.TabIndex = 1;
+            lbAudioHint.Text = "此分頁僅會下載純音訊檔案（不含影片畫面）";
+            lbAudioHint.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // cardBottom
             // 
             cardBottom.BackColor = Color.Transparent;
-            cardBottom.Controls.Add(bottomLayout);
+            cardBottom.Controls.Add(tlpBottom);
             cardBottom.Dock = DockStyle.Fill;
             cardBottom.Location = new Point(20, 358);
             cardBottom.Margin = new Padding(0, 16, 0, 0);
@@ -1033,112 +1033,112 @@ namespace YTDLPGUI
             cardBottom.Size = new Size(1032, 252);
             cardBottom.TabIndex = 1;
             // 
-            // bottomLayout
+            // tlpBottom
             // 
-            bottomLayout.BackColor = Color.Transparent;
-            bottomLayout.ColumnCount = 2;
-            bottomLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 356F));
-            bottomLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            bottomLayout.Controls.Add(pictureBox1, 0, 0);
-            bottomLayout.Controls.Add(bottomRightLayout, 1, 0);
-            bottomLayout.Dock = DockStyle.Fill;
-            bottomLayout.Location = new Point(16, 16);
-            bottomLayout.Name = "bottomLayout";
-            bottomLayout.RowCount = 1;
-            bottomLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            bottomLayout.Size = new Size(1000, 220);
-            bottomLayout.TabIndex = 0;
+            tlpBottom.BackColor = Color.Transparent;
+            tlpBottom.ColumnCount = 2;
+            tlpBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 356F));
+            tlpBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpBottom.Controls.Add(picThumbnail, 0, 0);
+            tlpBottom.Controls.Add(tlpBottomRight, 1, 0);
+            tlpBottom.Dock = DockStyle.Fill;
+            tlpBottom.Location = new Point(16, 16);
+            tlpBottom.Name = "tlpBottom";
+            tlpBottom.RowCount = 1;
+            tlpBottom.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpBottom.Size = new Size(1000, 220);
+            tlpBottom.TabIndex = 0;
             // 
-            // pictureBox1
+            // picThumbnail
             // 
-            pictureBox1.BackColor = Color.White;
-            pictureBox1.Dock = DockStyle.Fill;
-            pictureBox1.Location = new Point(0, 0);
-            pictureBox1.Margin = new Padding(0, 0, 18, 0);
-            pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(338, 220);
-            pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
-            pictureBox1.TabIndex = 0;
-            pictureBox1.TabStop = false;
+            picThumbnail.BackColor = Color.White;
+            picThumbnail.Dock = DockStyle.Fill;
+            picThumbnail.Location = new Point(0, 0);
+            picThumbnail.Margin = new Padding(0, 0, 18, 0);
+            picThumbnail.Name = "picThumbnail";
+            picThumbnail.Size = new Size(338, 220);
+            picThumbnail.SizeMode = PictureBoxSizeMode.Zoom;
+            picThumbnail.TabIndex = 0;
+            picThumbnail.TabStop = false;
             // 
-            // bottomRightLayout
+            // tlpBottomRight
             // 
-            bottomRightLayout.BackColor = Color.Transparent;
-            bottomRightLayout.ColumnCount = 1;
-            bottomRightLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            bottomRightLayout.Controls.Add(label_Title, 0, 0);
-            bottomRightLayout.Controls.Add(progressBarDownload, 0, 1);
-            bottomRightLayout.Controls.Add(statsAndActionsRow, 0, 2);
-            bottomRightLayout.Dock = DockStyle.Fill;
-            bottomRightLayout.Location = new Point(356, 0);
-            bottomRightLayout.Margin = new Padding(0);
-            bottomRightLayout.Name = "bottomRightLayout";
-            bottomRightLayout.RowCount = 3;
-            bottomRightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            bottomRightLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
-            bottomRightLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 120F));
-            bottomRightLayout.Size = new Size(638, 214);
-            bottomRightLayout.TabIndex = 1;
+            tlpBottomRight.BackColor = Color.Transparent;
+            tlpBottomRight.ColumnCount = 1;
+            tlpBottomRight.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpBottomRight.Controls.Add(lbVideoTitle, 0, 0);
+            tlpBottomRight.Controls.Add(progDownload, 0, 1);
+            tlpBottomRight.Controls.Add(tlpStatsAndActions, 0, 2);
+            tlpBottomRight.Dock = DockStyle.Fill;
+            tlpBottomRight.Location = new Point(356, 0);
+            tlpBottomRight.Margin = new Padding(0);
+            tlpBottomRight.Name = "tlpBottomRight";
+            tlpBottomRight.RowCount = 3;
+            tlpBottomRight.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpBottomRight.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tlpBottomRight.RowStyles.Add(new RowStyle(SizeType.Absolute, 120F));
+            tlpBottomRight.Size = new Size(638, 214);
+            tlpBottomRight.TabIndex = 1;
             // 
-            // label_Title
+            // lbVideoTitle
             // 
-            label_Title.AutoEllipsis = true;
-            label_Title.Cursor = Cursors.Hand;
-            label_Title.Dock = DockStyle.Fill;
-            label_Title.Font = new Font("Microsoft JhengHei UI", 11.5F, FontStyle.Bold);
-            label_Title.ForeColor = Color.FromArgb(24, 20, 22);
-            label_Title.Location = new Point(0, 0);
-            label_Title.Margin = new Padding(0);
-            label_Title.Name = "label_Title";
-            label_Title.Size = new Size(632, 68);
-            label_Title.TabIndex = 0;
-            label_Title.Text = "準備就緒 — 請貼上網址開始下載";
-            label_Title.TextAlign = ContentAlignment.MiddleLeft;
+            lbVideoTitle.AutoEllipsis = true;
+            lbVideoTitle.Cursor = Cursors.Hand;
+            lbVideoTitle.Dock = DockStyle.Fill;
+            lbVideoTitle.Font = new Font("Microsoft JhengHei UI", 11.5F, FontStyle.Bold);
+            lbVideoTitle.ForeColor = Color.FromArgb(24, 20, 22);
+            lbVideoTitle.Location = new Point(0, 0);
+            lbVideoTitle.Margin = new Padding(0);
+            lbVideoTitle.Name = "lbVideoTitle";
+            lbVideoTitle.Size = new Size(632, 68);
+            lbVideoTitle.TabIndex = 0;
+            lbVideoTitle.Text = "準備就緒 — 請貼上網址開始下載";
+            lbVideoTitle.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // progressBarDownload
+            // progDownload
             // 
-            progressBarDownload.BackColor = Color.White;
-            progressBarDownload.Dock = DockStyle.Fill;
-            progressBarDownload.Location = new Point(0, 74);
-            progressBarDownload.Margin = new Padding(0, 6, 0, 10);
-            progressBarDownload.Name = "progressBarDownload";
-            progressBarDownload.Size = new Size(638, 10);
-            progressBarDownload.TabIndex = 1;
+            progDownload.BackColor = Color.White;
+            progDownload.Dock = DockStyle.Fill;
+            progDownload.Location = new Point(0, 74);
+            progDownload.Margin = new Padding(0, 6, 0, 10);
+            progDownload.Name = "progDownload";
+            progDownload.Size = new Size(638, 10);
+            progDownload.TabIndex = 1;
             // 
-            // statsAndActionsRow
+            // tlpStatsAndActions
             // 
-            statsAndActionsRow.ColumnCount = 2;
-            statsAndActionsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            statsAndActionsRow.ColumnStyles.Add(new ColumnStyle());
-            statsAndActionsRow.Controls.Add(statsRow, 0, 0);
-            statsAndActionsRow.Controls.Add(actionsFlow, 1, 0);
-            statsAndActionsRow.Dock = DockStyle.Fill;
-            statsAndActionsRow.Location = new Point(0, 94);
-            statsAndActionsRow.Margin = new Padding(0);
-            statsAndActionsRow.Name = "statsAndActionsRow";
-            statsAndActionsRow.RowCount = 1;
-            statsAndActionsRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            statsAndActionsRow.Size = new Size(638, 120);
-            statsAndActionsRow.TabIndex = 2;
+            tlpStatsAndActions.ColumnCount = 2;
+            tlpStatsAndActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpStatsAndActions.ColumnStyles.Add(new ColumnStyle());
+            tlpStatsAndActions.Controls.Add(tlpStats, 0, 0);
+            tlpStatsAndActions.Controls.Add(flpActions, 1, 0);
+            tlpStatsAndActions.Dock = DockStyle.Fill;
+            tlpStatsAndActions.Location = new Point(0, 94);
+            tlpStatsAndActions.Margin = new Padding(0);
+            tlpStatsAndActions.Name = "tlpStatsAndActions";
+            tlpStatsAndActions.RowCount = 1;
+            tlpStatsAndActions.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpStatsAndActions.Size = new Size(638, 120);
+            tlpStatsAndActions.TabIndex = 2;
             // 
-            // statsRow
+            // tlpStats
             // 
-            statsRow.ColumnCount = 2;
-            statsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            statsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            statsRow.Controls.Add(statSize, 0, 0);
-            statsRow.Controls.Add(statSpeed, 1, 0);
-            statsRow.Controls.Add(statProgress, 0, 1);
-            statsRow.Controls.Add(statEta, 1, 1);
-            statsRow.Dock = DockStyle.Fill;
-            statsRow.Location = new Point(0, 0);
-            statsRow.Margin = new Padding(0, 0, 14, 0);
-            statsRow.Name = "statsRow";
-            statsRow.RowCount = 2;
-            statsRow.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            statsRow.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            statsRow.Size = new Size(366, 120);
-            statsRow.TabIndex = 0;
+            tlpStats.ColumnCount = 2;
+            tlpStats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpStats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpStats.Controls.Add(statSize, 0, 0);
+            tlpStats.Controls.Add(statSpeed, 1, 0);
+            tlpStats.Controls.Add(statProgress, 0, 1);
+            tlpStats.Controls.Add(statEta, 1, 1);
+            tlpStats.Dock = DockStyle.Fill;
+            tlpStats.Location = new Point(0, 0);
+            tlpStats.Margin = new Padding(0, 0, 14, 0);
+            tlpStats.Name = "tlpStats";
+            tlpStats.RowCount = 2;
+            tlpStats.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tlpStats.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tlpStats.Size = new Size(366, 120);
+            tlpStats.TabIndex = 0;
             // 
             // statSize
             // 
@@ -1188,45 +1188,45 @@ namespace YTDLPGUI
             statEta.TabIndex = 3;
             statEta.ValueText = "00:00";
             // 
-            // actionsFlow
+            // flpActions
             // 
-            actionsFlow.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            actionsFlow.AutoSize = true;
-            actionsFlow.Controls.Add(btn_Abort);
-            actionsFlow.Controls.Add(btn_Download);
-            actionsFlow.Location = new Point(380, 73);
-            actionsFlow.Margin = new Padding(0, 0, 0, 3);
-            actionsFlow.Name = "actionsFlow";
-            actionsFlow.Size = new Size(258, 44);
-            actionsFlow.TabIndex = 1;
-            actionsFlow.WrapContents = false;
+            flpActions.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            flpActions.AutoSize = true;
+            flpActions.Controls.Add(btnAbort);
+            flpActions.Controls.Add(btnDownload);
+            flpActions.Location = new Point(380, 73);
+            flpActions.Margin = new Padding(0, 0, 0, 3);
+            flpActions.Name = "flpActions";
+            flpActions.Size = new Size(258, 44);
+            flpActions.TabIndex = 1;
+            flpActions.WrapContents = false;
             // 
-            // btn_Abort
+            // btnAbort
             // 
-            btn_Abort.BackColor = Color.Transparent;
-            btn_Abort.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.Outlined;
-            btn_Abort.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            btn_Abort.Icon = Properties.Resources.stop;
-            btn_Abort.Location = new Point(0, 0);
-            btn_Abort.Margin = new Padding(0, 0, 8, 0);
-            btn_Abort.Name = "btn_Abort";
-            btn_Abort.Size = new Size(108, 44);
-            btn_Abort.TabIndex = 0;
-            btn_Abort.Text = "ABORT";
-            btn_Abort.Click += btn_Abort_Click;
+            btnAbort.BackColor = Color.Transparent;
+            btnAbort.ButtonStyle = YTDLPGUI.Controls.M3ButtonStyle.Outlined;
+            btnAbort.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            btnAbort.Icon = Properties.Resources.stop;
+            btnAbort.Location = new Point(0, 0);
+            btnAbort.Margin = new Padding(0, 0, 8, 0);
+            btnAbort.Name = "btnAbort";
+            btnAbort.Size = new Size(108, 44);
+            btnAbort.TabIndex = 0;
+            btnAbort.Text = "ABORT";
+            btnAbort.Click += btnAbort_Click;
             // 
-            // btn_Download
+            // btnDownload
             // 
-            btn_Download.BackColor = Color.Transparent;
-            btn_Download.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
-            btn_Download.Icon = Properties.Resources.download;
-            btn_Download.Location = new Point(116, 0);
-            btn_Download.Margin = new Padding(0);
-            btn_Download.Name = "btn_Download";
-            btn_Download.Size = new Size(142, 44);
-            btn_Download.TabIndex = 1;
-            btn_Download.Text = "DOWNLOAD";
-            btn_Download.Click += btn_Download_Click;
+            btnDownload.BackColor = Color.Transparent;
+            btnDownload.Font = new Font("Microsoft JhengHei UI", 9.5F, FontStyle.Bold);
+            btnDownload.Icon = Properties.Resources.download;
+            btnDownload.Location = new Point(116, 0);
+            btnDownload.Margin = new Padding(0);
+            btnDownload.Name = "btnDownload";
+            btnDownload.Size = new Size(142, 44);
+            btnDownload.TabIndex = 1;
+            btnDownload.Text = "DOWNLOAD";
+            btnDownload.Click += btnDownload_Click;
             // 
             // fmGUI
             // 
@@ -1235,7 +1235,7 @@ namespace YTDLPGUI
             BackColor = Color.FromArgb(236, 229, 232);
             ClientSize = new Size(1080, 700);
             ControlBox = false;
-            Controls.Add(mainShell);
+            Controls.Add(tlpShell);
             Font = new Font("Microsoft JhengHei UI", 9.5F);
             FormBorderStyle = FormBorderStyle.None;
             MaximizeBox = false;
@@ -1245,125 +1245,125 @@ namespace YTDLPGUI
             StartPosition = FormStartPosition.CenterScreen;
             Text = "yt-dlp GUI";
             Load += fmGUI_Load;
-            mainShell.ResumeLayout(false);
-            headerPanel.ResumeLayout(false);
-            headerLayout.ResumeLayout(false);
-            headerLayout.PerformLayout();
-            brandRow.ResumeLayout(false);
-            brandRow.PerformLayout();
-            iconBadge.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)iconBadgePic).EndInit();
-            rightHeaderFlow.ResumeLayout(false);
-            contentLayout.ResumeLayout(false);
-            topRow.ResumeLayout(false);
-            leftCol.ResumeLayout(false);
+            tlpShell.ResumeLayout(false);
+            pnlHeader.ResumeLayout(false);
+            tlpHeader.ResumeLayout(false);
+            tlpHeader.PerformLayout();
+            flpBrand.ResumeLayout(false);
+            flpBrand.PerformLayout();
+            cardAppIcon.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)picAppIcon).EndInit();
+            flpHeaderActions.ResumeLayout(false);
+            tlpContent.ResumeLayout(false);
+            tlpTopRow.ResumeLayout(false);
+            tlpLeftCol.ResumeLayout(false);
             cardUrl.ResumeLayout(false);
-            urlCardLayout.ResumeLayout(false);
-            urlHeaderLayout.ResumeLayout(false);
-            urlHeaderLayout.PerformLayout();
-            urlInputBox.ResumeLayout(false);
-            urlInputBox.PerformLayout();
+            tlpUrlCard.ResumeLayout(false);
+            tlpUrlHeader.ResumeLayout(false);
+            tlpUrlHeader.PerformLayout();
+            boxUrl.ResumeLayout(false);
+            boxUrl.PerformLayout();
             cardPath.ResumeLayout(false);
-            pathCardLayout.ResumeLayout(false);
-            pathCardLayout.PerformLayout();
-            pathRowLayout.ResumeLayout(false);
-            pathInputBox.ResumeLayout(false);
-            pathInputBox.PerformLayout();
+            tlpPathCard.ResumeLayout(false);
+            tlpPathCard.PerformLayout();
+            tlpPathRow.ResumeLayout(false);
+            boxDownloadPath.ResumeLayout(false);
+            boxDownloadPath.PerformLayout();
             cardOptions.ResumeLayout(false);
-            panelVideoTab.ResumeLayout(false);
-            formatCardsRow.ResumeLayout(false);
-            panel_Codec.ResumeLayout(false);
-            panel_Codec.PerformLayout();
-            panelAudioTab.ResumeLayout(false);
-            panelAudioTab.PerformLayout();
+            tlpVideoTab.ResumeLayout(false);
+            tlpFormatCards.ResumeLayout(false);
+            tlpCodec.ResumeLayout(false);
+            tlpCodec.PerformLayout();
+            tlpAudioTab.ResumeLayout(false);
+            tlpAudioTab.PerformLayout();
             cardAudioHint.ResumeLayout(false);
-            audioHintLayout.ResumeLayout(false);
+            tlpAudioHint.ResumeLayout(false);
             cardBottom.ResumeLayout(false);
-            bottomLayout.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
-            bottomRightLayout.ResumeLayout(false);
-            statsAndActionsRow.ResumeLayout(false);
-            statsAndActionsRow.PerformLayout();
-            statsRow.ResumeLayout(false);
-            actionsFlow.ResumeLayout(false);
+            tlpBottom.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)picThumbnail).EndInit();
+            tlpBottomRight.ResumeLayout(false);
+            tlpStatsAndActions.ResumeLayout(false);
+            tlpStatsAndActions.PerformLayout();
+            tlpStats.ResumeLayout(false);
+            flpActions.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
 
-        private TableLayoutPanel mainShell;
-        private Panel headerPanel;
-        private TableLayoutPanel headerLayout;
-        private FlowLayoutPanel brandRow;
-        private YTDLPGUI.Controls.M3Card iconBadge;
-        private PictureBox iconBadgePic;
-        private Label labelAppTitle;
-        private YTDLPGUI.Controls.M3SegmentedTabs tabSelector;
-        private FlowLayoutPanel rightHeaderFlow;
-        private YTDLPGUI.Controls.M3Button btn_TopUpdate;
-        private YTDLPGUI.Controls.M3Button btn_Console;
-        private YTDLPGUI.Controls.M3WindowButton btn_Minimize;
-        private YTDLPGUI.Controls.M3WindowButton btn_Close;
-        private TableLayoutPanel contentLayout;
-        private TableLayoutPanel topRow;
-        private TableLayoutPanel leftCol;
+        private TableLayoutPanel tlpShell;
+        private Panel pnlHeader;
+        private TableLayoutPanel tlpHeader;
+        private FlowLayoutPanel flpBrand;
+        private YTDLPGUI.Controls.M3Card cardAppIcon;
+        private PictureBox picAppIcon;
+        private Label lbAppTitle;
+        private YTDLPGUI.Controls.M3SegmentedTabs tabsMode;
+        private FlowLayoutPanel flpHeaderActions;
+        private YTDLPGUI.Controls.M3Button btnUpdate;
+        private YTDLPGUI.Controls.M3Button btnConsole;
+        private YTDLPGUI.Controls.M3WindowButton btnMinimize;
+        private YTDLPGUI.Controls.M3WindowButton btnClose;
+        private TableLayoutPanel tlpContent;
+        private TableLayoutPanel tlpTopRow;
+        private TableLayoutPanel tlpLeftCol;
         private YTDLPGUI.Controls.M3Card cardUrl;
-        private TableLayoutPanel urlCardLayout;
-        private TableLayoutPanel urlHeaderLayout;
-        private Label label1;
-        private YTDLPGUI.Controls.M3Card urlInputBox;
-        private TextBox tb_URL;
+        private TableLayoutPanel tlpUrlCard;
+        private TableLayoutPanel tlpUrlHeader;
+        private Label lbUrl;
+        private YTDLPGUI.Controls.M3Card boxUrl;
+        private TextBox tbUrl;
         private YTDLPGUI.Controls.M3Card cardPath;
-        private TableLayoutPanel pathCardLayout;
-        private Label label_DownloadPath;
-        private TableLayoutPanel pathRowLayout;
-        private YTDLPGUI.Controls.M3Card pathInputBox;
-        private TextBox tb_DownloadPath;
-        private YTDLPGUI.Controls.M3Button btn_OpenFolder;
-        private YTDLPGUI.Controls.M3Button btn_ChangeFolder;
+        private TableLayoutPanel tlpPathCard;
+        private Label lbDownloadPath;
+        private TableLayoutPanel tlpPathRow;
+        private YTDLPGUI.Controls.M3Card boxDownloadPath;
+        private TextBox tbDownloadPath;
+        private YTDLPGUI.Controls.M3Button btnOpenFolder;
+        private YTDLPGUI.Controls.M3Button btnChangeFolder;
         private YTDLPGUI.Controls.M3Card cardOptions;
-        private TableLayoutPanel panelVideoTab;
-        private YTDLPGUI.Controls.M3SectionHeader headerVideo;
-        private TableLayoutPanel formatCardsRow;
-        private YTDLPGUI.Controls.M3OptionCard cardDefault;
-        private YTDLPGUI.Controls.M3OptionCard cardCustom;
-        private TableLayoutPanel panel_Codec;
-        private Label label3;
-        private YTDLPGUI.Controls.M3ComboBox combo_MaxRes;
-        private Label label4;
-        private YTDLPGUI.Controls.M3ComboBox combo_VCodec;
-        private Label label9;
-        private YTDLPGUI.Controls.M3ComboBox combo_ACodec;
-        private Label lblUseMkv;
-        private YTDLPGUI.Controls.M3ToggleSwitch sw_UseMkv;
-        private TableLayoutPanel panelAudioTab;
-        private YTDLPGUI.Controls.M3SectionHeader headerAudio;
-        private Label label10;
-        private YTDLPGUI.Controls.M3ComboBox combo_ConvertCodec;
-        private Label label11;
-        private YTDLPGUI.Controls.M3ComboBox combo_ConvertBitrate;
-        private Label lblSplitChapters;
-        private YTDLPGUI.Controls.M3ToggleSwitch sw_SplitChapters;
-        private Label lblNormalizeLoudness;
-        private YTDLPGUI.Controls.M3ToggleSwitch sw_NormalizeLoudness;
+        private TableLayoutPanel tlpVideoTab;
+        private YTDLPGUI.Controls.M3SectionHeader secVideo;
+        private TableLayoutPanel tlpFormatCards;
+        private YTDLPGUI.Controls.M3OptionCard optDefault;
+        private YTDLPGUI.Controls.M3OptionCard optCustom;
+        private TableLayoutPanel tlpCodec;
+        private Label lbMaxRes;
+        private YTDLPGUI.Controls.M3ComboBox cbMaxRes;
+        private Label lbVideoCodec;
+        private YTDLPGUI.Controls.M3ComboBox cbVideoCodec;
+        private Label lbAudioCodec;
+        private YTDLPGUI.Controls.M3ComboBox cbAudioCodec;
+        private Label lbUseMkv;
+        private YTDLPGUI.Controls.M3ToggleSwitch swUseMkv;
+        private TableLayoutPanel tlpAudioTab;
+        private YTDLPGUI.Controls.M3SectionHeader secAudio;
+        private Label lbAudioFormat;
+        private YTDLPGUI.Controls.M3ComboBox cbAudioFormat;
+        private Label lbAudioBitrate;
+        private YTDLPGUI.Controls.M3ComboBox cbAudioBitrate;
+        private Label lbSplitChapters;
+        private YTDLPGUI.Controls.M3ToggleSwitch swSplitChapters;
+        private Label lbNormalizeLoudness;
+        private YTDLPGUI.Controls.M3ToggleSwitch swNormalizeLoudness;
         private YTDLPGUI.Controls.M3Card cardAudioHint;
-        private TableLayoutPanel audioHintLayout;
+        private TableLayoutPanel tlpAudioHint;
         private YTDLPGUI.Controls.M3IconBadge badgeAudioHint;
-        private Label lblAudioHint;
+        private Label lbAudioHint;
         private YTDLPGUI.Controls.M3Card cardBottom;
-        private TableLayoutPanel bottomLayout;
-        private YTDLPGUI.Controls.M3RoundedPictureBox pictureBox1;
-        private TableLayoutPanel bottomRightLayout;
-        private Label label_Title;
-        private YTDLPGUI.Controls.M3LinearProgressBar progressBarDownload;
-        private TableLayoutPanel statsAndActionsRow;
-        private TableLayoutPanel statsRow;
+        private TableLayoutPanel tlpBottom;
+        private YTDLPGUI.Controls.M3RoundedPictureBox picThumbnail;
+        private TableLayoutPanel tlpBottomRight;
+        private Label lbVideoTitle;
+        private YTDLPGUI.Controls.M3LinearProgressBar progDownload;
+        private TableLayoutPanel tlpStatsAndActions;
+        private TableLayoutPanel tlpStats;
         private YTDLPGUI.Controls.M3StatCard statSize;
         private YTDLPGUI.Controls.M3StatCard statSpeed;
         private YTDLPGUI.Controls.M3StatCard statProgress;
         private YTDLPGUI.Controls.M3StatCard statEta;
-        private FlowLayoutPanel actionsFlow;
-        private YTDLPGUI.Controls.M3Button btn_Abort;
-        private YTDLPGUI.Controls.M3Button btn_Download;
+        private FlowLayoutPanel flpActions;
+        private YTDLPGUI.Controls.M3Button btnAbort;
+        private YTDLPGUI.Controls.M3Button btnDownload;
     }
 }

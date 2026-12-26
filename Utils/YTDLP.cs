@@ -89,7 +89,7 @@ internal static partial class YTDLP
     private static partial Regex StreamPrefixRegex();
 
     [GeneratedRegex(@"size=\s*(\d+(?:\.\d+)?\s*(?:KiB|MiB|GiB|kB|MB|GB|B))\s+time=(\d{2}:\d{2}:\d{2})(?:\.\d+)?\s+bitrate=\s*([^\s]+)(?:.*?speed=\s*([^\s]+))?", RegexOptions.IgnoreCase)]
-    private static partial Regex FfmpegProgressRegex();
+    private static partial Regex FFmpegProgressRegex();
 
     private static string YtDlpPath => Path.Combine(fmBinary.BinDirectory, "yt-dlp.exe");
 
@@ -481,7 +481,7 @@ internal static partial class YTDLP
         }
 
         // 一般直播（未開 --live-from-start）由 ffmpeg 寫入 stderr 的即時進度
-        var ffMatch = FfmpegProgressRegex().Match(text);
+        var ffMatch = FFmpegProgressRegex().Match(text);
         if (ffMatch.Success)
         {
             long bytes = ffMatch.Groups[1].ValueSpan.ParseByteSize();

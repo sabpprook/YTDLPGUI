@@ -51,7 +51,7 @@ public partial class fmLog : Form
 
         this.ApplyFramelessChrome(fitOnShown: true);
         this.EnableDarkMode();
-        this.EnableWindowDrag(headerPanel, headerGrid, lblTitle, lblProcBadge);
+        this.EnableWindowDrag(pnlHeader, tlpHeader, lbTitle, lbProcBadge);
 
         _toolTip.SetToolTip("點擊切換下一個主控台配色模板（自動記憶偏好）", "切換主題", btnTheme);
 
@@ -70,16 +70,16 @@ public partial class fmLog : Form
     private void ApplyRuntimeFonts()
     {
         Font = M3Fonts.GetUi(10F);
-        lblTitle.Font = M3Fonts.GetMono(12F, FontStyle.Bold);
-        lblProcBadge.Font = M3Fonts.GetMono(9F);
+        lbTitle.Font = M3Fonts.GetMono(12F, FontStyle.Bold);
+        lbProcBadge.Font = M3Fonts.GetMono(9F);
         btnTheme.Font = M3Fonts.GetUi(9.5F, FontStyle.Bold);
         btnFilterAll.Font = M3Fonts.GetMono(9F);
         btnFilterStdout.Font = M3Fonts.GetMono(9F);
         btnFilterStderr.Font = M3Fonts.GetMono(9F);
-        lblCounts.Font = M3Fonts.GetMono(9F);
+        lbCounts.Font = M3Fonts.GetMono(9F);
         rtbLog.Font = M3Fonts.GetMono(10.5F);
-        lblLineStats.Font = M3Fonts.GetMono(9F);
-        lblAutoScroll.Font = M3Fonts.GetUi(9.5F);
+        lbLineStats.Font = M3Fonts.GetMono(9F);
+        lbAutoScroll.Font = M3Fonts.GetUi(9.5F);
         btnCopy.Font = M3Fonts.GetUi(9.5F, FontStyle.Bold);
         btnClear.Font = M3Fonts.GetUi(9.5F, FontStyle.Bold);
     }
@@ -111,12 +111,12 @@ public partial class fmLog : Form
 
     // ─── Designer 事件處理 ───────────────────────────────────
 
-    private void headerPanel_Paint(object? sender, PaintEventArgs e) => DrawDivider(e.Graphics, headerPanel);
-    private void filterPanel_Paint(object? sender, PaintEventArgs e) => DrawDivider(e.Graphics, filterPanel);
-    private void footerPanel_Paint(object? sender, PaintEventArgs e) => DrawTopDivider(e.Graphics, footerPanel);
+    private void pnlHeader_Paint(object? sender, PaintEventArgs e) => DrawDivider(e.Graphics, pnlHeader);
+    private void pnlFilter_Paint(object? sender, PaintEventArgs e) => DrawDivider(e.Graphics, pnlFilter);
+    private void pnlFooter_Paint(object? sender, PaintEventArgs e) => DrawTopDivider(e.Graphics, pnlFooter);
 
     private void btnTheme_Click(object? sender, EventArgs e) => CycleTheme();
-    private void btnMin_Click(object? sender, EventArgs e) => WindowState = FormWindowState.Minimized;
+    private void btnMinimize_Click(object? sender, EventArgs e) => WindowState = FormWindowState.Minimized;
     private void btnClose_Click(object? sender, EventArgs e) => Close();
     private void btnCopy_Click(object? sender, EventArgs e) => CopyVisibleLogs();
     private void btnClear_Click(object? sender, EventArgs e) => ProcessLog.Clear();
@@ -186,25 +186,25 @@ public partial class fmLog : Form
         _theme = t;
 
         BackColor = t.Border;
-        shellLayout.BackColor = t.ShellBg;
-        headerPanel.BackColor = t.HeaderBg;
-        filterPanel.BackColor = t.ShellBg;
-        bodyHost.BackColor = t.BodyBg;
+        tlpShell.BackColor = t.ShellBg;
+        pnlHeader.BackColor = t.HeaderBg;
+        pnlFilter.BackColor = t.ShellBg;
+        pnlBody.BackColor = t.BodyBg;
         rtbLog.BackColor = t.BodyBg;
         rtbLog.ForeColor = t.Text;
-        footerPanel.BackColor = t.HeaderBg;
+        pnlFooter.BackColor = t.HeaderBg;
 
-        lblTitle.ForeColor = t.Text;
-        lblCounts.ForeColor = t.Muted;
-        lblLineStats.ForeColor = t.Muted;
-        lblAutoScroll.ForeColor = t.Muted;
+        lbTitle.ForeColor = t.Text;
+        lbCounts.ForeColor = t.Muted;
+        lbLineStats.ForeColor = t.Muted;
+        lbAutoScroll.ForeColor = t.Muted;
         swAutoScroll.OnColor = t.Accent;
         swAutoScroll.OffColor = t.Border;
 
-        btnMin.NormalBackColor = t.BtnBg;
-        btnMin.HoverBackColor = t.BtnHover;
-        btnMin.IconColor = t.BtnText;
-        btnMin.HoverIconColor = t.BtnText;
+        btnMinimize.NormalBackColor = t.BtnBg;
+        btnMinimize.HoverBackColor = t.BtnHover;
+        btnMinimize.IconColor = t.BtnText;
+        btnMinimize.HoverIconColor = t.BtnText;
 
         btnClose.NormalBackColor = t.BtnBg;
         btnClose.HoverBackColor = t.Err;
@@ -252,15 +252,15 @@ public partial class fmLog : Form
 
         if (string.IsNullOrEmpty(activeProcess))
         {
-            lblProcBadge.Text = "IDLE";
-            lblProcBadge.BackColor = _theme.BtnBg;
-            lblProcBadge.ForeColor = _theme.Muted;
+            lbProcBadge.Text = "IDLE";
+            lbProcBadge.BackColor = _theme.BtnBg;
+            lbProcBadge.ForeColor = _theme.Muted;
         }
         else
         {
-            lblProcBadge.Text = $"RUNNING · {activeProcess}";
-            lblProcBadge.BackColor = _theme.ShellBg.Blend(_theme.Ok, 0.22f);
-            lblProcBadge.ForeColor = _theme.Ok;
+            lbProcBadge.Text = $"RUNNING · {activeProcess}";
+            lbProcBadge.BackColor = _theme.ShellBg.Blend(_theme.Ok, 0.22f);
+            lbProcBadge.ForeColor = _theme.Ok;
         }
     }
 
@@ -406,7 +406,7 @@ public partial class fmLog : Form
         {
             LogKind.Error => _theme.Err,
             LogKind.Warning => _theme.Warn,
-            LogKind.Ffmpeg => _theme.Ffmpeg,
+            LogKind.FFmpeg => _theme.FFmpeg,
             LogKind.Success => _theme.Ok,
             LogKind.Tag => _theme.Text,
             _ => _theme.Text
@@ -428,7 +428,7 @@ public partial class fmLog : Form
             {
                 LogKind.Error => _theme.Err,
                 LogKind.Warning => _theme.Warn,
-                LogKind.Ffmpeg => _theme.Ffmpeg,
+                LogKind.FFmpeg => _theme.FFmpeg,
                 LogKind.Success => _theme.Ok,
                 _ => _theme.Tag
             };
@@ -473,8 +473,8 @@ public partial class fmLog : Form
         btnFilterAll.Text = $"ALL ({_totalCount})";
         btnFilterStdout.Text = $"OUT ({_stdoutCount})";
         btnFilterStderr.Text = $"ERR ({_stderrCount})";
-        lblCounts.Text = $"WARN {_warnCount} · ERR {_errCount}";
-        lblLineStats.Text = $"{_totalCount} / {ProcessLog.MaxEntries} lines";
+        lbCounts.Text = $"WARN {_warnCount} · ERR {_errCount}";
+        lbLineStats.Text = $"{_totalCount} / {ProcessLog.MaxEntries} lines";
     }
 
     private void CopyVisibleLogs()
@@ -533,7 +533,7 @@ internal sealed record ConsoleTheme(
     Color Accent,
     Color AccentText,
     Color Tag,
-    Color Ffmpeg,
+    Color FFmpeg,
     Color Warn,
     Color Err,
     Color Ok,
@@ -557,7 +557,7 @@ internal static class ConsoleThemes
             Accent: Color.FromArgb(255, 0, 51),
             AccentText: Color.White,
             Tag: Color.FromArgb(103, 232, 249),
-            Ffmpeg: Color.FromArgb(251, 146, 60),
+            FFmpeg: Color.FromArgb(251, 146, 60),
             Warn: Color.FromArgb(251, 191, 36),
             Err: Color.FromArgb(255, 77, 109),
             Ok: Color.FromArgb(52, 211, 153),
@@ -577,7 +577,7 @@ internal static class ConsoleThemes
             Accent: Color.FromArgb(122, 162, 247),
             AccentText: Color.FromArgb(15, 19, 28),
             Tag: Color.FromArgb(125, 207, 255),
-            Ffmpeg: Color.FromArgb(255, 158, 100),
+            FFmpeg: Color.FromArgb(255, 158, 100),
             Warn: Color.FromArgb(224, 175, 104),
             Err: Color.FromArgb(247, 118, 142),
             Ok: Color.FromArgb(158, 206, 106),
@@ -597,7 +597,7 @@ internal static class ConsoleThemes
             Accent: Color.FromArgb(0, 230, 118),
             AccentText: Color.FromArgb(4, 20, 12),
             Tag: Color.FromArgb(56, 242, 255),
-            Ffmpeg: Color.FromArgb(255, 145, 77),
+            FFmpeg: Color.FromArgb(255, 145, 77),
             Warn: Color.FromArgb(253, 224, 71),
             Err: Color.FromArgb(255, 71, 105),
             Ok: Color.FromArgb(0, 255, 136),
